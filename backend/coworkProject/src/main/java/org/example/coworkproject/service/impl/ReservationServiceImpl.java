@@ -149,6 +149,6 @@ public class ReservationServiceImpl implements ReservationService {
     }
 
     private static boolean isOwner(ReservationEntity reservation, UserEntity user) {
-        return reservation.getUser() != null && reservation.getUser().getId_user() == user.getId_user();
+        return reservation.getUser() != null && reservation.getUser().getId() == user.getId();
     }
 }

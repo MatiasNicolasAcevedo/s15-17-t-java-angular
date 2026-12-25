@@ -1,7 +1,6 @@
 package org.example.coworkproject;
 
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.example.coworkproject.configuration.security.AppSecurityProperties;
@@ -14,7 +13,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
-import java.security.Key;
+import javax.crypto.SecretKey;
 import java.util.Date;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -39,7 +38,7 @@ class SecurityConfigurationTest {
     @Test
     void onlyAcceptsItsOwnTokensOfExistingUsers() throws Exception {
         var user = users.save(UserEntity.builder().email("vera@example.com").password("x").fullName("Vera").build());
-        long id = user.getId_user();
+        long id = user.getId();
         var ownKey = properties.signingKey();
         var leakedKey = Keys.hmacShaKeyFor(Decoders.BASE64.decode(LEAKED_SECRET));
 
@@ -59,10 +58,10 @@ class SecurityConfigurationTest {
         return mvc.perform(get("/v1/api/workspace/listOfWorkspaces").header("Authorization", "Bearer " + token));
     }
 
-    private static String token(long userId, Key key, long expiresInMillis) {
-        return Jwts.builder().setSubject(String.valueOf(userId))
-                .setExpiration(new Date(System.currentTimeMillis() + expiresInMillis))
-                .signWith(key, SignatureAlgorithm.HS256)
+    private static String token(long userId, SecretKey key, long expiresInMillis) {
+        return Jwts.builder().subject(String.valueOf(userId))
+                .expiration(new Date(System.currentTimeMillis() + expiresInMillis))
+                .signWith(key, Jwts.SIG.HS256)
                 .compact();
     }
 

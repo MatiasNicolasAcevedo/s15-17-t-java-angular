@@ -9,7 +9,7 @@ import lombok.ToString;
 @ToString
 public class QualitiesRequestDTO {
 
-    private String QualityName;
+    private String qualityName;
     private boolean isActive;
 
 }

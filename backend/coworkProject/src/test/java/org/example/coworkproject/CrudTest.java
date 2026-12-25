@@ -1,6 +1,6 @@
 package org.example.coworkproject;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.jayway.jsonpath.JsonPath;
 import jakarta.persistence.EntityManager;
 import org.example.coworkproject.helper.CloudinaryHelper;
@@ -11,7 +11,7 @@ import org.example.coworkproject.support.IntegrationTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -43,7 +43,7 @@ class CrudTest {
     private UserRepository users;
     @Autowired
     private EntityManager entities;
-    @MockBean
+    @MockitoBean
     private CloudinaryHelper storage;
 
     private ApiClient api;
@@ -86,7 +86,8 @@ class CrudTest {
 
         api.send(POST, "/workspace/addQualityToWorkspace/" + workspace + "/" + quality, admin, null).andExpect(status().isOk());
         reload();
-        api.get("/workspace/getQualitiesByWorkspace/" + workspace, vera).andExpect(jsonPath("$", hasSize(1)));
+        api.get("/workspace/getQualitiesByWorkspace/" + workspace, vera).andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].qualityName").value("Wifi"));
 
         // Deleting a service must leave the spaces that offer it
         api.delete("/qualities/deleteQuality/" + quality, admin).andExpect(status().isOk());
@@ -147,6 +148,10 @@ class CrudTest {
                 .andExpect(jsonPath("$.detail").value("El espacio está cerrado en ese horario."));
         reserve(workspace, "10:00", "12:00", 0).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.numberOfPeople").isNotEmpty());
+        api.send(POST, "/reservation/createReservation/" + workspace + "/" + vera.id(), vera, "{\"numberOfPeople\":null}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.numberOfPeople").isNotEmpty())
+                .andExpect(jsonPath("$.errors.startTime").isNotEmpty());
         reserve(999_999, "10:00", "12:00", 1).andExpect(status().isNotFound());
     }
 

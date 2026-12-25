@@ -45,7 +45,7 @@ public class ReservationController {
 
     @PostMapping("/createReservation/{id_workspace}/{id_user}")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("#id_user == principal.id_user")
+    @PreAuthorize("#id_user == principal.id")
     public ReservationResponseDTO createReservation(@PathVariable Long id_workspace, @PathVariable Long id_user,
                                                     @Valid @RequestBody ReservationRequestDTO request) {
         return ReservationResponseDTO.of(reservationService.createReservation(
@@ -53,7 +53,7 @@ public class ReservationController {
     }
 
     @GetMapping("/getReservationsByUser/{id_user}")
-    @PreAuthorize("#id_user == principal.id_user or hasRole('ADMIN')")
+    @PreAuthorize("#id_user == principal.id or hasRole('ADMIN')")
     public List<ReservationResponseDTO> getReservationsByUser(@PathVariable Long id_user) {
         return reservationService.getReservationsByUser(id_user).stream().map(ReservationResponseDTO::of).toList();
     }

@@ -16,7 +16,7 @@ public class QualitiesEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id_quality;
 
-    private String QualityName;
+    private String qualityName;
     private boolean isActive;
 
     @JoinTable(

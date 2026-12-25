@@ -10,7 +10,7 @@ import lombok.ToString;
 public class QualitiesResponseDTO {
 
     private Long id_quality;
-    private String QualityName;
+    private String qualityName;
     private boolean isActive;
 
 }

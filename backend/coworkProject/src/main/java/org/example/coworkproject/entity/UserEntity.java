@@ -21,32 +21,27 @@ public class UserEntity implements UserDetails {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long id_user;
-    @Column(unique = true)
+    @Column(name = "id_user")
+    private long id;
+    @Column(nullable = false)
     private String email;
     private String password;
     private String fullName;
     private String profilePicture;
 
-    /** Empty in accounts created before roles existed: they count as USER. */
+    @Builder.Default
     @Enumerated(EnumType.STRING)
-    private Role role;
+    @Column(nullable = false)
+    private Role role = Role.USER;
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @JsonManagedReference
     private List<ReservationEntity> reservations;
 
-
-
-    public Role getRole() {
-        return role == null ? Role.USER : role;
-    }
-
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of(new SimpleGrantedAuthority("ROLE_" + getRole()));
+        return List.of(new SimpleGrantedAuthority("ROLE_" + role));
     }
-
 
     @Override
     public String getUsername() {

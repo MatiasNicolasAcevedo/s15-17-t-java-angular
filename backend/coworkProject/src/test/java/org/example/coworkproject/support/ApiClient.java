@@ -1,6 +1,6 @@
 package org.example.coworkproject.support;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.jayway.jsonpath.JsonPath;
 import org.example.coworkproject.entity.Role;
 import org.example.coworkproject.repository.UserRepository;

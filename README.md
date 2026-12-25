@@ -5,7 +5,7 @@
 
 Plataforma para encontrar, reservar y gestionar espacios de coworking.
 
-![Licencia: pendiente](https://img.shields.io/badge/licencia-pendiente-lightgrey) ![Java 17](https://img.shields.io/badge/Java-17-orange) ![Spring Boot 3.2](https://img.shields.io/badge/Spring%20Boot-3.2-6DB33F) ![React 19](https://img.shields.io/badge/React-19-61DAFB)
+![Licencia: pendiente](https://img.shields.io/badge/licencia-pendiente-lightgrey) ![Java 21](https://img.shields.io/badge/Java-21-orange) ![Spring Boot 4.2](https://img.shields.io/badge/Spring%20Boot-4.2-6DB33F) ![React 19](https://img.shields.io/badge/React-19-61DAFB)
 
 <img src="https://github.com/MatiasNicolasAcevedo/s15-17-t-java-angular/assets/109118183/7069f6a9-6222-4fe9-b1d0-1bd526d29416" alt="Captura de la home de WoodWork" width="680">
 
@@ -32,7 +32,7 @@ Conecta a trabajadores independientes, emprendedores y pequeñas empresas con es
 
 | Parte | Tecnologías |
 |---|---|
-| Back (`backend/coworkProject/`) | Java 17 (compila con JDK 21), Spring Boot 3.2.5 (Web, Data JPA, Security, Validation), JWT (jjwt 0.11.5), MapStruct, Lombok, springdoc-openapi, Cloudinary, PostgreSQL |
+| Back (`backend/coworkProject/`) | Java 21, Spring Boot 4.2.1 (Web, Data JPA, Security, Validation), JWT (jjwt 0.13.0), MapStruct, Lombok, springdoc-openapi, Cloudinary, PostgreSQL |
 | Front (`frontend/`) | React 19, TypeScript 6, Vite 8, React Router 8, Tailwind 4, React Hook Form, Vitest |
 | Infra | Docker Compose (Postgres 18), deploy original en Render (back) y Netlify/Vercel (front) |
 
@@ -184,6 +184,7 @@ docker compose --profile app down -v
 |---|---|---|
 | `password authentication failed` o `${DB_USER}` en el error al arrancar el back | `env.properties` no está en el classpath (p. ej. en `backend/coworkProject/`) | Copialo a `src/main/resources/env.properties` |
 | `Connection to localhost:5432 refused` | La DB no está levantada | `docker compose up -d --wait` |
+| `Found non-empty schema(s) "public" but no schema history table` | La base local es de antes de Flyway (T-020) | `docker compose down -v && docker compose up -d --wait`: borra los datos locales |
 | `failed to bind host port ... 5173` / `8080` / `5432: address already in use` | Otro proceso usa el puerto (un `npm run dev` o un Postgres local) | Cortalo, o cambiá el puerto ([SETUP](docs/SETUP.md#puertos)) |
 | `./mvnw: Permission denied` | Clon viejo sin bit de ejecución | `chmod +x backend/coworkProject/mvnw` |
 

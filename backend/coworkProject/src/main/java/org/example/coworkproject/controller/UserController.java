@@ -25,7 +25,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class UserController {
 
-    private static final String SELF = "#id_user == principal.id_user";
+    private static final String SELF = "#id_user == principal.id";
 
     private final UserService userService;
 

@@ -13,6 +13,7 @@ La interfaz actual son bloques de color con texto genérico. Es lo primero que v
 - Términos: quitar los textos sin completar («[Tu país/estado]», «[Correo electrónico de contacto]»).
 - Página no encontrada. Título propio en cada pantalla.
 - Imágenes con licencia registrada; quitar las que no la tienen.
+- Ilustraciones propias de los 10 espacios de demo en `frontend/public/spaces/`, con los nombres que ya usa `demo/workspaces.json`.
 
 ## Criterios
 - [ ] Capturas a 375 y 1280 px en el PR

@@ -8,5 +8,5 @@ export const vera = { id_user: 7, email: "vera@example.com", fullName: "Vera Paz
 export const server = setupServer(
   http.post(`${API}/auth/login`, () => HttpResponse.json({ token: "good", id_user: vera.id_user })),
   http.get(`${API}/user/getUserById/7`, () => HttpResponse.json(vera)),
-  http.get(`${API}/workspace/listOfWorkspaces`, () => new HttpResponse(null, { status: 204 })),
+  http.get(`${API}/workspaces`, () => HttpResponse.json({ items: [], page: 0, size: 50, total: 0 })),
 );

@@ -25,7 +25,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @RequiredArgsConstructor
 public class SecurityConfig {
 
-    private static final String[] CATALOG = {"/v1/api/workspace/**", "/v1/api/qualities/**", "/v1/api/images/**"};
+    private static final String CATALOG = "/v1/api/workspaces/**";
 
     private final JwtFilter jwtFilter;
     private final ProblemResponses problems;
@@ -39,8 +39,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/v1/api/auth/*", "/v1/api/render/*", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/v1/api/workspaces/*/availability").permitAll()
-                        .requestMatchers(HttpMethod.GET, CATALOG).authenticated()
+                        .requestMatchers(HttpMethod.GET, CATALOG).permitAll()
                         .requestMatchers(CATALOG).hasRole("ADMIN")
                         .requestMatchers("/v1/api/user/listOfUsers", "/v1/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())

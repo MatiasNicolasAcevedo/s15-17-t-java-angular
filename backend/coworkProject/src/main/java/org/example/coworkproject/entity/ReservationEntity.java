@@ -10,22 +10,20 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
 
 @Entity
 @Getter
 @Setter
-@Builder
 @NoArgsConstructor
-@AllArgsConstructor
 public class ReservationEntity {
 
     @Id
@@ -56,4 +54,21 @@ public class ReservationEntity {
     @Enumerated(EnumType.STRING)
     private ReservationStatus status;
     private Instant createdAt;
+
+    public ReservationEntity(String code, WorkspaceEntity workspace, UserEntity user,
+                             LocalDateTime startTime, LocalDateTime endTime, int numberOfPeople, Instant createdAt) {
+        this.code = code;
+        this.workspace = workspace;
+        this.user = user;
+        this.startTime = startTime;
+        this.endTime = endTime;
+        this.numberOfPeople = numberOfPeople;
+        this.hourlyPrice = workspace.getHourlyPrice();
+        this.total = hourlyPrice
+                .multiply(BigDecimal.valueOf(numberOfPeople))
+                .multiply(BigDecimal.valueOf(Duration.between(startTime, endTime).toMinutes()))
+                .divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP);
+        this.status = ReservationStatus.CONFIRMED;
+        this.createdAt = createdAt;
+    }
 }

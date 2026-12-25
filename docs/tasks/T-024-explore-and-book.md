@@ -2,6 +2,8 @@
 
 - Estado: Lista · Depende de: T-022, T-023
 
+- Las horas van en hora local del espacio, sin zona: `toISOString()` manda `Z` y la API la rechaza.
+
 Pasos 2 a 5 del [recorrido](../specs/demo-journey.md). La franja de lugares por media hora es la pieza central.
 
 ## Criterios

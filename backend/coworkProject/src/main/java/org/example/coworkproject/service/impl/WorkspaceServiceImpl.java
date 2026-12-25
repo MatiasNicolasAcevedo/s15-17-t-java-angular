@@ -1,181 +1,147 @@
 package org.example.coworkproject.service.impl;
 
-import java.io.IOException;
+import lombok.RequiredArgsConstructor;
 import org.example.coworkproject.dto.request.WorkspaceRequestDTO;
-import org.example.coworkproject.dto.response.QualitiesResponseDTO;
+import org.example.coworkproject.dto.request.WorkspaceSearch;
+import org.example.coworkproject.dto.response.PageResponseDTO;
 import org.example.coworkproject.dto.response.WorkspaceResponseDTO;
-import org.example.coworkproject.entity.QualitiesEntity;
+import org.example.coworkproject.entity.ReservationEntity;
 import org.example.coworkproject.entity.WorkspaceEntity;
 import org.example.coworkproject.exception.ConflictException;
+import org.example.coworkproject.exception.InvalidFieldException;
 import org.example.coworkproject.exception.ObjectNotFoundException;
 import org.example.coworkproject.helper.ImageHelper;
-import org.example.coworkproject.mapper.QualitiesMapper;
-import org.example.coworkproject.mapper.WorkspaceMapper;
-import org.example.coworkproject.repository.QualitiesRepository;
 import org.example.coworkproject.repository.ReservationRepository;
+import org.example.coworkproject.repository.WorkspaceFilters;
 import org.example.coworkproject.repository.WorkspaceRepository;
+import org.example.coworkproject.service.Availability;
 import org.example.coworkproject.service.WorkspaceService;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.List;
-
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class WorkspaceServiceImpl implements WorkspaceService {
 
-    @Autowired
-    private ReservationRepository reservationRepository;
+    private final WorkspaceRepository workspaces;
+    private final ReservationRepository reservations;
+    private final Availability availability;
+    private final ImageHelper imageHelper;
 
-    @Autowired
-    private WorkspaceRepository workspaceRepository;
-
-    @Autowired
-    private QualitiesRepository qualitiesRepository;
-
-    @Autowired
-    private WorkspaceMapper workspaceMapper;
-
-    @Autowired
-    private ImageHelper imageHelper;
-
-    @Autowired
-    private QualitiesMapper qualitiesMapper;
-
+    /** Pages in memory, because free seats are not a column. Enough for hundreds of workspaces, not for thousands. */
     @Override
-    public List<WorkspaceResponseDTO> getAllWorkspaces() {
-
-        List<WorkspaceEntity> workspaces = workspaceRepository.findAll();
-
-        return workspaceMapper.workspacesToWorkspacesResponseDTO(workspaces);
-    }
-
-    @Override
-    public WorkspaceResponseDTO getWorkspaceById(Long id_workspace) {
-
-        WorkspaceEntity workspace = find(id_workspace);
-        return workspaceMapper.workspaceToWorkspaceResponseDTO(workspace);
-    }
-
-    @Override
-    public WorkspaceResponseDTO addQualityToWorkspace(Long id_workspace, Long id_quality) {
-
-        WorkspaceEntity workspace = find(id_workspace);
-        QualitiesEntity quality = findQuality(id_quality);
-
-        if (!workspace.getQualities().contains(quality)) {
-            workspace.getQualities().add(quality);
-            quality.getWorkspaces().add(workspace);
-            qualitiesRepository.save(quality);
+    public PageResponseDTO<WorkspaceResponseDTO> search(WorkspaceSearch search) {
+        if (search.date() != null) {
+            Availability.checkDate(search.date());
         }
-        return workspaceMapper.workspaceToWorkspaceResponseDTO(workspace);
-    }
-
-    @Override
-    public WorkspaceResponseDTO removeQualityFromWorkspace(Long id_workspace, Long id_quality) {
-
-        WorkspaceEntity workspace = find(id_workspace);
-        QualitiesEntity quality = findQuality(id_quality);
-
-        workspace.getQualities().remove(quality);
-        quality.getWorkspaces().remove(workspace);
-        qualitiesRepository.save(quality);
-        return workspaceMapper.workspaceToWorkspaceResponseDTO(workspace);
-    }
-
-    @Override
-    public WorkspaceResponseDTO createWorkspace(WorkspaceRequestDTO workspaceRequestDTO) {
-
-        WorkspaceEntity workspace = workspaceMapper.workspaceRequestDTOToWorkspace(workspaceRequestDTO);
-        WorkspaceEntity createdWorkspace = workspaceRepository.save(workspace);
-
-        return workspaceMapper.workspaceToWorkspaceResponseDTO(createdWorkspace);
-    }
-
-    @Override
-    public WorkspaceResponseDTO updateWorkspace(Long id_workspace, WorkspaceRequestDTO updatedWorkspaceRequestDTO) {
-
-        WorkspaceEntity workspace = find(id_workspace);
-
-        workspace.setPricePerHour(updatedWorkspaceRequestDTO.getPricePerHour());
-        workspace.setOpenDays(updatedWorkspaceRequestDTO.getOpenDays());
-        workspace.setAddress(updatedWorkspaceRequestDTO.getAddress());
-        workspace.setWorkspaceName(updatedWorkspaceRequestDTO.getWorkspaceName());
-        workspace.setDescription(updatedWorkspaceRequestDTO.getDescription());
-        workspace.setOpeningTime(updatedWorkspaceRequestDTO.getOpeningTime());
-        workspace.setClosingTime(updatedWorkspaceRequestDTO.getClosingTime());
-        workspace.setCapacity(updatedWorkspaceRequestDTO.getCapacity());
-
-        workspaceRepository.save(workspace);
-
-        return workspaceMapper.workspaceToWorkspaceResponseDTO(workspace);
-    }
-
-    @Override
-    public WorkspaceResponseDTO addImages(Long id_workspace, List<MultipartFile> images) throws IOException {
-
-        WorkspaceEntity workspace = find(id_workspace);
-
-        for (MultipartFile image : images) {
-            workspace.getWorkspaceImages().add(imageHelper.save(image));
+        List<WorkspaceEntity> found = workspaces.findAll(WorkspaceFilters.of(search), Sort.by("name", "id"));
+        if (search.date() != null) {
+            found = withRoom(found, search.date(), search.people());
         }
-
-        workspaceRepository.save(workspace);
-
-        return workspaceMapper.workspaceToWorkspaceResponseDTO(workspace);
+        List<WorkspaceResponseDTO> items = found.stream()
+                .skip((long) search.page() * search.size())
+                .limit(search.size())
+                .map(WorkspaceResponseDTO::of)
+                .toList();
+        return new PageResponseDTO<>(items, search.page(), search.size(), found.size());
     }
 
+    private List<WorkspaceEntity> withRoom(List<WorkspaceEntity> found, LocalDate date, int people) {
+        Map<Long, List<ReservationEntity>> takingSeats = reservations
+                .findTakingSeats(found, date.atStartOfDay(), date.plusDays(1).atStartOfDay()).stream()
+                .collect(Collectors.groupingBy(reservation -> reservation.getWorkspace().getId()));
+        return found.stream()
+                .filter(w -> availability.hasRoom(w, date, takingSeats.getOrDefault(w.getId(), List.of()), people))
+                .toList();
+    }
 
     @Override
-    public WorkspaceResponseDTO addMainImage(Long id_workspace, MultipartFile mainImage) throws IOException {
-
-        WorkspaceEntity workspace = find(id_workspace);
-
-        workspace.setMainImage(imageHelper.save(mainImage));
-
-        workspaceRepository.save(workspace);
-
-        return workspaceMapper.workspaceToWorkspaceResponseDTO(workspace);
+    public List<String> cities() {
+        return workspaces.findCities();
     }
 
+    @Override
+    public WorkspaceResponseDTO findById(long id) {
+        return WorkspaceResponseDTO.of(find(id));
+    }
+
+    @Override
     @Transactional
+    public WorkspaceResponseDTO create(WorkspaceRequestDTO request) {
+        WorkspaceEntity workspace = new WorkspaceEntity();
+        fill(workspace, request);
+        return WorkspaceResponseDTO.of(workspaces.save(workspace));
+    }
+
     @Override
-    public WorkspaceResponseDTO deleteWorkspace(Long id_workspace) {
+    @Transactional
+    public WorkspaceResponseDTO update(long id, WorkspaceRequestDTO request) {
+        WorkspaceEntity workspace = find(id);
+        fill(workspace, request);
+        return WorkspaceResponseDTO.of(workspace);
+    }
 
-        WorkspaceEntity workspace = find(id_workspace);
+    @Override
+    @Transactional
+    public WorkspaceResponseDTO addImages(long id, List<MultipartFile> images) throws IOException {
+        WorkspaceEntity workspace = find(id);
+        List<String> urls = new ArrayList<>();
+        for (MultipartFile image : images) {
+            urls.add(imageHelper.save(image));
+        }
+        workspace.getImages().addAll(urls);
+        return WorkspaceResponseDTO.of(workspace);
+    }
 
-        if (reservationRepository.existsByWorkspace(workspace)) {
+    @Override
+    @Transactional
+    public void delete(long id) {
+        WorkspaceEntity workspace = find(id);
+        if (reservations.existsByWorkspace(workspace)) {
             throw new ConflictException("No se puede borrar un espacio que tiene reservas.");
         }
+        workspaces.delete(workspace);
+    }
 
-        // Desasociar de todas las cualidades relacionadas
-        for (QualitiesEntity quality : workspace.getQualities()) {
-            quality.getWorkspaces().remove(workspace);
+    private static void fill(WorkspaceEntity workspace, WorkspaceRequestDTO request) {
+        checkHalfHour("openingTime", request.openingTime());
+        checkHalfHour("closingTime", request.closingTime());
+        if (Duration.between(request.openingTime(), request.closingTime()).compareTo(Availability.MIN_DURATION) < 0) {
+            throw new InvalidFieldException("closingTime", "Tiene que cerrar al menos una hora después de abrir.");
         }
-        workspace.getQualities().clear();
-
-        // Eliminar el workspace
-        workspaceRepository.delete(workspace);
-
-        return workspaceMapper.workspaceToWorkspaceResponseDTO(workspace);
+        workspace.setName(request.name().strip());
+        workspace.setCity(request.city().strip());
+        workspace.setAddress(request.address().strip());
+        workspace.setDescription(request.description().strip());
+        workspace.setHourlyPrice(request.hourlyPrice());
+        workspace.setCapacity(request.capacity());
+        workspace.setOpeningTime(request.openingTime());
+        workspace.setClosingTime(request.closingTime());
+        workspace.getOpenDays().retainAll(request.openDays());
+        workspace.getOpenDays().addAll(request.openDays());
+        workspace.getAmenities().retainAll(request.amenities());
+        workspace.getAmenities().addAll(request.amenities());
     }
 
-    @Override
-    public List<QualitiesResponseDTO> getQualitiesByWorkspace(Long id_workspace) {
-
-        List<QualitiesEntity> qualities = find(id_workspace).getQualities();
-        return qualitiesMapper.qualitiesToQualitiesResponseDTO(qualities);
+    private static void checkHalfHour(String field, LocalTime time) {
+        if (time.toSecondOfDay() % 1800 != 0 || time.getNano() != 0) {
+            throw new InvalidFieldException(field, "Los horarios van de media en media hora.");
+        }
     }
 
-    private WorkspaceEntity find(Long id_workspace) {
-        return workspaceRepository.findById(id_workspace)
-                .orElseThrow(() -> new ObjectNotFoundException("No encontramos ese espacio."));
-    }
-
-    private QualitiesEntity findQuality(Long id_quality) {
-        return qualitiesRepository.findById(id_quality)
-                .orElseThrow(() -> new ObjectNotFoundException("No encontramos ese servicio."));
+    private WorkspaceEntity find(long id) {
+        return workspaces.findById(id).orElseThrow(() -> new ObjectNotFoundException("No encontramos ese espacio."));
     }
 }

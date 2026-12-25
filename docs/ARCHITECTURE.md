@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado al 2026-10-10 (auditoría inicial). Rutas de código relativas a `backend/coworkProject/src/main/java/org/example/coworkproject/` y `frontend/src/`.
+Actualizado el 2026-12-25 (T-022). Rutas de código relativas a `backend/coworkProject/src/main/java/org/example/coworkproject/` y `frontend/src/`.
 
 ## Componentes (local)
 
@@ -32,16 +32,16 @@ sequenceDiagram
   participant V as Service impl
   participant R as Repository (JPA)
   participant D as PostgreSQL
-  F->>J: GET /v1/api/workspace/listOfWorkspaces<br/>Authorization: Bearer jwt
-  J->>J: valida firma y expiración, carga UserEntity por email
+  F->>J: GET /v1/api/reservations/mine<br/>Authorization: Bearer jwt
+  J->>J: valida firma y expiración, carga la cuenta por su id
   J->>S: SecurityContext autenticado
   S->>C: permitido (anyRequest().authenticated())
-  C->>V: workspaceService.findAll()
-  V->>R: findAll()
+  C->>V: reservationService.findMine(user)
+  V->>R: findByUser(id)
   R->>D: SELECT ...
   D-->>R: filas
   R-->>V: entidades
-  V-->>C: DTOs (MapStruct)
+  V-->>C: DTOs
   C-->>F: 200 JSON
 ```
 
@@ -84,7 +84,6 @@ Permisos: roles `USER` y `ADMIN` y dueño de cada dato, en el [ADR 0002](adr/000
 erDiagram
   USER_ENTITY ||--o{ RESERVATION_ENTITY : "reservations"
   WORKSPACE_ENTITY ||--o{ RESERVATION_ENTITY : "reservations"
-  WORKSPACE_ENTITY }o--o{ QUALITIES_ENTITY : "workspaces_qualities"
   USER_ENTITY {
     long id_user PK
     string email UK
@@ -95,14 +94,15 @@ erDiagram
   }
   WORKSPACE_ENTITY {
     long id_workspace PK
-    string workspaceName
+    string name
+    string city
     string address
-    decimal pricePerHour
     string description
+    decimal hourly_price
     int capacity
-    string mainImage
-    list workspaceImages "ElementCollection"
-    set openDays "ElementCollection DayOfWeek"
+    list images "workspace_image, la primera es la portada"
+    set openDays "workspace_open_day"
+    set amenities "workspace_amenity, valores de Amenity"
     time openingTime
     time closingTime
   }
@@ -117,18 +117,13 @@ erDiagram
     string status "CONFIRMED o CANCELLED"
     timestamptz created_at
   }
-  QUALITIES_ENTITY {
-    long id_quality PK
-    string QualityName
-    boolean isActive
-  }
 ```
 
 El esquema sale de las migraciones de Flyway (`src/main/resources/db/migration`, [ADR 0003](adr/0003-flyway-migrations.md)); Hibernate solo lo comprueba.
 
 ## Endpoints principales
 
-Prefijo `/v1/api`. Públicos: `/auth/*`, `/render/health`, Swagger. Contrato completo: `http://localhost:8080/v3/api-docs`.
+Prefijo `/v1/api`. Públicos: `/auth/*`, `GET /workspaces/**`, `/render/health`, Swagger. Contrato completo: `http://localhost:8080/v3/api-docs`.
 
 | Endpoint | Pantalla que lo usa |
 |---|---|
@@ -137,12 +132,12 @@ Prefijo `/v1/api`. Públicos: `/auth/*`, `/render/health`, Swagger. Contrato com
 | `GET /user/getUserById/{id}` | todas (carga de usuario en `AuthProvider`) |
 | `PUT /user/updateUser/{id}` (multipart) | `/editProfile/:id` — ⚠️ el front manda JSON |
 | `PUT /user/changeUserPassword/{id}`, `DELETE /user/deleteUser/{id}`, `GET /user/listOfUsers` | ninguna |
-| `GET /workspace/listOfWorkspaces` | `/dashboard`, `/editProfile/:id` |
-| `GET /workspace/getWorkspaceById/{id}` | `/reservation/:id` |
-| `POST /workspace/createWorkspace`, `PUT /updateWorkspace/{id}`, `DELETE /deleteWorkspace/{id}`, imágenes y qualities | ninguna (solo Swagger/Postman) |
+| `GET /workspaces?city=&q=&amenities=&maxPrice=&date=&people=&page=&size=` | `/dashboard`, sin filtros todavía (T-024) |
+| `GET /workspaces/cities` | ninguna todavía (T-023) |
+| `GET /workspaces/{id}` | `/reservation/:id` |
+| `POST /workspaces`, `PUT` y `DELETE /workspaces/{id}`, `POST /workspaces/{id}/images` (`ADMIN`) | ninguna todavía (T-026) |
 | `GET /workspaces/{id}/availability?date=` (público), `POST /reservations`, `GET /reservations/mine`, `DELETE /reservations/{id}` | ninguna todavía (T-024 y T-025). Reglas: [spec](specs/reservations.md) |
 | `GET /admin/reservations?date=` | ninguna todavía (T-026) |
-| `/qualities/*` | ninguna |
 | `GET /render/health` | health checks (compose, dev.sh) |
 
 ## Arquitectura objetivo

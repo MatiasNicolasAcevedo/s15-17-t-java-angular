@@ -55,7 +55,7 @@ class SecurityConfigurationTest {
     }
 
     private ResultActions open(String token) throws Exception {
-        return mvc.perform(get("/v1/api/workspace/listOfWorkspaces").header("Authorization", "Bearer " + token));
+        return mvc.perform(get("/v1/api/reservations/mine").header("Authorization", "Bearer " + token));
     }
 
     private static String token(long userId, SecretKey key, long expiresInMillis) {

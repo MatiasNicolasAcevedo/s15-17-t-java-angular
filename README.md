@@ -20,12 +20,12 @@ Conecta a trabajadores independientes, emprendedores y pequeñas empresas con es
 
 | Feature | Estado |
 |---|---|
-| Registro y login con JWT, contraseñas con BCrypt | ✅ (con fallas de autorización: ver [estado](docs/STATUS.md)) |
-| Listado y detalle de espacios con servicios ("qualities") | ✅ |
+| Registro y login con JWT, contraseñas con BCrypt | ✅ |
+| Listado y detalle de espacios, con sus servicios | ✅ |
 | Diseño responsive (mobile y desktop) | ✅ |
-| Reserva por horas con validación de capacidad y horario | 🚧 el back la valida; el front todavía no la envía |
+| Reserva por horas con validación de capacidad y horario | 🚧 lista en la API; falta en la app |
 | Perfil con historial de reservas | 🚧 |
-| Búsqueda y filtrado por ubicación y precio | 🚧 |
+| Búsqueda por ciudad, servicios, precio y lugares libres | 🚧 lista en la API; falta en la app |
 | Valoraciones, recordatorios, gestión de espacios, contacto | 📝 planificado ([roadmap](docs/ROADMAP.md)) |
 
 ## Stack
@@ -88,15 +88,12 @@ Resultado esperado: `Container woodwork-db-1 Healthy`, `Container woodwork-serve
 | API | http://localhost:8080/v1/api (health: `/v1/api/render/health`) |
 | Swagger | http://localhost:8080/swagger-ui |
 
-Crear el usuario demo (no hay datos seed todavía, T-022):
+El perfil `demo` carga 10 espacios ficticios, reservas alrededor de la fecha de hoy y dos cuentas, con la contraseña `Demo1234!`:
 
-```bash
-curl -s -X POST http://localhost:8080/v1/api/auth/register -H 'Content-Type: application/json' -d '{"email":"demo@woodwork.local","password":"Demo1234!","fullName":"Demo User"}'
-```
-
-Resultado esperado: un JSON con `"token":"eyJ..."` (si ya existe, HTTP 409).
-
-Para probar lo que hace un administrador: `./scripts/create-admin.sh` crea `admin@woodwork.local` / `Demo1234!`, solo en local.
+| Cuenta | Para qué |
+|---|---|
+| `vera@woodwork.local` | reservar: tiene reservas pasadas, una próxima y una cancelada |
+| `admin@woodwork.local` | administrar espacios y ver las reservas de cada día |
 
 Apagar y borrar los datos:
 
@@ -106,7 +103,7 @@ docker compose --profile app down -v
 
 ### Opción B · Desarrollo (DB en contenedor, back y front locales)
 
-**Inicio rápido:** `./scripts/dev.sh` hace todos los pasos de abajo, espera los health checks, crea el usuario demo y muestra las URLs. `Ctrl+C` corta back y front; `./scripts/dev.sh --down` apaga la DB.
+**Inicio rápido:** `./scripts/dev.sh` hace todos los pasos de abajo, espera los health checks, carga los datos de demo y muestra las URLs. `Ctrl+C` corta back y front; `./scripts/dev.sh --down` apaga la DB.
 
 **Paso a paso** (lo mismo, a mano):
 
@@ -139,17 +136,15 @@ docker compose --profile app down -v
 
 5. **Levantar el back** (desde `backend/coworkProject/`, en una terminal aparte).
    ```bash
-   ./mvnw spring-boot:run
+   SPRING_PROFILES_ACTIVE=demo ./mvnw spring-boot:run
    ```
-   Resultado esperado: `Started CoworkProjectApplication in ... seconds`. Chequeo:
+   Sin `SPRING_PROFILES_ACTIVE=demo` arranca vacío. Resultado esperado: `Started CoworkProjectApplication in ... seconds`. Chequeo:
    ```bash
    curl http://localhost:8080/v1/api/render/health
    ```
    → `Server is awake and running!`
 
-6. **Crear el usuario demo**: el `curl` de register de la opción A. Resultado esperado: JSON con `token`.
-
-7. **Levantar el front** (desde `frontend/`, en otra terminal).
+6. **Levantar el front** (desde `frontend/`, en otra terminal).
    ```bash
    npm ci
    ```
@@ -158,15 +153,15 @@ docker compose --profile app down -v
    ```
    Resultado esperado: `Local: http://localhost:5173/`. Abrí esa URL: se ve la home de WoodWork.
 
-8. **Iniciar sesión** en http://localhost:5173/login con `demo@woodwork.local` / `Demo1234!` → redirige a `/dashboard`.
+7. **Iniciar sesión** en http://localhost:5173/login con `vera@woodwork.local` / `Demo1234!` → redirige a `/dashboard`.
 
-9. **Verificar** (raíz):
+8. **Verificar** (raíz):
    ```bash
    ./scripts/verify.sh
    ```
    Resultado esperado: una línea `verify: server: ... · client: ...`.
 
-10. **Apagar y limpiar**: `Ctrl+C` en las terminales del back y del front, y desde la raíz:
+9. **Apagar y limpiar**: `Ctrl+C` en las terminales del back y del front, y desde la raíz:
     ```bash
     docker compose down -v
     ```

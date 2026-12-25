@@ -1,23 +1,27 @@
 package org.example.coworkproject.service;
 
-import java.io.IOException;
 import org.example.coworkproject.dto.request.WorkspaceRequestDTO;
-import org.example.coworkproject.dto.response.QualitiesResponseDTO;
+import org.example.coworkproject.dto.request.WorkspaceSearch;
+import org.example.coworkproject.dto.response.PageResponseDTO;
 import org.example.coworkproject.dto.response.WorkspaceResponseDTO;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
 import java.util.List;
 
 public interface WorkspaceService {
-    List<WorkspaceResponseDTO> getAllWorkspaces();
 
-    WorkspaceResponseDTO getWorkspaceById(Long id);
+    PageResponseDTO<WorkspaceResponseDTO> search(WorkspaceSearch search);
 
-    WorkspaceResponseDTO addQualityToWorkspace(Long id_workspace, Long idQuality);
-    WorkspaceResponseDTO removeQualityFromWorkspace(Long id_workspace, Long id_quality);
-    WorkspaceResponseDTO createWorkspace(WorkspaceRequestDTO workspaceRequestDTO);
-    WorkspaceResponseDTO updateWorkspace(Long id, WorkspaceRequestDTO updatedWorkspaceRequestDTO);
-    WorkspaceResponseDTO addImages(Long id_workspace, List<MultipartFile> images) throws IOException;
-    WorkspaceResponseDTO addMainImage(Long id_workspace, MultipartFile mainImage) throws IOException;
-    WorkspaceResponseDTO deleteWorkspace(Long id);
-    List<QualitiesResponseDTO> getQualitiesByWorkspace(Long id_workspace);
+    List<String> cities();
+
+    WorkspaceResponseDTO findById(long id);
+
+    WorkspaceResponseDTO create(WorkspaceRequestDTO request);
+
+    WorkspaceResponseDTO update(long id, WorkspaceRequestDTO request);
+
+    WorkspaceResponseDTO addImages(long id, List<MultipartFile> images) throws IOException;
+
+    void delete(long id);
 }

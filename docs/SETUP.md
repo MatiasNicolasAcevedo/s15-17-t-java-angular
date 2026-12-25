@@ -17,6 +17,7 @@ Back: `backend/coworkProject/src/main/resources/env.properties` (copia de `.exam
 | `CORS_ALLOWED_ORIGINS` | orígenes del front, separados por coma, sin `*` | `http://localhost:5173` | sí, si el front está en otro origen | variable de entorno |
 | `SWAGGER_ENABLED` | documentación en `/swagger-ui` | `true` | no (default `false`) | no definirla |
 | `SHOW_SQL` | consultas SQL en el log | `false` | no (default `false`) | no definirla |
+| `SPRING_PROFILES_ACTIVE` | con `demo` carga espacios, reservas y cuentas de demo, con contraseñas públicas | `demo` en `dev.sh` y compose; no va en `env.properties` | no | **no definirla con datos reales**; solo en un sitio que sea una demo |
 | `VITE_API_URL` | base de la API para el front | `http://localhost:8080/v1/api` | no (default: el valor local) | Netlify/Vercel → build env |
 
 Al agregar o renombrar una variable: actualizá el `.example`, esta tabla, el README y `docker-compose.yml` en el mismo PR ([CONTRIBUTING](../CONTRIBUTING.md#configuración)).
@@ -41,7 +42,7 @@ Necesitás un PostgreSQL propio (14+): creá la base y el usuario y ajustá `DB_
 
 ## Resetear datos
 
-`docker compose down -v && docker compose up -d --wait` borra la base. No hay seed (T-022): `./scripts/dev.sh` crea el usuario demo `demo@woodwork.local` / `Demo1234!`.
+`docker compose down -v && docker compose up -d --wait` borra la base. Al arrancar con el perfil `demo` (`./scripts/dev.sh` y compose lo activan) se carga de nuevo; si ya estaba cargada, no cambia nada. Las fechas son relativas al día de la carga: para renovarlas, borrá la base.
 
 ## Agentes en la nube
 

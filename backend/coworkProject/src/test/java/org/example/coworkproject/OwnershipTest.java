@@ -83,16 +83,13 @@ class OwnershipTest {
 
     @Test
     void cannotChangeTheCatalog() throws Exception {
-        var workspace = Map.of("workspaceName", "Intruso", "address", "x", "pricePerHour", 1, "capacity", 1);
-        var quality = Map.of("qualityName", "Wifi", "active", true);
+        var workspace = Map.of("name", "Intruso");
 
-        api.send(HttpMethod.POST, "/workspace/createWorkspace", vera, workspace).andExpect(status().isForbidden());
-        api.send(HttpMethod.PUT, "/workspace/updateWorkspace/1", vera, workspace).andExpect(status().isForbidden());
-        api.delete("/workspace/deleteWorkspace/1", vera).andExpect(status().isForbidden());
-        api.send(HttpMethod.POST, "/workspace/addQualityToWorkspace/1/1", vera, null).andExpect(status().isForbidden());
-        api.send(HttpMethod.POST, "/qualities/createQuality", vera, quality).andExpect(status().isForbidden());
-        api.delete("/qualities/deleteQuality/1", vera).andExpect(status().isForbidden());
-        mvc.perform(multipart("/v1/api/images/upload").file("image", new byte[]{1})
+        api.send(HttpMethod.POST, "/workspaces", vera, workspace).andExpect(status().isForbidden());
+        api.send(HttpMethod.PUT, "/workspaces/1", vera, workspace).andExpect(status().isForbidden());
+        api.delete("/workspaces/1", vera).andExpect(status().isForbidden());
+        mvc.perform(multipart("/v1/api/workspaces/1/images").file("images", new byte[]{1})
                 .header("Authorization", "Bearer " + vera.token())).andExpect(status().isForbidden());
+        api.send(HttpMethod.POST, "/workspaces", null, workspace).andExpect(status().isUnauthorized());
     }
 }

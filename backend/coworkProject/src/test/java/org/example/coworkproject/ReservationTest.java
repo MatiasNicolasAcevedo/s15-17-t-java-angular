@@ -24,6 +24,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -121,11 +122,28 @@ class ReservationTest {
         rejects("2030-04-08T10:00", "2030-04-08T11:00", "Se puede reservar hasta 90 días antes.");
     }
 
+    /** «15:00Z» is noon in Córdoba: reading it as 15:00 would book another time without a warning. */
+    @Test
+    void rejectsTimesWithAZone() throws Exception {
+        book(vera, MONDAY + "T15:00:00Z", MONDAY + "T16:00:00Z", 1).andExpect(status().isBadRequest());
+        book(vera, MONDAY + "T15:00:00", MONDAY + "T16:00:00Z", 1).andExpect(status().isBadRequest());
+        book(vera, MONDAY + "T15:00:00-03:00", MONDAY + "T16:00:00-03:00", 1).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void rejectsADateThatNobodyMeans() throws Exception {
+        Account admin = api.registerAdmin("admin@example.com", users);
+        for (String path : new String[]{"/workspaces/" + workspace.getId() + "/availability", "/admin/reservations"}) {
+            api.get(path + "?date=-5000-01-01", admin).andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.errors.date").isNotEmpty());
+        }
+    }
+
     @Test
     void acceptsTheLimits() throws Exception {
         book(vera, "2030-01-14T08:00", "2030-01-14T18:00", 4).andExpect(status().isCreated());
         // 90 days after 2030-01-07 is Sunday 2030-04-07
-        workspace.setOpenDays(Set.of(DayOfWeek.SUNDAY));
+        workspace.setOpenDays(EnumSet.of(DayOfWeek.SUNDAY));
         entities.flush();
         book(vera, "2030-04-07T10:00", "2030-04-07T11:00", 1).andExpect(status().isCreated());
     }
@@ -145,7 +163,7 @@ class ReservationTest {
     @Test
     void availabilityIsPublicAndMatchesWhatCanBeBooked() throws Exception {
         book(vera, "10:00", "11:00", 3);
-        String path = "/workspaces/" + workspace.getId_workspace() + "/availability?date=";
+        String path = "/workspaces/" + workspace.getId() + "/availability?date=";
 
         String body = api.get(path + MONDAY, null).andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(20)))
@@ -199,7 +217,7 @@ class ReservationTest {
     void aNewPriceDoesNotChangeOldReservations() throws Exception {
         // 8
         book(vera, "10:00", "11:00", 1);
-        workspace.setPricePerHour(new BigDecimal("9999"));
+        workspace.setHourlyPrice(new BigDecimal("9999"));
         entities.flush();
         entities.clear();
 
@@ -239,7 +257,7 @@ class ReservationTest {
         Account admin = api.registerAdmin("admin@example.com", users);
         book(vera, "10:00", "11:00", 1);
 
-        api.delete("/workspace/deleteWorkspace/" + workspace.getId_workspace(), admin).andExpect(status().isConflict());
+        api.delete("/workspaces/" + workspace.getId(), admin).andExpect(status().isConflict());
     }
 
     /** 6: outside the transaction of the test, because each request needs its own. */
@@ -274,10 +292,12 @@ class ReservationTest {
 
     private WorkspaceEntity saveWorkspace(int capacity) {
         var saved = new WorkspaceEntity();
-        saved.setWorkspaceName("Casa Roble");
+        saved.setName("Casa Roble");
+        saved.setCity("Córdoba");
+        saved.setDescription("Patio");
         saved.setAddress("Gorriti 100");
         saved.setCapacity(capacity);
-        saved.setPricePerHour(new BigDecimal("1500.50"));
+        saved.setHourlyPrice(new BigDecimal("1500.50"));
         saved.setOpenDays(Set.of(DayOfWeek.MONDAY, DayOfWeek.TUESDAY));
         saved.setOpeningTime(LocalTime.of(8, 0));
         saved.setClosingTime(LocalTime.of(18, 0));
@@ -291,7 +311,7 @@ class ReservationTest {
     /** Hours without a date are of that Monday. */
     private Map<String, Object> body(String start, String end, int people) {
         Map<String, Object> body = new HashMap<>();
-        body.put("workspaceId", workspace.getId_workspace());
+        body.put("workspaceId", workspace.getId());
         body.put("startTime", start.contains("T") ? start : MONDAY + "T" + start);
         body.put("endTime", end.contains("T") ? end : MONDAY + "T" + end);
         body.put("numberOfPeople", people);

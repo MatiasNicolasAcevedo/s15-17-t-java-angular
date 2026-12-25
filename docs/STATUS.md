@@ -1,10 +1,10 @@
 # Estado del proyecto
 
-_Actualizado: 2026-12-25 · catálogo y datos de demo (T-022)_
+_Actualizado: 2026-12-25 · diseño nuevo (T-023)_
 
 ## Próximo paso exacto
 
-Primera tarea de [BACKLOG](BACKLOG.md) sin PR: [T-023](tasks/T-023-design-system.md), el diseño nuevo.
+Primera tarea de [BACKLOG](BACKLOG.md) sin PR: [T-024](tasks/T-024-explore-and-book.md), explorar, ver un espacio y reservar. Piezas y reglas visuales: [DESIGN](DESIGN.md).
 
 Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y seguí con la primera tarea del Backlog».
 
@@ -12,7 +12,7 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y seguí
 
 | Qué | Estado | Detalle |
 |---|---|---|
-| `verify.sh` | ✅ | 2026-12-25: back 64 tests, 96,0 % de líneas; front 11 tests, 59,8 %, lint y build |
+| `verify.sh` | ✅ | 2026-12-25: back 65 tests, 96,1 % de líneas; front 25 tests, 84,5 %, lint y build |
 | Seguridad | ✅ | secreto fuera del código (T-001) y permisos por dueño y rol ([ADR 0002](adr/0002-authorization-model.md)); el deploy viejo sigue con el secreto público (T-011) |
 | Recorrido principal | ❌ | las API de reservas y de espacios están listas (T-021 y T-022); la app todavía no la usa y el historial es aleatorio (T-024 y T-025) |
 | Punta a punta | no existe | T-017 |

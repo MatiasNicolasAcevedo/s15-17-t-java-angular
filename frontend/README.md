@@ -44,15 +44,17 @@ Resultado esperado: `Local: http://localhost:5173/`; la home de WoodWork carga. 
 src/
   App.tsx            rutas
   main.tsx           punto de entrada
-  pages/             una carpeta por ruta (envuelven las views)
-  views/             pantallas con sus subcomponentes
-  components/        NavBar, Footer, formularios compartidos
+  pages/             una carpeta por pantalla, con su test
+  views/             interfaz vieja: detalle, pago y perfil, hasta T-024 y T-025
+  components/        piezas compartidas (docs/DESIGN.md)
   auth/              sesión: AuthProvider, useAuth y rutas protegidas
-  services/          llamadas a la API (http.ts, users.ts, workspaces.ts)
-  test/              API simulada para los tests
-  services/*API.ts   datos estáticos (FAQ, reviews, slides)
-  types/Types.ts     tipos compartidos
-  assets/            imágenes
+  services/          llamadas a la API
+  lib/               datos remotos, fechas, precios y servicios de cada espacio
+  test/              API simulada y ayudas para los tests
+  types/             tipos compartidos
+  assets/            logo e imagen de portada
+tools/               dibuja las ilustraciones
+public/spaces/       planos de los espacios de demo
 ```
 
 Para agentes: [AGENTS.md](AGENTS.md).

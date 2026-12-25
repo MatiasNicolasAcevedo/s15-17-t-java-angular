@@ -5,6 +5,7 @@
 ## En revisión
 
 - [T-022](tasks/T-022-catalog-api.md) · API de espacios con búsqueda y datos de demo (PR 9)
+- [T-023](tasks/T-023-design-system.md) · Diseño nuevo: base visual, inicio, ingreso y registro (PR 10)
 
 ## Iteración 1 · Base segura
 
@@ -16,7 +17,6 @@ Terminada.
 
 | Tarea | Qué resuelve | Depende de |
 |---|---|---|
-| [T-023](tasks/T-023-design-system.md) | Diseño nuevo: base visual, inicio, ingreso y registro | T-013 |
 | [T-024](tasks/T-024-explore-and-book.md) | Explorar, ver un espacio y reservar | T-022, T-023 |
 | [T-025](tasks/T-025-my-bookings.md) | Mis reservas y perfil | T-024 |
 | [T-031](tasks/T-031-reviews.md) | Opiniones reales de quien ya fue | T-025 |

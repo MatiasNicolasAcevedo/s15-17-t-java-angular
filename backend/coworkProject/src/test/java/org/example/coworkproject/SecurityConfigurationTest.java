@@ -65,6 +65,15 @@ class SecurityConfigurationTest {
                 .compact();
     }
 
+    /** Without the header the browser hides the 401, and the app cannot tell that the session expired. */
+    @Test
+    void theAppCanReadThatTheSessionExpired() throws Exception {
+        mvc.perform(get("/v1/api/reservations/mine").header("Origin", "https://app.example")
+                        .header("Authorization", "Bearer expired"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(header().string("Access-Control-Allow-Origin", "https://app.example"));
+    }
+
     @Test
     void onlyConfiguredOriginsMayCallTheApi() throws Exception {
         mvc.perform(options("/v1/api/auth/login").header("Origin", "https://app.example")

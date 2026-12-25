@@ -1,5 +1,6 @@
 package org.example.coworkproject.service.impl;
 
+import java.io.IOException;
 import jakarta.validation.Valid;
 import org.example.coworkproject.dto.request.ChangePasswordRequestDTO;
 import org.example.coworkproject.dto.response.UserResponseDTO;
@@ -75,7 +76,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserResponseDTO updateUser(Long id_user, String fullName, MultipartFile profilePicture) {
+    public UserResponseDTO updateUser(Long id_user, String fullName, MultipartFile profilePicture) throws IOException {
 
         UserEntity user = userRepository.findById(id_user).orElseThrow(() -> new RuntimeException("User not found"));
 

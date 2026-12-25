@@ -52,7 +52,7 @@ Medir la base, fijar el umbral en ese valor **redondeado hacia abajo** y **no ba
 
 | Parte | Base | Umbral | Dónde se configura |
 |---|---|---|---|
-| Back | 31,2 % línea (2026-12-25, sin contar lo que genera Lombok ni MapStruct) | `coverage.minimum` en el `pom.xml` | `jacoco-maven-plugin` |
+| Back | 35,4 % línea (2026-12-25, sin contar lo que genera Lombok ni MapStruct) | `coverage.minimum` en el `pom.xml` | `jacoco-maven-plugin` |
 | Front | — | se fija en T-013 | `vitest.config.ts` → `coverage.thresholds` |
 
 ## 6. Opcional

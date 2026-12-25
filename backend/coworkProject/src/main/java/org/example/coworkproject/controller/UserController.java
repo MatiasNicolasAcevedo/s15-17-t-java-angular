@@ -1,6 +1,6 @@
 package org.example.coworkproject.controller;
 
-import io.jsonwebtoken.io.IOException;
+import java.io.IOException;
 import jakarta.validation.Valid;
 import org.example.coworkproject.dto.request.ChangePasswordRequestDTO;
 import org.example.coworkproject.dto.response.UserResponseDTO;

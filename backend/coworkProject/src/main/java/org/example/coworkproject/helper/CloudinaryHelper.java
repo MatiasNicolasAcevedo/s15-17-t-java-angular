@@ -8,9 +8,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Map;
 
 @Component
@@ -36,23 +36,19 @@ public class CloudinaryHelper {
         ));
     }
 
-   public Map upload(MultipartFile mpf) throws IOException {
-       File file = convert(mpf);
-       Map result = cloudinary.uploader().upload(file, ObjectUtils.asMap("folder", "coworked-space/"));
-       file.delete();
-       return result;
+    /** Uses a temporary file with its own name: the original one comes from the user. */
+    public Map<?, ?> upload(MultipartFile image) throws IOException {
+        Path file = Files.createTempFile("woodwork-", ".img");
+        try {
+            image.transferTo(file);
+            return cloudinary.uploader().upload(file.toFile(), ObjectUtils.asMap("folder", "coworked-space/"));
+        } finally {
+            Files.deleteIfExists(file);
+        }
     }
 
-    public Map delete(String id) throws IOException {
-        Map result = cloudinary.uploader().destroy(id, ObjectUtils.emptyMap());
+    public Map<?, ?> delete(String id) throws IOException {
+        Map<?, ?> result = cloudinary.uploader().destroy(id, ObjectUtils.emptyMap());
         return result;
-    }
-
-    private File convert(MultipartFile multipartFile) throws IOException {
-        File file = new File(multipartFile.getOriginalFilename());
-        FileOutputStream fo = new FileOutputStream(file);
-        fo.write(multipartFile.getBytes());
-        fo.close();
-        return file;
     }
 }

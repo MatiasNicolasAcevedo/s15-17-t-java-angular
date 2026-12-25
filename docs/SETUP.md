@@ -12,7 +12,11 @@ Back: `backend/coworkProject/src/main/resources/env.properties` (copia de `.exam
 | `DB_NAME` | base | `woodwork` | sí (default `woodwork`) | Render |
 | `DB_USER` / `DB_PASSWORD` | credenciales | `woodwork` / `woodwork` | sí | Render (secreto) |
 | `CLOUDINARY_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | subida de imágenes | valores falsos (arranca; subir falla) | sí (sin ellas no arranca) | Render (secreto) |
-| `JWT_SECRET` | firma HMAC de tokens (base64, ≥ 32 bytes) | generado en el `.example` | desde T-001 | Render (secreto, **rotar**: T-011) |
+| `JWT_SECRET` | firma de las sesiones (base64, 32 bytes o más) | inventado, en el `.example` | sí: sin él no arranca | gestor de secretos; `openssl rand -base64 32` |
+| `JWT_TTL` | duración de la sesión | `12h` | no (default `12h`) | variable de entorno |
+| `CORS_ALLOWED_ORIGINS` | orígenes del front, separados por coma, sin `*` | `http://localhost:5173` | sí, si el front está en otro origen | variable de entorno |
+| `SWAGGER_ENABLED` | documentación en `/swagger-ui` | `true` | no (default `false`) | no definirla |
+| `SHOW_SQL` | consultas SQL en el log | `false` | no (default `false`) | no definirla |
 | `VITE_API_URL` | base de la API para el front | `http://localhost:8080/v1/api` | desde T-013 | Netlify/Vercel → build env |
 
 Al agregar o renombrar una variable: actualizá el `.example`, esta tabla, el README y `docker-compose.yml` en el mismo PR ([CONTRIBUTING](../CONTRIBUTING.md#configuración)).

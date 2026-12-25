@@ -57,7 +57,7 @@ Cada parte tiene un archivo de ejemplo commiteado. **Los valores sirven tal cual
 
 | Archivo de ejemplo | Copiar a | Quién lo lee | Qué contiene |
 |---|---|---|---|
-| `backend/coworkProject/src/main/resources/env.properties.example` | `backend/coworkProject/src/main/resources/env.properties` | Spring (`spring.config.import`, desde el **classpath**) | DB, Cloudinary, secreto JWT |
+| `backend/coworkProject/src/main/resources/env.properties.example` | `backend/coworkProject/src/main/resources/env.properties` | Spring (`spring.config.import`, desde el **classpath**) | DB, Cloudinary, secreto JWT, CORS |
 | `frontend/.env.example` | `frontend/.env` | Vite (`VITE_*`) | URL de la API (⚠️ hoy ignorada: ver T-013) |
 
 Desde la raíz del repo:
@@ -70,7 +70,7 @@ cp backend/coworkProject/src/main/resources/env.properties.example backend/cowor
 cp frontend/.env.example frontend/.env
 ```
 
-En producción se definen como variables de entorno del proveedor: `DB_URL`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `CLOUDINARY_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `JWT_SECRET` (desde T-001) y, en el build del front, `VITE_API_URL` (desde T-013). Detalle de cada una: [docs/SETUP.md](docs/SETUP.md#variables).
+En producción se definen como variables de entorno del proveedor: `DB_URL`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `CLOUDINARY_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `JWT_SECRET`, `CORS_ALLOWED_ORIGINS` y, en el build del front, `VITE_API_URL` (desde T-013). Detalle de cada una: [docs/SETUP.md](docs/SETUP.md#variables).
 
 ### Opción A · Todo en contenedores (la más simple)
 

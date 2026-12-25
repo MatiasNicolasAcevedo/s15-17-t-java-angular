@@ -12,7 +12,7 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y seguí
 
 | Qué | Estado | Detalle |
 |---|---|---|
-| `verify.sh` | ❌ | 2026-12-25: back en verde, 7 tests y 31,2 % de líneas; front compila, 3 avisos de lint y sin tests (T-013) |
+| `verify.sh` | ❌ | 2026-12-25: back en verde, 21 tests y 35,4 % de líneas; front compila, 3 avisos de lint y sin tests (T-013) |
 | Seguridad | ❌ | secreto JWT en el código (T-001) y cualquier usuario puede cambiar o borrar datos ajenos (T-003) |
 | Recorrido principal | ❌ | el front llama a producción, la reserva no se guarda, el puntaje y el historial son aleatorios |
 | Punta a punta | no existe | T-017 |

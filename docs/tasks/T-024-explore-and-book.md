@@ -1,6 +1,6 @@
 # T-024 · Explorar, ver un espacio y reservar
 
-- Estado: Lista · Depende de: T-021, T-022, T-023
+- Estado: Lista · Depende de: T-022, T-023
 
 Pasos 2 a 5 del [recorrido](../specs/demo-journey.md). La franja de lugares por media hora es la pieza central.
 

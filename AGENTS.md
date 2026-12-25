@@ -33,7 +33,7 @@ Java 17 (compila con JDK 21) · Spring Boot 3.2.5 · Spring Security + jjwt 0.11
 1. Leé `docs/STATUS.md` y `docs/BACKLOG.md`, y mirá los PR abiertos.
 2. Primero lo que está en vuelo: cambios pedidos o PR aprobados sin mergear. Después, la primera tarea de la cola cuyas dependencias estén mergeadas. Las 👤 son del dueño y no frenan.
 3. Implementá con [`docs/agents/implementer.md`](docs/agents/implementer.md): una rama y un PR por tarea, con tests y docs. En una falla, primero el test que la reproduce.
-4. Otro agente revisa en una **sesión nueva** con [`docs/agents/reviewer.md`](docs/agents/reviewer.md). Quien implementó mergea con esa aprobación sobre el último commit y `verify.sh` en verde en local. No se espera a GitHub Actions: no hay minutos.
+4. Otro agente revisa en una **sesión nueva** con [`docs/agents/reviewer.md`](docs/agents/reviewer.md). Quien implementó mergea con esa aprobación sobre el último commit y `verify.sh` en verde en local (hasta que se mergee T-013 vale con la única falla que explica STATUS, los avisos de lint del front, y ninguna nueva). No se espera a GitHub Actions: no hay minutos.
 5. Si algo depende del dueño, preguntá una vez y seguí con otra tarea.
 
 ## 5. Configuración

@@ -22,6 +22,9 @@ export const seats = (count: number) => (count === 1 ? "1 lugar" : `${count} lug
 
 export const people = (count: number) => (count === 1 ? "1 persona" : `${count} personas`);
 
+/** Now in the city of the spaces, wherever the browser is. Good to read its day and time, not as an instant. */
+export const spaceNow = () => new Date(new Date().toLocaleString("en-US", { timeZone: "America/Argentina/Cordoba" }));
+
 const WEEK: WeekDay[] = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
 
 const isOpenOn = (space: Space, date: Date) => space.openDays.includes(WEEK[date.getDay()]);

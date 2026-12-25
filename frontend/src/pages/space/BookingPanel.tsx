@@ -1,11 +1,11 @@
 import { addDays } from "date-fns";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
 import { button } from "../../components/buttonStyles";
 import { control } from "../../components/Field";
 import Notice from "../../components/Notice";
 import { formatHours, readPeople, totalPrice } from "../../lib/booking";
-import { firstBookableDay, formatDay, formatPrice, MAX_DAYS_AHEAD, nextOpenDay, people as peopleText, toDay } from "../../lib/format";
+import { firstBookableDay, formatDay, formatPrice, MAX_DAYS_AHEAD, nextOpenDay, people as peopleText, spaceNow, toDay } from "../../lib/format";
 import { setOrDelete } from "../../lib/params";
 import { arrivals, fromTimes, isValid, toTimes, type Range } from "../../lib/slots";
 import { useRequest } from "../../lib/useRequest";
@@ -16,8 +16,20 @@ import SlotPicker from "./SlotPicker";
 /** Day, people and time. Everything chosen is in the address. */
 export default function BookingPanel({ space }: { space: Space }) {
   const [params, setParams] = useSearchParams();
-  const [now] = useState(() => new Date());
-  const problem = (useLocation().state as { problem?: string } | null)?.problem;
+  const [now] = useState(spaceNow);
+  const refused = (useLocation().state as { problem?: string } | null)?.problem;
+  const [problem, setProblem] = useState(refused);
+  const explanation = useRef<HTMLDivElement>(null);
+
+  // Coming back from a refused booking, the reason must be in sight. Reloading does not repeat it
+  useEffect(() => {
+    if (!refused) return;
+    explanation.current?.scrollIntoView();
+    explanation.current?.focus({ preventScroll: true });
+    setParams(params, { replace: true, state: null, preventScrollReset: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only on arrival
+  }, []);
+
   const day = params.get("date") ?? firstBookableDay(space, now) ?? toDay(now);
   const lastDay = toDay(addDays(now, MAX_DAYS_AHEAD));
   const asked = readPeople(params);
@@ -29,6 +41,7 @@ export default function BookingPanel({ space }: { space: Space }) {
   const times = slots && range && toTimes(slots, range);
 
   const update = (changes: Record<string, string>) => {
+    setProblem(undefined);
     const next = new URLSearchParams(params);
     next.set("date", day);
     next.set("people", String(people));
@@ -79,7 +92,11 @@ export default function BookingPanel({ space }: { space: Space }) {
       </div>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
-        {problem && <Notice>{problem}</Notice>}
+        {problem && (
+          <div ref={explanation} tabIndex={-1} className="scroll-mt-28 outline-none">
+            <Notice>{problem}</Notice>
+          </div>
+        )}
         {asked > space.capacity && <Notice>Este espacio tiene {space.capacity} lugares: no entran {asked} personas.</Notice>}
         {requested && !range && !problem && (
           <Notice>Ese horario no tiene lugar para {peopleText(people)}. Elegí otro en la franja.</Notice>

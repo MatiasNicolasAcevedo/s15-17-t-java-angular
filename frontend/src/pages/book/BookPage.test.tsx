@@ -58,7 +58,9 @@ it("goes back to a fresh strip when someone else took the seats", async () => {
   await logIn();
   await userEvent.click(await screen.findByRole("button", { name: "Confirmar reserva" }));
 
-  expect(await screen.findByText(problem)).toBeInTheDocument();
+  expect((await screen.findByText(problem)).parentElement).toHaveFocus();
+  // Reloading must not repeat it
+  expect((window.history.state as { usr: unknown }).usr).toBeNull();
   const from = await screen.findByLabelText("Llegada");
   expect(screen.queryByRole("option", { name: "9:00" })).not.toBeInTheDocument();
 

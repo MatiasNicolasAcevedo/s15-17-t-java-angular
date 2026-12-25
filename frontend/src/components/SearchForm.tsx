@@ -2,7 +2,7 @@ import { addDays } from "date-fns";
 import { useForm } from "react-hook-form";
 import { LuSearch } from "react-icons/lu";
 import { useNavigate } from "react-router";
-import { MAX_DAYS_AHEAD, toDay } from "../lib/format";
+import { MAX_DAYS_AHEAD, spaceNow, toDay } from "../lib/format";
 import { setOrDelete } from "../lib/params";
 import { useRequest } from "../lib/useRequest";
 import { fetchCities } from "../services/spaces";
@@ -26,7 +26,7 @@ export default function SearchForm({ initial }: { initial?: URLSearchParams }) {
   const { register, handleSubmit } = useForm<SearchFields>({
     values: { city, date: initial?.get("date") ?? "", people: initial?.get("people") ?? "1" },
   });
-  const today = new Date();
+  const today = spaceNow();
   // Until the list arrives, the city of the address must still be an option
   const options = city && !cities.includes(city) ? [city, ...cities] : cities;
 

@@ -49,14 +49,12 @@ class CrudTest {
     private ApiClient api;
     private Account admin;
     private Account vera;
-    private Account bruno;
 
     @BeforeEach
     void setUp() throws Exception {
         api = new ApiClient(mvc, json);
         admin = api.registerAdmin("admin@example.com", users);
         vera = api.register("vera@example.com");
-        bruno = api.register("bruno@example.com");
     }
 
     @Test
@@ -68,7 +66,7 @@ class CrudTest {
         api.get(path, admin).andExpect(jsonPath("$.fullName").value("Verónica Paz"))
                 .andExpect(jsonPath("$.password").doesNotExist());
         api.get("/user/listOfUsers", admin).andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(3)))
+                .andExpect(jsonPath("$", hasSize(2)))
                 .andExpect(jsonPath("$[0].password").doesNotExist());
 
         api.delete("/user/deleteUser/" + vera.id(), vera).andExpect(status().isOk());
@@ -114,48 +112,6 @@ class CrudTest {
     }
 
     @Test
-    void onlyItsOwnerCancelsAReservation() throws Exception {
-        int workspace = createWorkspace();
-        int id = id(reserve(workspace, "10:00", "12:00", 2).andExpect(status().isCreated())
-                .andExpect(jsonPath("$.price").value(7000))
-                .andExpect(jsonPath("$.user").doesNotExist()), "$.id_reservation");
-        reload();
-        String read = "/reservation/getReservationByid/" + id;
-        String cancel = "/reservation/deleteReservation/" + id;
-
-        api.get(read, vera).andExpect(status().isOk()).andExpect(jsonPath("$.numberOfPeople").value(2));
-        api.get(read, admin).andExpect(status().isOk());
-        api.get(read, bruno).andExpect(status().isForbidden());
-        api.get("/reservation/listOfReservations", admin).andExpect(jsonPath("$", hasSize(1)));
-
-        api.delete(cancel, bruno).andExpect(status().isForbidden());
-        api.delete(cancel, admin).andExpect(status().isForbidden());
-        api.delete(cancel, vera).andExpect(status().isOk());
-        reload();
-        api.get("/reservation/getReservationsByUser/" + vera.id(), vera).andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(0)));
-        api.get(read, vera).andExpect(status().isNotFound());
-    }
-
-    @Test
-    void explainsWhyAReservationIsRejected() throws Exception {
-        int workspace = createWorkspace();
-
-        reserve(workspace, "10:00", "12:00", 3).andExpect(status().isCreated());
-        reserve(workspace, "11:00", "13:00", 2).andExpect(status().isConflict());
-        reserve(workspace, "13:00", "12:30", 1).andExpect(status().isBadRequest());
-        reserve(workspace, "06:00", "09:00", 1).andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").value("El espacio está cerrado en ese horario."));
-        reserve(workspace, "10:00", "12:00", 0).andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors.numberOfPeople").isNotEmpty());
-        api.send(POST, "/reservation/createReservation/" + workspace + "/" + vera.id(), vera, "{\"numberOfPeople\":null}")
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors.numberOfPeople").isNotEmpty())
-                .andExpect(jsonPath("$.errors.startTime").isNotEmpty());
-        reserve(999_999, "10:00", "12:00", 1).andExpect(status().isNotFound());
-    }
-
-    @Test
     void frameworkErrorsUseTheSameFormat() throws Exception {
         api.send(POST, "/auth/login", null, "{roto").andExpect(status().isBadRequest())
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
@@ -174,12 +130,6 @@ class CrudTest {
         int id = id(api.send(POST, "/workspace/createWorkspace", admin, WORKSPACE).andExpect(status().isCreated()), "$.id_workspace");
         reload();
         return id;
-    }
-
-    /** 2030-01-07 is a Monday. */
-    private ResultActions reserve(int workspace, String from, String to, int people) throws Exception {
-        return api.send(POST, "/reservation/createReservation/" + workspace + "/" + vera.id(), vera,
-                Map.of("startTime", "2030-01-07T" + from, "endTime", "2030-01-07T" + to, "numberOfPeople", people));
     }
 
     /** The test shares its transaction with the requests: this makes the next one read from the database. */

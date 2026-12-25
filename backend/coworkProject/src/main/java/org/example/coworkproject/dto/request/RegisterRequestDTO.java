@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 public record RegisterRequestDTO(
         @NotBlank(message = "Ingresá tu email.")
         @Size(max = 50, message = "El email no puede tener más de 50 caracteres.")
-        @Pattern(regexp = "[^\\s@]+@[^\\s@]+\\.[a-zA-Z]{2,}", message = "Ingresá un email válido.")
+        @Pattern(regexp = "[^\\s\\p{Cntrl}@]+@[^\\s\\p{Cntrl}@]+\\.[a-zA-Z]{2,}", message = "Ingresá un email válido.")
         String email,
 
         // 72 bytes is what BCrypt reads

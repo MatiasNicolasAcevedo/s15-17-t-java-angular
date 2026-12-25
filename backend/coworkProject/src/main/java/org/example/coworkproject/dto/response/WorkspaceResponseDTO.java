@@ -3,6 +3,7 @@ package org.example.coworkproject.dto.response;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
+import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.List;
@@ -19,7 +20,7 @@ public class WorkspaceResponseDTO {
     private LocalTime closingTime;
     private String workspaceName;
     private String address;
-    private double pricePerHour;
+    private BigDecimal pricePerHour;
     private String description;
     private int capacity;
     private List<String> workspaceImages;

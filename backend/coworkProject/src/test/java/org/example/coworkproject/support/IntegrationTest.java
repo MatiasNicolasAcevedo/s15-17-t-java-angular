@@ -17,7 +17,7 @@ import java.lang.annotation.Target;
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Import(PostgresContainer.class)
+@Import(TestInfrastructure.class)
 @Transactional
 public @interface IntegrationTest {
 }

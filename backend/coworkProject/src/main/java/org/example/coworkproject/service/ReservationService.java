@@ -1,30 +1,24 @@
 package org.example.coworkproject.service;
 
-import org.example.coworkproject.entity.ReservationEntity;
+import org.example.coworkproject.dto.request.ReservationRequestDTO;
+import org.example.coworkproject.dto.response.AdminReservationResponseDTO;
+import org.example.coworkproject.dto.response.ReservationResponseDTO;
+import org.example.coworkproject.dto.response.SlotResponseDTO;
 import org.example.coworkproject.entity.UserEntity;
-import org.example.coworkproject.entity.WorkspaceEntity;
-import org.springframework.stereotype.Service;
-import java.time.LocalDateTime;
+
+import java.time.LocalDate;
 import java.util.List;
 
-@Service
 public interface ReservationService {
 
-    boolean isAvailable(Long id_workspace, LocalDateTime startTime, LocalDateTime endTime);
+    List<SlotResponseDTO> availability(long workspaceId, LocalDate date);
 
-    ReservationEntity createReservation(Long id_workspace, Long id_user, LocalDateTime startTime, LocalDateTime endTime, int numberOfPeople);
+    ReservationResponseDTO create(ReservationRequestDTO request, UserEntity user);
 
-    double calculatePrice(WorkspaceEntity workspace, LocalDateTime startTime, LocalDateTime endTime);
+    List<ReservationResponseDTO> findMine(UserEntity user);
 
-    boolean isWithinOperatingHours(WorkspaceEntity workspace, LocalDateTime startTime, LocalDateTime endTime);
+    /** Does nothing if it was already cancelled. */
+    void cancel(long reservationId, UserEntity user);
 
-    List<ReservationEntity> getReservationsByUser(Long id_user);
-
-    List<ReservationEntity> getAllReservations();
-
-    ReservationEntity deleteReservation(Long id_reservation, UserEntity requester);
-
-    ReservationEntity findReservationById(Long id_reservation, UserEntity requester);
-
-
+    List<AdminReservationResponseDTO> findByDate(LocalDate date);
 }

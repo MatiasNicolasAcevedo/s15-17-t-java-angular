@@ -4,8 +4,8 @@
 
 ## En revisión
 
-- [T-003](tasks/T-003-enforce-resource-ownership.md) · Permisos por dueño y rol, y errores HTTP correctos (PR 6)
 - [T-020](tasks/T-020-spring-boot-4.md) · Spring Boot 4, Java 21 y migraciones con Flyway (PR 7)
+- [T-021](tasks/T-021-reservations-api.md) · API de reservas: disponibilidad, precio y cancelación (PR 8)
 
 ## Iteración 1 · Base segura
 
@@ -17,7 +17,6 @@ Todas sus tareas están en revisión o hechas.
 
 | Tarea | Qué resuelve | Depende de |
 |---|---|---|
-| [T-021](tasks/T-021-reservations-api.md) | API de reservas: disponibilidad, precio y cancelación | T-020 |
 | [T-022](tasks/T-022-catalog-api.md) | API de espacios con búsqueda y datos de demo | T-021 |
 | [T-023](tasks/T-023-design-system.md) | Diseño nuevo: base visual, inicio, ingreso y registro | T-013 |
 | [T-024](tasks/T-024-explore-and-book.md) | Explorar, ver un espacio y reservar | T-022, T-023 |
@@ -51,6 +50,7 @@ Todas sus tareas están en revisión o hechas.
 
 ## Hecho
 
+- [T-003](tasks/T-003-enforce-resource-ownership.md) · Permisos por dueño y rol, y errores HTTP correctos (PR 6)
 - [T-013](tasks/T-013-frontend-test-infra.md) · Front actualizado, con tests y conectado al back local (PR 5)
 - [T-001](tasks/T-001-externalize-jwt-secret.md) · Configuración sensible fuera del código (PR 4)
 - [T-002](tasks/T-002-backend-test-infra.md) · Tests del back con PostgreSQL real (PR 3)

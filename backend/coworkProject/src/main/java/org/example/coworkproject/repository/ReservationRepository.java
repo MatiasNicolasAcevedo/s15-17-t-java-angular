@@ -3,11 +3,28 @@ package org.example.coworkproject.repository;
 import org.example.coworkproject.entity.ReservationEntity;
 import org.example.coworkproject.entity.WorkspaceEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 public interface ReservationRepository extends JpaRepository<ReservationEntity, Long> {
 
-    List<ReservationEntity> findByWorkspaceAndEndTimeAfterAndStartTimeBefore(WorkspaceEntity workspace, LocalDateTime endTime, LocalDateTime startTime);
+    /** The ones that take seats at some point between those times. */
+    @Query("""
+            select r from ReservationEntity r
+            where r.workspace = :workspace and r.status = CONFIRMED and r.startTime < :end and r.endTime > :start""")
+    List<ReservationEntity> findTakingSeats(WorkspaceEntity workspace, LocalDateTime start, LocalDateTime end);
+
+    @Query("select r from ReservationEntity r join fetch r.workspace where r.user.id = :userId order by r.startTime desc, r.id desc")
+    List<ReservationEntity> findByUser(long userId);
+
+    @Query("""
+            select r from ReservationEntity r join fetch r.workspace join fetch r.user
+            where r.startTime >= :from and r.startTime < :to order by r.startTime, r.id""")
+    List<ReservationEntity> findStartingBetween(LocalDateTime from, LocalDateTime to);
+
+    boolean existsByWorkspace(WorkspaceEntity workspace);
+
+    boolean existsByCode(String code);
 }

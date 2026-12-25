@@ -39,9 +39,10 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/v1/api/auth/*", "/v1/api/render/*", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/v1/api/workspaces/*/availability").permitAll()
                         .requestMatchers(HttpMethod.GET, CATALOG).authenticated()
                         .requestMatchers(CATALOG).hasRole("ADMIN")
-                        .requestMatchers("/v1/api/user/listOfUsers", "/v1/api/reservation/listOfReservations").hasRole("ADMIN")
+                        .requestMatchers("/v1/api/user/listOfUsers", "/v1/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();

@@ -1,10 +1,10 @@
 # Estado del proyecto
 
-_Actualizado: 2026-12-25 · back actualizado (T-020)_
+_Actualizado: 2026-12-25 · API de reservas (T-021)_
 
 ## Próximo paso exacto
 
-Primera tarea de [BACKLOG](BACKLOG.md) sin PR: [T-021](tasks/T-021-reservations-api.md), API de reservas. En paralelo puede ir [T-023](tasks/T-023-design-system.md), el diseño.
+Primera tarea de [BACKLOG](BACKLOG.md) sin PR: [T-022](tasks/T-022-catalog-api.md), API de espacios y datos de demo. En paralelo puede ir [T-023](tasks/T-023-design-system.md), el diseño.
 
 Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y seguí con la primera tarea del Backlog».
 
@@ -12,9 +12,9 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y seguí
 
 | Qué | Estado | Detalle |
 |---|---|---|
-| `verify.sh` | ✅ | 2026-12-25: back 35 tests, 82 % de líneas; front 11 tests, 59,9 %, lint y build |
+| `verify.sh` | ✅ | 2026-12-25: back 46 tests, 84,9 % de líneas; front 11 tests, 59,9 %, lint y build |
 | Seguridad | ✅ | secreto fuera del código (T-001) y permisos por dueño y rol ([ADR 0002](adr/0002-authorization-model.md)); el deploy viejo sigue con el secreto público (T-011) |
-| Recorrido principal | ❌ | el login usa el back local, pero la reserva no se guarda y el historial es aleatorio (T-021 a T-025) |
+| Recorrido principal | ❌ | la API de reservas está lista (T-021); la app todavía no la usa y el historial es aleatorio (T-024 y T-025) |
 | Punta a punta | no existe | T-017 |
 | CI en GitHub | solo título de PR | sin minutos de Actions: el control es local y se pega en cada PR ([CONTRIBUTING](../CONTRIBUTING.md) §4) |
 | Dependencias | ✅ | npm: 0 avisos (T-013); Spring Boot 4.2 y Java 21 (T-020) |

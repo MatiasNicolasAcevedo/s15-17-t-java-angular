@@ -95,13 +95,4 @@ class OwnershipTest {
         mvc.perform(multipart("/v1/api/images/upload").file("image", new byte[]{1})
                 .header("Authorization", "Bearer " + vera.token())).andExpect(status().isForbidden());
     }
-
-    @Test
-    void cannotSeeOrMakeReservationsForOthers() throws Exception {
-        api.get("/reservation/listOfReservations", vera).andExpect(status().isForbidden());
-        api.get("/reservation/getReservationsByUser/" + bruno.id(), vera).andExpect(status().isForbidden());
-        api.send(HttpMethod.POST, "/reservation/createReservation/1/" + bruno.id(), vera,
-                        Map.of("startTime", "2030-01-07T10:00:00", "endTime", "2030-01-07T11:00:00", "numberOfPeople", 1))
-                .andExpect(status().isForbidden());
-    }
 }

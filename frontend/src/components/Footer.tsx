@@ -110,7 +110,7 @@ const Footer = () => {
 
         {/* Modal */}
         {isModalOpen && (
-          <div className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50">
+          <div className="fixed inset-0 flex items-center justify-center z-50 bg-black/50">
             <div className="bg-white p-8 rounded-lg shadow-lg max-w-3xl max-h-[96vh] overflow-y-auto">
               <h2 className="text-3xl text-[#323E1D] font-bold mb-4">
                 Equipo s15-17-t-java-react

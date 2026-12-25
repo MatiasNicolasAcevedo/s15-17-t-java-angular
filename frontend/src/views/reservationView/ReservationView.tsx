@@ -143,7 +143,7 @@ const ReservationView = () => {
             <div className="text-zinc-900 text-3xl md:text-6xl font-bold font-sans tracking-wider">{workspace.workspaceName}</div>
             <div className="text-zinc-500 text-xl md:text-3xl font-normal font-['Montserrat'] tracking-wider">{workspace.address}</div>
             
-            <div className="w-full md:w-100 h-28 mt-4 flex-shrink-0 bg-[#848B77] opacity-80 rounded-[10px] mb-6 flex justify-around items-center">
+            <div className="w-full h-28 mt-4 flex-shrink-0 bg-[#848B77] opacity-80 rounded-[10px] mb-6 flex justify-around items-center">
               <div className="text-center text-[#000000] font-kanit font-bold text-[12px] md:text-[16px] leading-normal tracking-[0.64px]">
                 Favorito entre<br />los freelancers
               </div>

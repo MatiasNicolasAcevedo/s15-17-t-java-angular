@@ -23,6 +23,12 @@
   }
 
   /* Tailwind 4 ya no los trae por defecto */
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    border-color: var(--color-gray-200);
+  }
   input,
   textarea {
     background-color: white;

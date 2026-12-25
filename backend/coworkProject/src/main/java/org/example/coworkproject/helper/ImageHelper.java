@@ -1,39 +1,60 @@
 package org.example.coworkproject.helper;
 
 import lombok.AllArgsConstructor;
+import org.example.coworkproject.exception.InvalidImageException;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.imageio.ImageIO;
-import java.awt.image.BufferedImage;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
 import java.io.IOException;
-import java.util.Map;
+import java.util.Iterator;
+import java.util.Set;
 
+/** Checks what an uploaded file really is, whatever its name or declared type, before storing it. */
 @Component
 @AllArgsConstructor
-public class ImageHelper  {
+public class ImageHelper {
+
+    static final long MAX_BYTES = 5L * 1024 * 1024;
+    static final long MAX_PIXELS = 40_000_000;
+    private static final Set<String> FORMATS = Set.of("jpeg", "png");
 
     private final CloudinaryHelper cloudinaryHelper;
 
-
-    public String save(MultipartFile mpf){
-        if(isImageNotNull(mpf)){
-            try {
-                BufferedImage bufferedImage = ImageIO.read(mpf.getInputStream());
-                Map result = cloudinaryHelper.upload(mpf);
-                return result.get("url").toString();
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-        } else {
-            //TODO: retornar una imagen por defecto
-            return "No hay imagen disponible";
-        }
-
+    public String save(MultipartFile image) throws IOException {
+        validate(image);
+        return cloudinaryHelper.upload(image).get("secure_url").toString();
     }
 
-
-    private boolean isImageNotNull(MultipartFile mpf) {
-        return mpf != null && !mpf.isEmpty();
+    private void validate(MultipartFile image) throws IOException {
+        if (image == null || image.isEmpty()) {
+            throw new InvalidImageException("The image is empty");
+        }
+        if (image.getSize() > MAX_BYTES) {
+            throw new InvalidImageException("The image is larger than 5 MB");
+        }
+        try (ImageInputStream input = ImageIO.createImageInputStream(image.getInputStream())) {
+            Iterator<ImageReader> readers = ImageIO.getImageReaders(input);
+            if (!readers.hasNext()) {
+                throw new InvalidImageException("The file is not a JPEG or PNG image");
+            }
+            ImageReader reader = readers.next();
+            try {
+                if (!FORMATS.contains(reader.getFormatName().toLowerCase())) {
+                    throw new InvalidImageException("The file is not a JPEG or PNG image");
+                }
+                reader.setInput(input);
+                // Reads only the header: a small file can declare an image that would fill the memory
+                if ((long) reader.getWidth(0) * reader.getHeight(0) > MAX_PIXELS) {
+                    throw new InvalidImageException("The image has too many pixels");
+                }
+            } catch (IOException e) {
+                throw new InvalidImageException("The image is damaged");
+            } finally {
+                reader.dispose();
+            }
+        }
     }
 }

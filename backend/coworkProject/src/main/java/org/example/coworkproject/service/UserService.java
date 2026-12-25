@@ -1,6 +1,7 @@
 package org.example.coworkproject.service;
 
 
+import java.io.IOException;
 import org.example.coworkproject.dto.request.ChangePasswordRequestDTO;
 import org.example.coworkproject.dto.response.UserResponseDTO;
 import org.example.coworkproject.exception.MyException;
@@ -13,6 +14,6 @@ public interface UserService {
     UserResponseDTO changeUserPassword(Long id_user, ChangePasswordRequestDTO changePasswordRequestDTO) throws MyException;
     List<UserResponseDTO> getAllUsers();
     UserResponseDTO findUserById(Long id_user);
-    UserResponseDTO updateUser(Long id_user, String fullName, MultipartFile profilePicture);
+    UserResponseDTO updateUser(Long id_user, String fullName, MultipartFile profilePicture) throws IOException;
     UserResponseDTO deleteUser(Long id_user);
 }

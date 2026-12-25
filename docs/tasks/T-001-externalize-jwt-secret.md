@@ -1,6 +1,6 @@
 # T-001 · Configuración sensible fuera del código
 
-- Estado: Lista · Depende de: T-002
+- Estado: En revisión · Depende de: T-002
 
 ## Por qué
 El secreto que firma los tokens está en `JwtService.java` y en el historial: cualquiera puede fabricar un token válido.
@@ -16,11 +16,18 @@ El secreto que firma los tokens está en `JwtService.java` y en el historial: cu
 Cambiar el secreto del deploy viejo (T-011, dueño) ni reescribir el historial.
 
 ## Criterios
-- [ ] Un token firmado con el secreto viejo da 401 (o el rechazo vigente hasta T-003)
-- [ ] Sin `JWT_SECRET` el arranque falla con un mensaje claro
-- [ ] Un origen no permitido no recibe cabeceras CORS
-- [ ] `.example`, compose y `docs/SETUP.md` al día
+- [x] Un token firmado con el secreto viejo da 401 (o el rechazo vigente hasta T-003)
+- [x] Sin `JWT_SECRET` el arranque falla con un mensaje claro
+- [x] Un origen no permitido no recibe cabeceras CORS
+- [x] `.example`, compose y `docs/SETUP.md` al día
 
 ## Notas y resultado
 
-_(las completa quien implementa: PR, decisiones, salida de los tests, pendientes)_
+- `verify.sh --server`: 21 tests, 35,4 % de líneas (umbral 35 %).
+- Sin `JWT_SECRET`, el jar corta al arrancar con «JWT_SECRET is required. Generate one with: openssl rand -base64 32». Con el `.example`, arranca y publica Swagger.
+- El token firmado con el secreto viejo se rechaza, pero la excepción sale del filtro sin convertirse en 401: eso es de T-003.
+- En vez de un perfil local hay dos variables, `SWAGGER_ENABLED` y `SHOW_SQL`, apagadas por defecto: un deploy que las olvida queda seguro.
+- La sesión pasa de 10 días a 12 horas.
+- Las imágenes se leen por su contenido: JPEG o PNG, 5 MB y 40 megapíxeles como máximo.
+- El código atrapaba la `IOException` de jjwt en lugar de la de Java; corregido, porque dejaba escapar las fallas de la subida.
+- En los endpoints de imágenes de espacios, una imagen inválida todavía responde 404: el controller convierte cualquier error en 404. Lo ordena T-003.

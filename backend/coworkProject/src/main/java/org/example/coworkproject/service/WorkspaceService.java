@@ -1,6 +1,6 @@
 package org.example.coworkproject.service;
 
-import io.jsonwebtoken.io.IOException;
+import java.io.IOException;
 import org.example.coworkproject.dto.request.WorkspaceRequestDTO;
 import org.example.coworkproject.dto.response.QualitiesResponseDTO;
 import org.example.coworkproject.dto.response.WorkspaceResponseDTO;

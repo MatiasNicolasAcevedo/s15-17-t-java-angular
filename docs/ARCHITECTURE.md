@@ -19,7 +19,6 @@ flowchart LR
   user -. "desde T-013" .-> server
   server --> db
   server -- "subida de imágenes" --> cloud
-  server -- "ping cada 14 min (T-001)" --> render
 ```
 
 En desarrollo (`scripts/dev.sh`): solo `db` en contenedor; back con `./mvnw spring-boot:run` y front con `vite` (hot reload).
@@ -58,13 +57,13 @@ sequenceDiagram
   participant F as Front
   participant A as LoginController / RegisterController
   participant M as AuthenticationManager (DaoAuthenticationProvider + BCrypt)
-  participant T as JwtService (HS256, 10 días)
+  participant T as JwtService (HS256, 12 h por defecto)
   U->>F: email + password
   F->>A: POST /v1/api/auth/login
   A->>M: authenticate(email, password)
   M-->>A: OK / BadCredentials (401) / usuario inexistente (403, T-003)
   A->>T: generateToken(user)
-  T-->>A: jwt (secreto hardcodeado: T-001)
+  T-->>A: jwt firmado con JWT_SECRET
   A-->>F: 200 {token, id_user, email, fullName}
   F->>F: localStorage token + idUser
   F->>A: requests con Authorization: Bearer jwt
@@ -132,7 +131,7 @@ Prefijo `/v1/api`. Públicos: `/auth/*`, `/render/health`, Swagger. Contrato com
 | `POST /reservation/createReservation/{ws}/{user}` | ninguna — el modal de pago no lo llama |
 | `GET /reservation/getReservationsByUser/{id}` | ninguna |
 | `/qualities/*` | ninguna |
-| `GET /render/health` | health checks (compose, dev.sh, Render) |
+| `GET /render/health` | health checks (compose, dev.sh) |
 
 ## Arquitectura objetivo
 

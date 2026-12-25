@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 
 @RestController
@@ -89,7 +90,7 @@ public class WorkspaceController {
     @PostMapping("/addImages/{id_workspace}")
     public ResponseEntity<WorkspaceResponseDTO> addImages(
             @PathVariable Long id_workspace,
-            @RequestParam("images") List<MultipartFile> images) {
+            @RequestParam("images") List<MultipartFile> images) throws IOException {
         try {
             WorkspaceResponseDTO updatedWorkspace = workspaceService.addImages(id_workspace, images);
             return ResponseEntity.ok(updatedWorkspace);
@@ -100,7 +101,7 @@ public class WorkspaceController {
 
     @PostMapping("/addMainImage/{id_workspace}")
     public ResponseEntity<WorkspaceResponseDTO> addMainImage(
-            @PathVariable Long id_workspace, @RequestParam("mainImage") MultipartFile mainImage) {
+            @PathVariable Long id_workspace, @RequestParam("mainImage") MultipartFile mainImage) throws IOException {
 
         try {
             WorkspaceResponseDTO updatedWorkspace = workspaceService.addMainImage(id_workspace, mainImage);

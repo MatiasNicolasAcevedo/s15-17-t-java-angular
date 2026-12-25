@@ -4,20 +4,24 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import org.example.coworkproject.configuration.security.AppSecurityProperties;
 import org.example.coworkproject.entity.UserEntity;
 import org.example.coworkproject.repository.UserRepository;
 import org.example.coworkproject.support.IntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 
+import java.security.Key;
 import java.util.Date;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @IntegrationTest
@@ -29,20 +33,37 @@ class SecurityConfigurationTest {
     private MockMvc mvc;
     @Autowired
     private UserRepository users;
+    @Autowired
+    private AppSecurityProperties properties;
 
     @Test
-    void tokenSignedWithTheLeakedSecretIsRejected() {
+    void onlyAcceptsItsOwnTokensOfExistingUsers() throws Exception {
         var user = users.save(UserEntity.builder().email("vera@example.com").password("x").fullName("Vera").build());
-        String forged = Jwts.builder().setSubject(user.getEmail())
-                .setExpiration(new Date(System.currentTimeMillis() + 60_000))
-                .signWith(Keys.hmacShaKeyFor(Decoders.BASE64.decode(LEAKED_SECRET)), SignatureAlgorithm.HS256)
+        long id = user.getId_user();
+        var ownKey = properties.signingKey();
+        var leakedKey = Keys.hmacShaKeyFor(Decoders.BASE64.decode(LEAKED_SECRET));
+
+        open(token(id, ownKey, 60_000)).andExpect(status().isOk());
+
+        open(token(id, leakedKey, 60_000)).andExpect(status().isUnauthorized());
+        open(token(id, ownKey, -1)).andExpect(status().isUnauthorized());
+        open("no-es-un-token").andExpect(status().isUnauthorized());
+        users.delete(user);
+        users.flush();
+        open(token(id, ownKey, 60_000)).andExpect(status().isUnauthorized())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").isNotEmpty());
+    }
+
+    private ResultActions open(String token) throws Exception {
+        return mvc.perform(get("/v1/api/workspace/listOfWorkspaces").header("Authorization", "Bearer " + token));
+    }
+
+    private static String token(long userId, Key key, long expiresInMillis) {
+        return Jwts.builder().setSubject(String.valueOf(userId))
+                .setExpiration(new Date(System.currentTimeMillis() + expiresInMillis))
+                .signWith(key, SignatureAlgorithm.HS256)
                 .compact();
-
-        // Until T-003 the filter lets the exception out instead of answering 401
-        Throwable rejection = catchThrowable(() -> mvc.perform(
-                get("/v1/api/user/listOfUsers").header("Authorization", "Bearer " + forged)));
-
-        assertThat(rejection).isInstanceOf(io.jsonwebtoken.security.SignatureException.class);
     }
 
     @Test

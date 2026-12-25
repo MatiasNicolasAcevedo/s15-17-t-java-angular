@@ -18,7 +18,7 @@
         <!-- 1.19 (la del BOM) no habla con Docker 29 -->
         <testcontainers.version>1.21.4</testcontainers.version>
         <!-- Trinquete: se sube cuando la cobertura crece, nunca se baja -->
-        <coverage.minimum>0.35</coverage.minimum>
+        <coverage.minimum>0.80</coverage.minimum>
         <jacoco.version>0.8.14</jacoco.version>
         <org.mapstruct.version>1.5.5.Final</org.mapstruct.version>
     </properties>

@@ -1,100 +1,60 @@
 package org.example.coworkproject.controller;
 
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.example.coworkproject.dto.request.ReservationRequestDTO;
-import org.example.coworkproject.entity.ReservationEntity;
-import org.example.coworkproject.exception.*;
+import org.example.coworkproject.dto.response.ReservationResponseDTO;
+import org.example.coworkproject.entity.UserEntity;
 import org.example.coworkproject.service.ReservationService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/** An administrator sees every reservation, but only who made one can cancel it. */
 @RestController
 @RequestMapping("v1/api/reservation")
+@RequiredArgsConstructor
 public class ReservationController {
 
-    @Autowired
-    private ReservationService reservationService;
+    private final ReservationService reservationService;
 
     @GetMapping("/listOfReservations")
-    public ResponseEntity<List<ReservationEntity>> getReservations() {
-
-        List<ReservationEntity> reservations = reservationService.getAllReservations();
-
-        if (reservations.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NO_CONTENT).body(null);
-        } else {
-            return ResponseEntity.status(HttpStatus.OK).body(reservations);
-        }
+    public List<ReservationResponseDTO> getReservations() {
+        return reservationService.getAllReservations().stream().map(ReservationResponseDTO::of).toList();
     }
 
     @GetMapping("/getReservationByid/{id_reservation}")
-    public ResponseEntity<ReservationEntity> findReservationById(@PathVariable Long id_reservation) {
-
-        ReservationEntity reservation = reservationService.findReservationById(id_reservation);
-
-        if (reservation != null) {
-            return ResponseEntity.status(HttpStatus.OK).body(null);
-        } else {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
-        }
+    public ReservationResponseDTO findReservationById(@PathVariable Long id_reservation, @AuthenticationPrincipal UserEntity user) {
+        return ReservationResponseDTO.of(reservationService.findReservationById(id_reservation, user));
     }
 
     @DeleteMapping("/deleteReservation/{id_reservation}")
-    public ResponseEntity<ReservationEntity> deleteReservation(@PathVariable Long id_reservation) {
-
-        ReservationEntity reservation = reservationService.findReservationById(id_reservation);
-
-        if (reservation != null) {
-            reservationService.deleteReservation(id_reservation);
-            return ResponseEntity.status(HttpStatus.OK).body(reservation);
-        } else {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
-        }
+    public ReservationResponseDTO deleteReservation(@PathVariable Long id_reservation, @AuthenticationPrincipal UserEntity user) {
+        return ReservationResponseDTO.of(reservationService.deleteReservation(id_reservation, user));
     }
 
     @PostMapping("/createReservation/{id_workspace}/{id_user}")
-    public ResponseEntity<?> createReservation(@PathVariable Long id_workspace, @PathVariable Long id_user, @RequestBody ReservationRequestDTO reservationRequestDTO) {
-
-        try {
-            ReservationEntity reservation = reservationService.createReservation(
-                    id_workspace, id_user, reservationRequestDTO.getStartTime(), reservationRequestDTO.getEndTime(),
-                    reservationRequestDTO.getNumberOfPeople());
-            return new ResponseEntity<>(reservation, HttpStatus.CREATED);
-
-        } catch (InvalidTimeException | OutsideOperatingHoursException e) {
-            return new ResponseEntity<>(new MyException(e.getMessage()), HttpStatus.BAD_REQUEST);
-//        } catch (OverlappingReservationException e) {
-//            return new ResponseEntity<>(new MyException(e.getMessage()), HttpStatus.CONFLICT);
-        } catch (IllegalArgumentException e) {
-            return new ResponseEntity<>(new MyException(e.getMessage()), HttpStatus.NOT_FOUND);
-        } catch (CapacityException e) {
-            return new ResponseEntity<>(new MyException(e.getMessage()), HttpStatus.INTERNAL_SERVER_ERROR);
-        } catch (Exception e) {
-            return new ResponseEntity<>(new MyException(e.getMessage()), HttpStatus.INTERNAL_SERVER_ERROR);
-        }
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("#id_user == principal.id_user")
+    public ReservationResponseDTO createReservation(@PathVariable Long id_workspace, @PathVariable Long id_user,
+                                                    @Valid @RequestBody ReservationRequestDTO request) {
+        return ReservationResponseDTO.of(reservationService.createReservation(
+                id_workspace, id_user, request.startTime(), request.endTime(), request.numberOfPeople()));
     }
 
     @GetMapping("/getReservationsByUser/{id_user}")
-    public ResponseEntity<List<ReservationEntity>> getReservationsByUser(@PathVariable Long id_user) {
-
-        List<ReservationEntity> reservations = reservationService.getReservationsByUser(id_user);
-
-        if (reservations.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NO_CONTENT).body(null);
-        } else {
-            return ResponseEntity.status(HttpStatus.OK).body(reservations);
-        }
+    @PreAuthorize("#id_user == principal.id_user or hasRole('ADMIN')")
+    public List<ReservationResponseDTO> getReservationsByUser(@PathVariable Long id_user) {
+        return reservationService.getReservationsByUser(id_user).stream().map(ReservationResponseDTO::of).toList();
     }
-
-//    @GetMapping("/availability")
-//    public boolean checkAvailability(@RequestParam Long id_workspace, @RequestParam String startTime, @RequestParam String endTime) {
-//
-//        LocalDateTime start = LocalDateTime.parse(startTime);
-//        LocalDateTime end = LocalDateTime.parse(endTime);
-//
-//        return reservationService.isAvailable(id_workspace, start, end);
-//    }
 }

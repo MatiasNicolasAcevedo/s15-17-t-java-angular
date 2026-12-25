@@ -94,7 +94,9 @@ Crear el usuario demo (no hay datos seed todavía, T-022):
 curl -s -X POST http://localhost:8080/v1/api/auth/register -H 'Content-Type: application/json' -d '{"email":"demo@woodwork.local","password":"Demo1234!","fullName":"Demo User"}'
 ```
 
-Resultado esperado: un JSON con `"token":"eyJ..."` (si ya existe, HTTP 403 sin cuerpo).
+Resultado esperado: un JSON con `"token":"eyJ..."` (si ya existe, HTTP 409).
+
+Para probar lo que hace un administrador: `./scripts/create-admin.sh` crea `admin@woodwork.local` / `Demo1234!`, solo en local.
 
 Apagar y borrar los datos:
 
@@ -184,7 +186,6 @@ docker compose --profile app down -v
 | `Connection to localhost:5432 refused` | La DB no está levantada | `docker compose up -d --wait` |
 | `failed to bind host port ... 5173` / `8080` / `5432: address already in use` | Otro proceso usa el puerto (un `npm run dev` o un Postgres local) | Cortalo, o cambiá el puerto ([SETUP](docs/SETUP.md#puertos)) |
 | `./mvnw: Permission denied` | Clon viejo sin bit de ejecución | `chmod +x backend/coworkProject/mvnw` |
-| Login devuelve 403 en vez de 401 | Email inexistente → excepción → `/error` bloqueado | T-003 |
 
 Verificado el 2026-10-10 en Linux con Java 21.0.12, Node 22.22.0 (local) y 24 (imagen), Docker 29.8.2 / Compose v5.6.0.
 

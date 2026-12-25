@@ -5,6 +5,7 @@ import org.example.coworkproject.dto.response.QualitiesResponseDTO;
 import org.example.coworkproject.dto.response.WorkspaceResponseDTO;
 import org.example.coworkproject.entity.QualitiesEntity;
 import org.example.coworkproject.entity.WorkspaceEntity;
+import org.example.coworkproject.exception.ObjectNotFoundException;
 import org.example.coworkproject.mapper.QualitiesMapper;
 import org.example.coworkproject.mapper.WorkspaceMapper;
 import org.example.coworkproject.repository.QualitiesRepository;
@@ -13,7 +14,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class QualitiesServiceImpl implements QualitiesService {
@@ -37,7 +37,7 @@ public class QualitiesServiceImpl implements QualitiesService {
     @Override
     public QualitiesResponseDTO getQualityById(Long id_qualities) {
 
-        QualitiesEntity quality = qualitiesRepository.findById(id_qualities).orElse(null);
+        QualitiesEntity quality = find(id_qualities);
         return qualitiesMapper.qualityToQualityResponseDTO(quality);
     }
 
@@ -53,7 +53,7 @@ public class QualitiesServiceImpl implements QualitiesService {
     @Override
     public QualitiesResponseDTO updateQuality(Long id_qualities, QualitiesRequestDTO updatedQualityRequestDTO) {
 
-        QualitiesEntity quality = qualitiesRepository.findById(id_qualities).orElse(null);
+        QualitiesEntity quality = find(id_qualities);
 
         quality.setQualityName(updatedQualityRequestDTO.getQualityName());
         quality.setActive(updatedQualityRequestDTO.isActive());
@@ -66,7 +66,7 @@ public class QualitiesServiceImpl implements QualitiesService {
     @Override
     public QualitiesResponseDTO deleteQuality(Long id_qualities) {
 
-        QualitiesEntity quality = qualitiesRepository.findById(id_qualities).orElse(null);
+        QualitiesEntity quality = find(id_qualities);
         qualitiesRepository.delete(quality);
 
         return qualitiesMapper.qualityToQualityResponseDTO(quality);
@@ -75,8 +75,12 @@ public class QualitiesServiceImpl implements QualitiesService {
     @Override
     public List<WorkspaceResponseDTO> getWorkspacesByQuality(Long id_quality) {
 
-        List<WorkspaceEntity> workspaces = qualitiesRepository.findById(id_quality).get().getWorkspaces();
+        List<WorkspaceEntity> workspaces = find(id_quality).getWorkspaces();
         return workspaceMapper.workspacesToWorkspacesResponseDTO(workspaces);
     }
 
+    private QualitiesEntity find(Long id) {
+        return qualitiesRepository.findById(id)
+                .orElseThrow(() -> new ObjectNotFoundException("No encontramos ese servicio."));
+    }
 }

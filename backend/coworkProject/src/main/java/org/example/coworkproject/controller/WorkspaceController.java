@@ -1,144 +1,75 @@
 package org.example.coworkproject.controller;
 
+import lombok.RequiredArgsConstructor;
 import org.example.coworkproject.dto.request.WorkspaceRequestDTO;
 import org.example.coworkproject.dto.response.QualitiesResponseDTO;
 import org.example.coworkproject.dto.response.WorkspaceResponseDTO;
 import org.example.coworkproject.service.WorkspaceService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.List;
 
+/** Anyone with a session reads; only ADMIN writes (SecurityConfig). */
 @RestController
-@RequestMapping(value = "v1/api/workspace")
+@RequestMapping("v1/api/workspace")
+@RequiredArgsConstructor
 public class WorkspaceController {
 
-    @Autowired
-    private WorkspaceService workspaceService;
+    private final WorkspaceService workspaceService;
 
     @GetMapping("/listOfWorkspaces")
-    public ResponseEntity<List<WorkspaceResponseDTO>> getAllWorkspaces() {
-
-        List<WorkspaceResponseDTO> workspaceResponseListDTO = workspaceService.getAllWorkspaces();
-
-        if (workspaceResponseListDTO.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NO_CONTENT).body(null);
-        } else {
-            return ResponseEntity.status(HttpStatus.OK).body(workspaceResponseListDTO);
-        }
+    public List<WorkspaceResponseDTO> getAllWorkspaces() {
+        return workspaceService.getAllWorkspaces();
     }
 
-    @GetMapping("getWorkspaceById/{id_workspace}")
-    public ResponseEntity<WorkspaceResponseDTO> findWorkspaceById(@PathVariable Long id_workspace) {
-
-        WorkspaceResponseDTO workspaceResponseDTO = workspaceService.getWorkspaceById(id_workspace);
-        if(workspaceResponseDTO != null){
-            return ResponseEntity.status(HttpStatus.OK).body(workspaceResponseDTO);
-        } else {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
-        }
+    @GetMapping("/getWorkspaceById/{id_workspace}")
+    public WorkspaceResponseDTO getWorkspaceById(@PathVariable Long id_workspace) {
+        return workspaceService.getWorkspaceById(id_workspace);
     }
 
     @PostMapping("/createWorkspace")
-    public ResponseEntity<WorkspaceResponseDTO> create(@RequestBody WorkspaceRequestDTO workspaceRequestDTO) {
-
-        WorkspaceResponseDTO workspaceResponseDTO = workspaceService.createWorkspace(workspaceRequestDTO);
-        return ResponseEntity.status(HttpStatus.CREATED).body(workspaceResponseDTO);
+    @ResponseStatus(HttpStatus.CREATED)
+    public WorkspaceResponseDTO create(@RequestBody WorkspaceRequestDTO request) {
+        return workspaceService.createWorkspace(request);
     }
 
     @PostMapping("/addQualityToWorkspace/{id_workspace}/{id_quality}")
-    public ResponseEntity<WorkspaceResponseDTO> addQualityToWorkspace(@PathVariable Long id_workspace, @PathVariable Long id_quality) {
-
-        WorkspaceResponseDTO workspaceResponseDTO = workspaceService.addQualityToWorkspace(id_workspace, id_quality);
-
-        if(workspaceResponseDTO != null){
-            return ResponseEntity.status(HttpStatus.OK).body(workspaceResponseDTO);
-        } else {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
-        }
+    public WorkspaceResponseDTO addQualityToWorkspace(@PathVariable Long id_workspace, @PathVariable Long id_quality) {
+        return workspaceService.addQualityToWorkspace(id_workspace, id_quality);
     }
 
     @PostMapping("/removeQualityFromWorkspace/{id_workspace}/{id_quality}")
-    public ResponseEntity<WorkspaceResponseDTO> removeQualityFromWorkspace(@PathVariable Long id_workspace, @PathVariable Long id_quality) {
-
-        WorkspaceResponseDTO workspaceResponseDTO = workspaceService.removeQualityFromWorkspace(id_workspace, id_quality);
-
-        if (workspaceResponseDTO != null) {
-            return ResponseEntity.status(HttpStatus.OK).body(workspaceResponseDTO);
-        } else {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
-        }
+    public WorkspaceResponseDTO removeQualityFromWorkspace(@PathVariable Long id_workspace, @PathVariable Long id_quality) {
+        return workspaceService.removeQualityFromWorkspace(id_workspace, id_quality);
     }
 
-
     @PutMapping("/updateWorkspace/{id_workspace}")
-    public ResponseEntity<WorkspaceResponseDTO> update(@PathVariable Long id_workspace, @RequestBody WorkspaceRequestDTO updatedWorkspaceRequestDTO) {
-
-        WorkspaceResponseDTO workspaceResponseDTO = workspaceService.updateWorkspace(id_workspace, updatedWorkspaceRequestDTO);
-
-        if(workspaceResponseDTO != null){
-            return ResponseEntity.status(HttpStatus.OK).body(workspaceResponseDTO);
-        } else {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
-        }
+    public WorkspaceResponseDTO update(@PathVariable Long id_workspace, @RequestBody WorkspaceRequestDTO request) {
+        return workspaceService.updateWorkspace(id_workspace, request);
     }
 
     @PostMapping("/addImages/{id_workspace}")
-    public ResponseEntity<WorkspaceResponseDTO> addImages(
-            @PathVariable Long id_workspace,
-            @RequestParam("images") List<MultipartFile> images) throws IOException {
-        try {
-            WorkspaceResponseDTO updatedWorkspace = workspaceService.addImages(id_workspace, images);
-            return ResponseEntity.ok(updatedWorkspace);
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(404).body(null);
-        }
+    public WorkspaceResponseDTO addImages(@PathVariable Long id_workspace,
+                                          @RequestParam("images") List<MultipartFile> images) throws IOException {
+        return workspaceService.addImages(id_workspace, images);
     }
 
     @PostMapping("/addMainImage/{id_workspace}")
-    public ResponseEntity<WorkspaceResponseDTO> addMainImage(
-            @PathVariable Long id_workspace, @RequestParam("mainImage") MultipartFile mainImage) throws IOException {
-
-        try {
-            WorkspaceResponseDTO updatedWorkspace = workspaceService.addMainImage(id_workspace, mainImage);
-            return ResponseEntity.ok(updatedWorkspace);
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(404).body(null);
-        }
+    public WorkspaceResponseDTO addMainImage(@PathVariable Long id_workspace,
+                                             @RequestParam("mainImage") MultipartFile mainImage) throws IOException {
+        return workspaceService.addMainImage(id_workspace, mainImage);
     }
 
     @GetMapping("/getQualitiesByWorkspace/{id_workspace}")
-    public ResponseEntity<List<QualitiesResponseDTO>> getQualitiesByWorkspace(@PathVariable Long id_workspace) {
-
-        WorkspaceResponseDTO workspaceResponseDTO = workspaceService.getWorkspaceById(id_workspace);
-
-        if (workspaceResponseDTO != null) {
-
-            List<QualitiesResponseDTO> qualitiesResponseListDTO = workspaceService.getQualitiesByWorkspace(id_workspace);
-
-            if (qualitiesResponseListDTO.isEmpty()) {
-                return ResponseEntity.status(HttpStatus.NO_CONTENT).body(null);
-            } else {
-                return ResponseEntity.status(HttpStatus.OK).body(qualitiesResponseListDTO);
-            }
-        } else {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
-        }
+    public List<QualitiesResponseDTO> getQualitiesByWorkspace(@PathVariable Long id_workspace) {
+        return workspaceService.getQualitiesByWorkspace(id_workspace);
     }
 
     @DeleteMapping("/deleteWorkspace/{id_workspace}")
-    public ResponseEntity<WorkspaceResponseDTO> deleteWorkspace(@PathVariable Long id_workspace) {
-
-        WorkspaceResponseDTO workspaceResponseDTO = workspaceService.deleteWorkspace(id_workspace);
-
-        if (workspaceResponseDTO != null) {
-            return ResponseEntity.status(HttpStatus.OK).body(workspaceResponseDTO);
-        } else {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
-        }
+    public WorkspaceResponseDTO deleteWorkspace(@PathVariable Long id_workspace) {
+        return workspaceService.deleteWorkspace(id_workspace);
     }
 }

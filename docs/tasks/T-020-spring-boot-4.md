@@ -10,6 +10,8 @@ Spring Boot 3.2 no recibe parches. El esquema lo cambia Hibernate solo y no qued
 - Flyway con el esquema inicial, `ddl-auto=validate` y ADR.
 - Quitar `cascade = ALL` de `QualitiesEntity.workspaces`: borrar un servicio puede borrar espacios.
 
+- `UNIQUE` del correo en la primera migración: Hibernate no lo agrega a una base que ya existía (T-003).
+
 ## Criterios
 - [ ] Todos los tests anteriores pasan sin debilitarse
 - [ ] La app arranca con una base vacía y el esquema sale solo de Flyway

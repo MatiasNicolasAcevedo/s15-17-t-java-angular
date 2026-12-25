@@ -42,10 +42,19 @@ sequenceDiagram
   D-->>R: filas
   R-->>V: entidades
   V-->>C: DTOs (MapStruct)
-  C-->>F: 200 JSON (204 si vacío)
+  C-->>F: 200 JSON
 ```
 
-Errores: no hay `@RestControllerAdvice`; las excepciones no capturadas van a `/error`, que Security bloquea → **403 sin cuerpo** (T-003).
+Errores: siempre `application/problem+json`, armado en `GlobalExceptionHandler` (o en `ProblemResponses` si corta la seguridad). `detail` está en español y se puede mostrar.
+
+| Código | Cuándo |
+|---|---|
+| 400 | datos inválidos; `errors` trae un mensaje por campo |
+| 401 | sin sesión, token inválido o vencido, cuenta borrada, o login incorrecto |
+| 403 | dato de otra persona o acción de `ADMIN` |
+| 404 | no existe |
+| 409 | correo ya registrado o sin lugar |
+| 500 | falla interna, sin detalles; la causa queda en el log |
 
 ## Autenticación
 
@@ -59,7 +68,7 @@ sequenceDiagram
   U->>F: email + password
   F->>A: POST /v1/api/auth/login
   A->>M: authenticate(email, password)
-  M-->>A: OK / BadCredentials (401) / usuario inexistente (403, T-003)
+  M-->>A: OK / 401 (igual si el correo no existe)
   A->>T: generateToken(user)
   T-->>A: jwt firmado con JWT_SECRET
   A-->>F: 200 {token, id_user, email, fullName}
@@ -67,7 +76,7 @@ sequenceDiagram
   F->>A: requests con Authorization: Bearer jwt
 ```
 
-Sin roles ni chequeo de dueño: cualquier usuario autenticado accede a todo (T-003).
+Permisos: roles `USER` y `ADMIN` y dueño de cada dato, en el [ADR 0002](adr/0002-authorization-model.md).
 
 ## Modelo de datos
 
@@ -78,10 +87,11 @@ erDiagram
   WORKSPACE_ENTITY }o--o{ QUALITIES_ENTITY : "workspaces_qualities"
   USER_ENTITY {
     long id_user PK
-    string email
+    string email UK
     string password "BCrypt"
     string fullName
     string profilePicture
+    string role "USER o ADMIN"
   }
   WORKSPACE_ENTITY {
     long id_workspace PK
@@ -110,7 +120,7 @@ erDiagram
   }
 ```
 
-Esquema generado por Hibernate (`ddl-auto=update`), sin migraciones. Ojo: `QualitiesEntity.workspaces` tiene `cascade = ALL` (borrar una quality puede borrar workspaces).
+Esquema generado por Hibernate (`ddl-auto=update`), sin migraciones.
 
 ## Endpoints principales
 

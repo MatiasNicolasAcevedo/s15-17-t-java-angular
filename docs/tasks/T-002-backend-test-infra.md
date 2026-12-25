@@ -1,6 +1,6 @@
 # T-002 · Tests del back con PostgreSQL real
 
-- Estado: En revisión · Depende de: —
+- Estado: Hecho · Depende de: —
 
 ## Por qué
 Los tests están apagados en el `pom.xml` y el único que hay necesita una base levantada a mano. Sin red no se puede tocar seguridad ni versiones.

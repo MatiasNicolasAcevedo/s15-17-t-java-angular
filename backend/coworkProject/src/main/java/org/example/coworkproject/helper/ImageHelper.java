@@ -30,28 +30,28 @@ public class ImageHelper {
 
     private void validate(MultipartFile image) throws IOException {
         if (image == null || image.isEmpty()) {
-            throw new InvalidImageException("The image is empty");
+            throw new InvalidImageException("La imagen está vacía.");
         }
         if (image.getSize() > MAX_BYTES) {
-            throw new InvalidImageException("The image is larger than 5 MB");
+            throw new InvalidImageException("La imagen no puede pesar más de 5 MB.");
         }
         try (ImageInputStream input = ImageIO.createImageInputStream(image.getInputStream())) {
             Iterator<ImageReader> readers = ImageIO.getImageReaders(input);
             if (!readers.hasNext()) {
-                throw new InvalidImageException("The file is not a JPEG or PNG image");
+                throw new InvalidImageException("La imagen tiene que ser JPEG o PNG.");
             }
             ImageReader reader = readers.next();
             try {
                 if (!FORMATS.contains(reader.getFormatName().toLowerCase())) {
-                    throw new InvalidImageException("The file is not a JPEG or PNG image");
+                    throw new InvalidImageException("La imagen tiene que ser JPEG o PNG.");
                 }
                 reader.setInput(input);
                 // Reads only the header: a small file can declare an image that would fill the memory
                 if ((long) reader.getWidth(0) * reader.getHeight(0) > MAX_PIXELS) {
-                    throw new InvalidImageException("The image has too many pixels");
+                    throw new InvalidImageException("La imagen es demasiado grande. Probá con una de menos de 40 megapíxeles.");
                 }
             } catch (IOException e) {
-                throw new InvalidImageException("The image is damaged");
+                throw new InvalidImageException("No pudimos leer la imagen. Probá con otra.");
             } finally {
                 reader.dispose();
             }

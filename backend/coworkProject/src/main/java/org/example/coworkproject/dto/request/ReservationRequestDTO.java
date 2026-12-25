@@ -1,19 +1,12 @@
 package org.example.coworkproject.dto.request;
 
-import lombok.Getter;
-import lombok.Setter;
-import lombok.ToString;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-@Getter
-@Setter
-@ToString
-public class ReservationRequestDTO {
-
-    private LocalDateTime startTime;
-    private LocalDateTime endTime;
-    private int numberOfPeople;
-
+public record ReservationRequestDTO(
+        @NotNull(message = "Elegí la hora de inicio.") LocalDateTime startTime,
+        @NotNull(message = "Elegí la hora de fin.") LocalDateTime endTime,
+        @Min(value = 1, message = "Tiene que ser al menos una persona.") int numberOfPeople) {
 }

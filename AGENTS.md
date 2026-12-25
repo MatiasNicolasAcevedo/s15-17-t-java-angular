@@ -24,6 +24,7 @@ Java 17 (compila con JDK 21) · Spring Boot 3.2.5 · Spring Security + jjwt 0.11
 |---|---|
 | Control de calidad (build, lint y tests) | `./scripts/verify.sh` · `--server` · `--client`; detalle en `.verify-logs/` |
 | Desarrollo (base, back y front) | `./scripts/dev.sh` (`Ctrl+C` corta; `--down` apaga la base) |
+| Cuenta ADMIN (solo local) | `./scripts/create-admin.sh` → `admin@woodwork.local` / `Demo1234!` |
 | Todo en contenedores | `docker compose --profile app up -d --build --wait` |
 | Un test del back | `cd backend/coworkProject && ./mvnw test -Dtest='Clase#metodo'` |
 | Un test del front | `cd frontend && npx vitest run <archivo>` |
@@ -66,7 +67,7 @@ Rama `<tipo>/T-NNN-slug` desde `main` (o la que asigne el entorno, por ejemplo `
 
 - `env.properties` en la raíz del módulo no se lee: el arranque falla con las credenciales sin resolver.
 - Los tests del back necesitan Docker corriendo (PostgreSQL descartable con Testcontainers); no usan `env.properties` ni la base de desarrollo.
-- Todo error del back sale como 403 sin cuerpo hasta T-003.
+- Los errores del back salen como `application/problem+json`: `detail` se muestra a la persona y `errors` trae los campos. Se agregan en `GlobalExceptionHandler`, no en los controllers.
 - Puertos 5173, 8080 o 5432 ocupados: cortá lo que haya quedado de una corrida anterior.
 - En la nube (Docker Hub, Maven y certificado del proxy): [SETUP](docs/SETUP.md) → «Agentes en la nube».
 - `docs/archive/` y las auditorías viejas son historia: leelas solo si la tarea las enlaza.

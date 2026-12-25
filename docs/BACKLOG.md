@@ -4,15 +4,11 @@
 
 ## En revisión
 
-- [T-002](tasks/T-002-backend-test-infra.md) · Tests del back con PostgreSQL real (PR 3)
-- [T-001](tasks/T-001-externalize-jwt-secret.md) · Configuración sensible fuera del código (PR 4)
-- [T-013](tasks/T-013-frontend-test-infra.md) · Front actualizado, con tests y conectado al back local
+- [T-003](tasks/T-003-enforce-resource-ownership.md) · Permisos por dueño y rol, y errores HTTP correctos (PR 6)
 
 ## Iteración 1 · Base segura
 
-| Tarea | Qué resuelve | Depende de |
-|---|---|---|
-| [T-003](tasks/T-003-enforce-resource-ownership.md) | Permisos por dueño y rol, y errores HTTP correctos | T-002 |
+Todas sus tareas están en revisión o hechas.
 
 **Punto sano para frenar:** nadie toca datos ajenos y el login de la app funciona en local.
 
@@ -49,11 +45,15 @@
 ## Backlog (sin refinar, después de `v1.0.0`)
 
 - Token en cookie `httpOnly` en lugar de `localStorage`
+- Cerrar las sesiones abiertas al cambiar la contraseña
 - Límite de intentos de login, si se publica el back
 - Recordatorios por correo
 
 ## Hecho
 
+- [T-013](tasks/T-013-frontend-test-infra.md) · Front actualizado, con tests y conectado al back local (PR 5)
+- [T-001](tasks/T-001-externalize-jwt-secret.md) · Configuración sensible fuera del código (PR 4)
+- [T-002](tasks/T-002-backend-test-infra.md) · Tests del back con PostgreSQL real (PR 3)
 - [T-019](tasks/T-019-closeout-plan.md) · Plan de cierre (PR 2)
 - T-000 · Auditoría inicial y guías para agentes (PR 1)
 

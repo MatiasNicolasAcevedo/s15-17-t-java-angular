@@ -3,20 +3,19 @@ package org.example.coworkproject.dto.request;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
-import lombok.Getter;
-import lombok.Setter;
-import lombok.ToString;
 
-@Getter
-@Setter
-@ToString
-public class ChangePasswordRequestDTO {
+public record ChangePasswordRequestDTO(
+        @NotBlank(message = "Ingresá tu contraseña actual.")
+        String currentPassword,
 
-    @NotBlank(message = "Password is required.")
-    @Size(min = 6, message = "Password must be at least 6 characters.")
-    @Pattern(
-            regexp = "^(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]+$",
-            message = "Password must contain at least one uppercase letter, one number, and one special character."
-    )
-    private String password;
+        @NotBlank(message = "Ingresá una contraseña nueva.")
+        @Size(min = 6, max = 72, message = "La contraseña debe tener entre 6 y 72 caracteres.")
+        @Pattern(regexp = RegisterRequestDTO.PASSWORD_PATTERN, message = RegisterRequestDTO.PASSWORD_MESSAGE)
+        String password) {
+
+    /** Without the passwords. */
+    @Override
+    public String toString() {
+        return "ChangePasswordRequestDTO[]";
+    }
 }

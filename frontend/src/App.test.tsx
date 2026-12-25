@@ -39,7 +39,7 @@ describe("session", () => {
   });
 
   it("goes back to the page that asked for the session", async () => {
-    server.use(http.get(`${API}/workspace/getWorkspaceById/3`, () => new HttpResponse(null, { status: 404 })));
+    server.use(http.get(`${API}/workspaces/3`, () => new HttpResponse(null, { status: 404 })));
     open("/reservation/3");
     expect(window.location.pathname).toBe("/login");
 
@@ -70,7 +70,7 @@ describe("session", () => {
 
   it("closes an expired session and asks to log in", async () => {
     session.save({ token: "old", userId: "7" });
-    server.use(http.get(`${API}/workspace/listOfWorkspaces`, () => new HttpResponse(null, { status: 401 })));
+    server.use(http.get(`${API}/workspaces`, () => new HttpResponse(null, { status: 401 })));
 
     open("/dashboard");
 

@@ -1,6 +1,6 @@
 # T-020 · Spring Boot 4, Java 21 y migraciones
 
-- Estado: En revisión · Depende de: T-001, T-003
+- Estado: Hecha · Depende de: T-001, T-003
 
 ## Por qué
 Spring Boot 3.2 no recibe parches. El esquema lo cambia Hibernate solo y no queda historia.

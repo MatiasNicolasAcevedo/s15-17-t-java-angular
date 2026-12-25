@@ -6,7 +6,7 @@
 Cualquier cuenta podía leer, cambiar y borrar datos de otras, y también el catálogo. No había roles.
 
 ## Decisión
-- Dos roles, `USER` y `ADMIN`. El registro crea siempre `USER`; una cuenta pasa a `ADMIN` solo desde la base (`scripts/create-admin.sh`, para local). Una cuenta sin rol, de antes de este cambio, cuenta como `USER`.
+- Dos roles, `USER` y `ADMIN`. El registro crea siempre `USER`; una cuenta pasa a `ADMIN` solo desde la base (en local, el perfil `demo` crea `admin@woodwork.local`). Una cuenta sin rol, de antes de este cambio, cuenta como `USER`.
 - Cada persona ve y cambia lo suyo. `ADMIN` ve usuarios y reservas de todos, pero no cambia una cuenta ajena ni cancela una reserva que no hizo.
 - El catálogo (espacios, servicios e imágenes) lo escribe solo `ADMIN`.
 - El rol se controla por ruta en `SecurityConfig`; el dueño, con `@PreAuthorize` en el controller si el id viene en la ruta, o en el servicio si hay que leer el dato antes.

@@ -16,7 +16,7 @@
     <properties>
         <java.version>21</java.version>
         <!-- Trinquete: se sube cuando la cobertura crece, nunca se baja -->
-        <coverage.minimum>0.80</coverage.minimum>
+        <coverage.minimum>0.95</coverage.minimum>
         <jacoco.version>0.8.16</jacoco.version>
         <jjwt.version>0.13.0</jjwt.version>
         <org.mapstruct.version>1.6.3</org.mapstruct.version>

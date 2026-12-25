@@ -40,8 +40,9 @@ Resultado esperado: `src/main/resources/env.properties` existe (está en `.gitig
 src/main/java/org/example/coworkproject/
   configuration/        CORS, Spring Security, JWT (filtro y servicio)
   controller/           endpoints REST /v1/api/**
+  demo/                 datos y cuentas de demo, solo con el perfil demo
   dto/request|response  DTOs con Bean Validation
-  entity/               entidades JPA (User, Workspace, Reservation, Qualities)
+  entity/               entidades JPA (User, Workspace, Reservation) y servicios (Amenity)
   exception/            excepciones propias y formato de los errores
   helper/               Cloudinary (imágenes)
   mapper/               MapStruct

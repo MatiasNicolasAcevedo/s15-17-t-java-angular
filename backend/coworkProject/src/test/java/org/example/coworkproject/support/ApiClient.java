@@ -36,7 +36,7 @@ public class ApiClient {
         return new Account(((Number) JsonPath.read(body, "$.id")).longValue(), email, JsonPath.read(body, "$.token"));
     }
 
-    /** Accounts are always born as USER. Promoting one goes through the database, as in create-admin.sh. */
+    /** Accounts are always born as USER. Promoting one goes through the database: there is no endpoint for it. */
     public Account registerAdmin(String email, UserRepository users) throws Exception {
         Account account = register(email);
         var user = users.findById(account.id()).orElseThrow();

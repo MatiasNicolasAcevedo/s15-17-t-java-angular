@@ -10,8 +10,6 @@ SERVER_DIR="$ROOT/backend/coworkProject"
 CLIENT_DIR="$ROOT/frontend"
 LOGS="$ROOT/.dev-logs"
 API="http://localhost:8080/v1/api"
-DEMO_EMAIL="demo@woodwork.local"
-DEMO_PASSWORD="Demo1234!"
 
 if [ "${1:-}" = "--down" ]; then
   cd "$ROOT" && docker compose down
@@ -57,22 +55,13 @@ done
 echo "dev: levantando la DB (docker compose up -d --wait)..."
 (cd "$ROOT" && docker compose up -d --wait db)
 
-# 3. Back
+# 3. Back, con los datos y las cuentas de demo
 echo "dev: arrancando el back (log: .dev-logs/server.log)..."
-(cd "$SERVER_DIR" && exec sh ./mvnw -B spring-boot:run) >"$LOGS/server.log" 2>&1 &
+(cd "$SERVER_DIR" && SPRING_PROFILES_ACTIVE=demo exec sh ./mvnw -B spring-boot:run) >"$LOGS/server.log" 2>&1 &
 PIDS+=("$!")
 wait_for "$API/render/health" "back (http://localhost:8080)" 180
 
-# 4. Usuario demo (no hay seed todavía: T-022). Si ya existe, el back responde 409 y se ignora.
-code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$API/auth/register" -H 'Content-Type: application/json' \
-  -d "{\"email\":\"$DEMO_EMAIL\",\"password\":\"$DEMO_PASSWORD\",\"fullName\":\"Demo User\"}" || true)
-case "$code" in
-  201) echo "dev: usuario demo creado" ;;
-  409) echo "dev: el usuario demo ya existía" ;;
-  *) echo "dev: ⚠️ no se pudo crear el usuario demo (HTTP $code)" ;;
-esac
-
-# 5. Front
+# 4. Front
 [ -d "$CLIENT_DIR/node_modules" ] || (cd "$CLIENT_DIR" && npm ci --no-audit --no-fund)
 echo "dev: arrancando el front (log: .dev-logs/client.log)..."
 (cd "$CLIENT_DIR" && exec npm run dev -- --port 5173 --strictPort) >"$LOGS/client.log" 2>&1 &
@@ -83,7 +72,7 @@ cat <<EOF
 
   Front:    http://localhost:5173
   API:      $API   (Swagger: http://localhost:8080/swagger-ui)
-  Usuario:  $DEMO_EMAIL / $DEMO_PASSWORD
+  Cuentas:  vera@woodwork.local y admin@woodwork.local / Demo1234!
 
   Ctrl+C para cortar back y front.
 EOF

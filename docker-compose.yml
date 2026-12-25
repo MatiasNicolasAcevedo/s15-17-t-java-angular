@@ -35,6 +35,8 @@ services:
         required: false
     environment:
       DB_URL: db:5432
+      # Datos y cuentas de demo, con contraseñas públicas: nunca en un sitio con datos reales
+      SPRING_PROFILES_ACTIVE: demo
     ports:
       - "8080:8080"
     depends_on:

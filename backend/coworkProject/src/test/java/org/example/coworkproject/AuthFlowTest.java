@@ -118,7 +118,7 @@ class AuthFlowTest {
 
     @Test
     void protectedEndpointRejectsAnonymousRequests() throws Exception {
-        mvc.perform(get("/v1/api/workspace/listOfWorkspaces")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/v1/api/reservations/mine")).andExpect(status().isUnauthorized());
     }
 
     private ResultActions register(String email) throws Exception {

@@ -13,11 +13,11 @@ public record ReservationResponseDTO(Long id, String code, Workspace workspace, 
                                      BigDecimal total, ReservationStatus status, Instant createdAt,
                                      boolean cancellable) {
 
-    public record Workspace(Long id, String name, String address, String mainImage) {
+    public record Workspace(Long id, String name, String city, String address, String image) {
 
         static Workspace of(WorkspaceEntity workspace) {
-            return new Workspace(workspace.getId_workspace(), workspace.getWorkspaceName(),
-                    workspace.getAddress(), workspace.getMainImage());
+            return new Workspace(workspace.getId(), workspace.getName(), workspace.getCity(), workspace.getAddress(),
+                    workspace.getImages().isEmpty() ? null : workspace.getImages().getFirst());
         }
     }
 

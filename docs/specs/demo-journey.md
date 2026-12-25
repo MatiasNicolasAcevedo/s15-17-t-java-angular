@@ -22,8 +22,8 @@ La disponibilidad por lugares es la idea propia de la app: un espacio no está �
 
 ## Datos de demo
 
-- 10 espacios ficticios en Córdoba, Villa María, Rosario y Buenos Aires, con fotos de licencia libre y su autoría registrada.
-- Cuentas: `vera@woodwork.local` (persona con reservas pasadas y futuras) y `admin@woodwork.local`. Se crean solo con el perfil `demo`.
+- 10 espacios ficticios en Córdoba, Villa María, Rosario y Buenos Aires, con ilustraciones propias, para no hacer pasar un lugar ficticio por uno real.
+- Cuentas: `vera@woodwork.local` (persona con reservas pasadas y futuras) y `admin@woodwork.local`, con la contraseña `Demo1234!`. Se crean solo con el perfil `demo`.
 - Las fechas son relativas al día en que se cargan, para que la demo no envejezca.
 
 ## Reglas para toda la app

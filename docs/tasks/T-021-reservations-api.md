@@ -1,6 +1,6 @@
 # T-021 · API de reservas
 
-- Estado: En revisión · Depende de: T-020
+- Estado: Hecha · Depende de: T-020
 
 Implementa la API de la [spec de reservas](../specs/reservations.md), con su migración. Reemplaza los endpoints viejos `/reservation/*`.
 

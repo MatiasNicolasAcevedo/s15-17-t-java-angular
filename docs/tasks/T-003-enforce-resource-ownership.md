@@ -1,6 +1,6 @@
 # T-003 · Permisos por dueño y rol, y errores HTTP correctos
 
-- Estado: En revisión · Depende de: T-002
+- Estado: Hecho · Depende de: T-002
 
 ## Por qué
 Cualquier usuario puede cambiar la contraseña de otro, borrarlo o borrar espacios. Además todo error sale como 403 vacío.

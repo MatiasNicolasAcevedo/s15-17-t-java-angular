@@ -53,7 +53,7 @@ Errores: siempre `application/problem+json`, armado en `GlobalExceptionHandler` 
 | 401 | sin sesión, token inválido o vencido, cuenta borrada, o login incorrecto |
 | 403 | dato de otra persona o acción de `ADMIN` |
 | 404 | no existe |
-| 409 | correo ya registrado o sin lugar |
+| 409 | el estado actual no lo permite: correo ya registrado, sin lugar, reserva empezada o espacio con reservas |
 | 500 | falla interna, sin detalles; la causa queda en el log |
 
 ## Autenticación
@@ -97,7 +97,7 @@ erDiagram
     long id_workspace PK
     string workspaceName
     string address
-    double pricePerHour
+    decimal pricePerHour
     string description
     int capacity
     string mainImage
@@ -108,10 +108,14 @@ erDiagram
   }
   RESERVATION_ENTITY {
     long id_reservation PK
-    datetime startTime
-    datetime endTime
-    double price
-    int numberOfPeople
+    string code UK
+    datetime start_time "hora local del espacio"
+    datetime end_time
+    int number_of_people
+    decimal hourly_price "copiado al reservar"
+    decimal total
+    string status "CONFIRMED o CANCELLED"
+    timestamptz created_at
   }
   QUALITIES_ENTITY {
     long id_quality PK
@@ -136,8 +140,8 @@ Prefijo `/v1/api`. Públicos: `/auth/*`, `/render/health`, Swagger. Contrato com
 | `GET /workspace/listOfWorkspaces` | `/dashboard`, `/editProfile/:id` |
 | `GET /workspace/getWorkspaceById/{id}` | `/reservation/:id` |
 | `POST /workspace/createWorkspace`, `PUT /updateWorkspace/{id}`, `DELETE /deleteWorkspace/{id}`, imágenes y qualities | ninguna (solo Swagger/Postman) |
-| `POST /reservation/createReservation/{ws}/{user}` | ninguna — el modal de pago no lo llama |
-| `GET /reservation/getReservationsByUser/{id}` | ninguna |
+| `GET /workspaces/{id}/availability?date=` (público), `POST /reservations`, `GET /reservations/mine`, `DELETE /reservations/{id}` | ninguna todavía (T-024 y T-025). Reglas: [spec](specs/reservations.md) |
+| `GET /admin/reservations?date=` | ninguna todavía (T-026) |
 | `/qualities/*` | ninguna |
 | `GET /render/health` | health checks (compose, dev.sh) |
 

@@ -5,13 +5,14 @@ import org.example.coworkproject.dto.request.WorkspaceRequestDTO;
 import org.example.coworkproject.dto.response.QualitiesResponseDTO;
 import org.example.coworkproject.dto.response.WorkspaceResponseDTO;
 import org.example.coworkproject.entity.QualitiesEntity;
-import org.example.coworkproject.entity.ReservationEntity;
 import org.example.coworkproject.entity.WorkspaceEntity;
+import org.example.coworkproject.exception.ConflictException;
 import org.example.coworkproject.exception.ObjectNotFoundException;
 import org.example.coworkproject.helper.ImageHelper;
 import org.example.coworkproject.mapper.QualitiesMapper;
 import org.example.coworkproject.mapper.WorkspaceMapper;
 import org.example.coworkproject.repository.QualitiesRepository;
+import org.example.coworkproject.repository.ReservationRepository;
 import org.example.coworkproject.repository.WorkspaceRepository;
 import org.example.coworkproject.service.WorkspaceService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +25,9 @@ import java.util.List;
 
 @Service
 public class WorkspaceServiceImpl implements WorkspaceService {
+
+    @Autowired
+    private ReservationRepository reservationRepository;
 
     @Autowired
     private WorkspaceRepository workspaceRepository;
@@ -142,11 +146,9 @@ public class WorkspaceServiceImpl implements WorkspaceService {
 
         WorkspaceEntity workspace = find(id_workspace);
 
-        // Desasociar todas las reservas relacionadas
-        for (ReservationEntity reservation : workspace.getReservations()) {
-            reservation.setWorkspace(null);
+        if (reservationRepository.existsByWorkspace(workspace)) {
+            throw new ConflictException("No se puede borrar un espacio que tiene reservas.");
         }
-        workspace.getReservations().clear();
 
         // Desasociar de todas las cualidades relacionadas
         for (QualitiesEntity quality : workspace.getQualities()) {

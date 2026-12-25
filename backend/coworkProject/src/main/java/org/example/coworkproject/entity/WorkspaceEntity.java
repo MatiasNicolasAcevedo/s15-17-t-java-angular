@@ -1,17 +1,13 @@
 package org.example.coworkproject.entity;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.*;
-import org.example.coworkproject.controller.ReservationController;
 
+import java.math.BigDecimal;
 import java.time.DayOfWeek;
-import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Stream;
 
 @Entity
 @Getter
@@ -24,7 +20,7 @@ public class WorkspaceEntity {
 
     private String workspaceName;
     private String address;
-    private double pricePerHour;
+    private BigDecimal pricePerHour;
     private String description;
     private int capacity;
     private String mainImage;
@@ -39,11 +35,6 @@ public class WorkspaceEntity {
     private LocalTime openingTime;
     private LocalTime closingTime;
 
-    @OneToMany(mappedBy = "workspace")
-    @JsonManagedReference
-    private List<ReservationEntity> reservations;
-
     @ManyToMany(mappedBy = "workspaces")
-    @JsonIgnoreProperties("workspaces")
     private List<QualitiesEntity> qualities;
 }

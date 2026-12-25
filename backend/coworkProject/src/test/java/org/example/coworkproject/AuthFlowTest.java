@@ -111,6 +111,12 @@ class AuthFlowTest {
     }
 
     @Test
+    void controlCharactersInTheEmailAreRejected() throws Exception {
+        register("vera\u0000@example.com").andExpect(status().isBadRequest());
+        login("vera\u0000@example.com", PASSWORD).andExpect(status().isBadRequest());
+    }
+
+    @Test
     void protectedEndpointRejectsAnonymousRequests() throws Exception {
         mvc.perform(get("/v1/api/workspace/listOfWorkspaces")).andExpect(status().isUnauthorized());
     }

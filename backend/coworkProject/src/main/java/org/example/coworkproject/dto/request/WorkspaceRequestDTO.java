@@ -3,6 +3,7 @@ package org.example.coworkproject.dto.request;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
+import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.Set;
@@ -17,7 +18,7 @@ public class WorkspaceRequestDTO {
     private LocalTime openingTime;
     private LocalTime closingTime;
     private String address;
-    private double pricePerHour;
+    private BigDecimal pricePerHour;
     private String description;
     private int capacity;
 }

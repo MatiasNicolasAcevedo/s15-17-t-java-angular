@@ -10,7 +10,7 @@
 
 | Endpoint | Quién | Respuesta |
 |---|---|---|
-| `GET /workspaces/{id}/availability?date=` | público | 200 con un tramo cada 30 minutos: `start`, `end`, `freeSeats`. Lista vacía si ese día no abre. Sin datos de quién reservó |
+| `GET /workspaces/{id}/availability?date=` | público | 200 con un tramo cada 30 minutos: `start`, `end`, `freeSeats`. Lista vacía si ese día no abre; `freeSeats` es 0 si el tramo ya pasó o está a más de 90 días. Sin datos de quién reservó |
 | `POST /reservations` `{workspaceId, startTime, endTime, numberOfPeople}` | con sesión | 201 con la reserva; el usuario sale del token |
 | `GET /reservations/mine` | con sesión | 200, con el espacio resumido y `cancellable` |
 | `DELETE /reservations/{id}` | quien reservó | 204; pasa a `CANCELLED` |
@@ -39,6 +39,6 @@
 
 ## Criterios
 
-- [ ] Cada regla y cada fila de errores tiene su test.
-- [ ] Dos pedidos simultáneos por HTTP por el último lugar: un 201 y un 409.
+- [x] Cada regla y cada fila de errores tiene su test.
+- [x] Dos pedidos simultáneos por HTTP por el último lugar: un 201 y un 409.
 - [ ] La franja horaria de la app coincide con lo que después acepta el servidor.

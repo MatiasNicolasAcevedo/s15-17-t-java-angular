@@ -43,7 +43,7 @@ public class RegisterServiceImpl implements RegisterService {
         }
 
         return RegisterResponseDTO.builder()
-                .id(user.getId_user())
+                .id(user.getId())
                 .fullName(user.getFullName())
                 .token(jwtService.generateToken(user))
                 .email(user.getEmail())

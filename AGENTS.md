@@ -16,7 +16,7 @@ docs/                    STATUS · BACKLOG · tasks/ · specs/ · agents/ · adr
 
 ## 2. Stack (versiones reales)
 
-Java 17 (compila con JDK 21) · Spring Boot 3.2.5 · Spring Security + jjwt 0.11.5 · Spring Data JPA (Hibernate, `ddl-auto=update`) · PostgreSQL 18 · MapStruct 1.5.5 · Lombok · springdoc 2.2 · Maven Wrapper · React 19 · TypeScript 6 estricto · Vite 8 · React Router 8 · Tailwind 4 · Vitest 5 · ESLint 10 · Node 24 (`.nvmrc`; funciona con 22.22.2 o posterior).
+Java 21 · Spring Boot 4.2.1 · Spring Security + jjwt 0.13.0 · Spring Data JPA (Hibernate) con Flyway · PostgreSQL 18 · MapStruct 1.6.3 · Lombok · springdoc 3.3 · Maven Wrapper · React 19 · TypeScript 6 estricto · Vite 8 · React Router 8 · Tailwind 4 · Vitest 5 · ESLint 10 · Node 24 (`.nvmrc`; funciona con 22.22.2 o posterior).
 
 ## 3. Comandos
 

@@ -1,11 +1,13 @@
 package org.example.coworkproject;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.jayway.jsonpath.JsonPath;
+import org.example.coworkproject.entity.UserEntity;
 import org.example.coworkproject.repository.UserRepository;
 import org.example.coworkproject.support.IntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
@@ -15,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -81,6 +84,10 @@ class AuthFlowTest {
         register("Vera@Example.com").andExpect(status().isConflict())
                 .andExpect(jsonPath("$.detail").value("Ya hay una cuenta con ese email."));
         login("VERA@example.com", PASSWORD).andExpect(status().isOk());
+
+        // Two sign-ups at the same time pass the check above: the database has the last word
+        var duplicate = UserEntity.builder().email("VERA@example.com").password("x").fullName("Otra").build();
+        assertThatThrownBy(() -> users.saveAndFlush(duplicate)).isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test

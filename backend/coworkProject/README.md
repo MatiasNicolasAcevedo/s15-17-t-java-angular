@@ -1,6 +1,6 @@
 # WoodWork · back (`backend/coworkProject/`)
 
-API REST de WoodWork: Spring Boot 3.2.5, Java 17 (compila con JDK 21), PostgreSQL, JWT. Volver al [README raíz](../../README.md).
+API REST de WoodWork: Spring Boot 4.2.1, Java 21, PostgreSQL, JWT. Volver al [README raíz](../../README.md).
 
 ## Configurar
 

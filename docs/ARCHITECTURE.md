@@ -120,7 +120,7 @@ erDiagram
   }
 ```
 
-Esquema generado por Hibernate (`ddl-auto=update`), sin migraciones.
+El esquema sale de las migraciones de Flyway (`src/main/resources/db/migration`, [ADR 0003](adr/0003-flyway-migrations.md)); Hibernate solo lo comprueba.
 
 ## Endpoints principales
 
@@ -144,4 +144,3 @@ Prefijo `/v1/api`. Públicos: `/auth/*`, `/render/health`, Swagger. Contrato com
 ## Arquitectura objetivo
 
 - Tests con Testcontainers PostgreSQL, sin H2: [ADR 0001](adr/0001-testcontainers-postgres.md).
-- Pendientes de ADR: migraciones con Flyway en lugar de `ddl-auto`; manejo de errores con `ProblemDetail` (RFC 9457); autorización por dueño + rol `ADMIN`; camino de migración Boot 3.2 → 3.5 → 4.x y React 18 → 19 / Vite 8; JWT stateless con secreto por entorno (y cookie httpOnly vs `localStorage`).

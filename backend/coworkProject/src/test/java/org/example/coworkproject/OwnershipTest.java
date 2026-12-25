@@ -1,6 +1,6 @@
 package org.example.coworkproject;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.example.coworkproject.repository.UserRepository;
 import org.example.coworkproject.support.ApiClient;
 import org.example.coworkproject.support.ApiClient.Account;

@@ -23,7 +23,7 @@ Al agregar o renombrar una variable: actualizá el `.example`, esta tabla, el RE
 
 ## Sin Docker
 
-Necesitás un PostgreSQL propio (14+): creá la base y el usuario y ajustá `DB_URL`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` en `env.properties`. El esquema lo crea Hibernate (`ddl-auto=update`).
+Necesitás un PostgreSQL propio (14+): creá la base y el usuario y ajustá `DB_URL`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` en `env.properties`. La base tiene que estar vacía: el esquema lo crea Flyway al arrancar.
 
 ## Puertos
 

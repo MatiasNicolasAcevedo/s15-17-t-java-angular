@@ -25,7 +25,7 @@ public class LoginServiceImpl implements LoginService {
 
         return LoginResponseDTO.builder()
                 .email(user.getEmail())
-                .id_user(user.getId_user())
+                .id_user(user.getId())
                 .token(jwtService.generateToken(user))
                 .fullName(user.getFullName())
                 .build();

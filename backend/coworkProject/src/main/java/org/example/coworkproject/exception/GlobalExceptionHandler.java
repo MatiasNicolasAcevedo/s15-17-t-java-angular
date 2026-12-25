@@ -67,7 +67,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     protected ResponseEntity<Object> handleMethodArgumentNotValid(
             MethodArgumentNotValidException e, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         Map<String, String> errors = new LinkedHashMap<>();
-        e.getBindingResult().getFieldErrors().forEach(error -> errors.putIfAbsent(error.getField(), error.getDefaultMessage()));
+        e.getBindingResult().getFieldErrors().forEach(error -> errors.putIfAbsent(error.getField(),
+                // The default one names Java classes
+                error.isBindingFailure() ? "Ese valor no es válido." : error.getDefaultMessage()));
         return ResponseEntity.status(status).headers(headers).body(invalidData(errors));
     }
 

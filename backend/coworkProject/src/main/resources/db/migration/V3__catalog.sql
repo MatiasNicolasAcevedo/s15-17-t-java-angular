@@ -33,7 +33,8 @@ CREATE TABLE workspace_open_day (
         ('MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY')),
     PRIMARY KEY (workspace_id, day)
 );
-INSERT INTO workspace_open_day SELECT DISTINCT workspace_entity_id_workspace, open_days FROM workspace_entity_open_days;
+INSERT INTO workspace_open_day SELECT DISTINCT workspace_entity_id_workspace, open_days
+    FROM workspace_entity_open_days WHERE open_days IS NOT NULL;
 DROP TABLE workspace_entity_open_days;
 
 -- One ordered list of images: the first one is the cover
@@ -44,6 +45,14 @@ CREATE TABLE workspace_image (
     PRIMARY KEY (workspace_id, position)
 );
 INSERT INTO workspace_image SELECT id, 0, main_image FROM workspace_entity WHERE main_image IS NOT NULL;
+INSERT INTO workspace_image
+    SELECT workspace_entity_id_workspace,
+           row_number() OVER (PARTITION BY workspace_entity_id_workspace ORDER BY ctid),
+           workspace_images
+    FROM workspace_entity_workspace_images WHERE workspace_images IS NOT NULL;
+-- Without a cover, the list still has to start at 0
+UPDATE workspace_image i SET position = position - 1
+    WHERE NOT EXISTS (SELECT 1 FROM workspace_image c WHERE c.workspace_id = i.workspace_id AND c.position = 0);
 ALTER TABLE workspace_entity DROP COLUMN main_image;
 DROP TABLE workspace_entity_workspace_images;
 

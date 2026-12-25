@@ -139,9 +139,14 @@ class WorkspaceTest {
 
     @Test
     void rejectsInvalidFilters() throws Exception {
-        for (String query : List.of("people=0", "size=51", "size=0", "page=-1", "date=ayer", "date=-5000-01-01", "amenities=PILETA", "maxPrice=x")) {
+        for (String query : List.of("people=0", "size=51", "size=0", "page=-1", "date=ayer", "date=-5000-01-01", "amenities=PILETA", "maxPrice=x",
+                "maxPrice=-1", "maxPrice=1e200000", "maxPrice=1e-20000")) {
             api.get("/workspaces?" + query, null).andExpect(status().isBadRequest());
         }
+        api.get("/workspaces?people=0", null)
+                .andExpect(jsonPath("$.errors.people").value("debe ser mayor que o igual a 1"));
+        api.get("/workspaces?amenities=PILETA", null)
+                .andExpect(jsonPath("$.errors.amenities").value("Ese valor no es válido."));
         mvc.perform(get("/v1/api/workspaces").param("q", "\0")).andExpect(status().isBadRequest());
     }
 

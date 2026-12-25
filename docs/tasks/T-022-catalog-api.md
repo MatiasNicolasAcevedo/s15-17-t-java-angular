@@ -29,4 +29,5 @@ PR 9.
 - De la revisión de T-021: una fecha como `-5000-01-01` responde 400 (era 500), y una hora con `Z` u otra zona se rechaza en vez de leerse como hora local.
 - `create-admin.sh` se borró: el perfil `demo` ya trae la cuenta.
 - Las ilustraciones de los espacios pasan a T-023, para dibujarlas con el diseño nuevo. Hasta entonces las tarjetas de la app muestran la imagen rota.
+- Al cargar la demo, `vera@` y `admin@` quedan siempre con la contraseña y el rol del README, aunque ya existieran. El catálogo se carga una sola vez.
 - Umbral de cobertura del back: de 80 % a 95 %.

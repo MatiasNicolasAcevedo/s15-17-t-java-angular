@@ -3,6 +3,8 @@ package org.example.coworkproject;
 import org.example.coworkproject.demo.DemoData;
 import org.example.coworkproject.entity.ReservationEntity;
 import org.example.coworkproject.entity.ReservationStatus;
+import org.example.coworkproject.entity.Role;
+import org.example.coworkproject.entity.UserEntity;
 import org.example.coworkproject.repository.ReservationRepository;
 import org.example.coworkproject.repository.UserRepository;
 import org.example.coworkproject.repository.WorkspaceRepository;
@@ -11,8 +13,11 @@ import org.example.coworkproject.support.IntegrationTest;
 import org.example.coworkproject.support.TestClock;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -30,6 +35,8 @@ class DemoDataTest {
     private WorkspaceRepository workspaces;
     @Autowired
     private ReservationRepository reservations;
+    @Autowired
+    private PasswordEncoder passwordEncoder;
     @Autowired
     private TestClock clock;
 
@@ -53,6 +60,21 @@ class DemoDataTest {
 
         assertThat(loaded.get(1)).isEqualTo(10);
         assertThat(counts()).isEqualTo(loaded);
+    }
+
+    /** What a local database may already have: accounts registered by hand, or the old create-admin.sh. */
+    @ParameterizedTest
+    @ValueSource(strings = {DemoData.ADMIN, DemoData.VERA})
+    void loadsEverythingWhenOneOfItsAccountsExists(String email) throws Exception {
+        users.saveAndFlush(UserEntity.builder().email(email).fullName("Otra").password("otra").role(Role.USER).build());
+
+        load();
+
+        assertThat(workspaces.count()).isEqualTo(10);
+        assertThat(reservations.findByUser(users.findUserByEmailIgnoreCase(DemoData.VERA).orElseThrow().getId())).hasSize(4);
+        UserEntity admin = users.findUserByEmailIgnoreCase(DemoData.ADMIN).orElseThrow();
+        assertThat(admin.getRole()).isEqualTo(Role.ADMIN);
+        assertThat(passwordEncoder.matches(DemoData.PASSWORD, admin.getPassword())).isTrue();
     }
 
     @Test

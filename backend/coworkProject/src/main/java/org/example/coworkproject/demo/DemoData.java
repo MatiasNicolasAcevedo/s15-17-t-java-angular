@@ -39,7 +39,7 @@ import java.util.UUID;
 
 /**
  * Fictional workspaces, people and reservations for docs/specs/demo-journey.md. Only with the "demo" profile:
- * the passwords are public. The dates are relative to the day it loads; if it was already loaded, does nothing.
+ * the passwords are public. The dates are relative to the day it loads. Loading again only restores the two accounts.
  */
 @Slf4j
 @Component
@@ -51,6 +51,7 @@ public class DemoData implements ApplicationRunner {
     public static final String ADMIN = "admin@woodwork.local";
     public static final String PASSWORD = "Demo1234!";
 
+    private static final String BRUNO = "bruno@woodwork.local";
     private static final int DAYS_WITH_PEOPLE = 14;
 
     private final UserRepository users;
@@ -63,14 +64,16 @@ public class DemoData implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) throws IOException {
-        if (users.existsByEmailIgnoreCase(ADMIN)) {
+        saveUser(ADMIN, "Admin WoodWork", PASSWORD, Role.ADMIN);
+        UserEntity vera = saveUser(VERA, "Vera Paz", PASSWORD, Role.USER);
+        // Nobody knows the password of this account, so it exists only if the demo was loaded.
+        // The other two could have been registered by hand
+        if (users.existsByEmailIgnoreCase(BRUNO)) {
             log.info("Demo data was already loaded");
             return;
         }
-        saveUser(ADMIN, "Admin WoodWork", PASSWORD, Role.ADMIN);
-        UserEntity vera = saveUser(VERA, "Vera Paz", PASSWORD, Role.USER);
         List<UserEntity> others = List.of(
-                saveOther("bruno@woodwork.local", "Bruno Sosa"),
+                saveOther(BRUNO, "Bruno Sosa"),
                 saveOther("lucia@woodwork.local", "Lucía Ferrer"),
                 saveOther("tomas@woodwork.local", "Tomás Rey"),
                 saveOther("ines@woodwork.local", "Inés Quiroga"));
@@ -147,8 +150,11 @@ public class DemoData implements ApplicationRunner {
     }
 
     private UserEntity saveUser(String email, String fullName, String password, Role role) {
-        return users.save(UserEntity.builder().email(email).fullName(fullName)
-                .password(passwordEncoder.encode(password)).role(role).build());
+        UserEntity user = users.findUserByEmailIgnoreCase(email)
+                .orElseGet(() -> UserEntity.builder().email(email).fullName(fullName).build());
+        user.setPassword(passwordEncoder.encode(password));
+        user.setRole(role);
+        return users.save(user);
     }
 
     private record DemoWorkspace(String name, String city, String address, String description, BigDecimal hourlyPrice,

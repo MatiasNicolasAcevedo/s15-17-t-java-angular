@@ -7,7 +7,7 @@ Cualquier usuario puede cambiar la contraseña de otro, borrarlo o borrar espaci
 
 ## Incluye
 - Rol `USER`/`ADMIN` en `UserEntity`; el registro crea siempre `USER`. Decisión en un ADR 0002.
-- Usuarios y reservas: solo lo propio, o `ADMIN`. Escritura de espacios, servicios e imágenes: `ADMIN`.
+- Usuarios y reservas: solo lo propio; `ADMIN` puede ver todo, pero una reserva la cancela solo quien la hizo. Escritura de espacios, servicios e imágenes: `ADMIN`.
 - Cambiar la contraseña exige la actual.
 - `application/problem+json`: 400 con errores por campo, 401, 403, 404, 409 y 500 sin detalles internos.
 - Login igual para correo inexistente y contraseña incorrecta (401); registro repetido, 409.
@@ -15,6 +15,7 @@ Cualquier usuario puede cambiar la contraseña de otro, borrarlo o borrar espaci
 
 ## Criterios
 - [ ] Un test por regla, escrito antes del arreglo y con su falla anotada
+- [ ] Usuarios, espacios y reservas tienen tests de crear, leer y borrar por HTTP: son la red para cambiar de versión en T-020
 - [ ] Ningún endpoint devuelve la contraseña ni entidades de la base
 - [ ] Token inválido, vencido o de un usuario borrado: 401
 

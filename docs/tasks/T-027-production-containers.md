@@ -1,6 +1,6 @@
 # T-027 · Contenedores de producción y guía de deploy
 
-- Estado: Lista · Depende de: T-020
+- Estado: Lista · Depende de: T-026, T-031
 
 ## Por qué
 El `Dockerfile` de producción usa una imagen `openjdk` retirada y corre como administrador.

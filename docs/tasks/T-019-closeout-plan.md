@@ -1,6 +1,6 @@
 # T-019 · Plan de cierre para portfolio
 
-- Estado: En revisión · Depende de: —
+- Estado: Hecha (PR 2) · Depende de: —
 
 ## Incluye
 Auditoría de cierre, recorrido de la demo, spec de reservas, cola nueva y guías para agentes sin repartir tareas entre ejecutores. Solo documentación: no cambia la app.

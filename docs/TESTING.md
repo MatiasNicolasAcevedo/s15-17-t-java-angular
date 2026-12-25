@@ -1,6 +1,6 @@
 # Estrategia de testing
 
-Estable. Base medida el 2026-10-10: back **9,4 % línea / 0 % rama** (1 test `contextLoads`, saltado por `pom.xml:165`); front **sin tests**. Detalle: [auditoría](audits/2026-10-10-initial.md#7-testing-dimensión-central).
+Estrategia y convenciones. El estado y las cifras están en [STATUS](STATUS.md).
 
 ## 1. Pirámide y herramientas
 
@@ -16,7 +16,7 @@ Estable. Base medida el 2026-10-10: back **9,4 % línea / 0 % rama** (1 test `co
 | Front · cobertura | Vitest coverage v8 | trinquete |
 | E2E | **Playwright** (desktop 1280 + mobile 375) | 3–5 smoke de flujos críticos; screenshots y trazas en fallos; `scripts/e2e.sh` |
 
-Versiones objetivo (2026-10): JUnit 6.1.x o la del BOM, Testcontainers 2.0.x, JaCoCo 0.8.15, Vitest 5, RTL 16, MSW 3, Playwright 1.64. La infra la agregan T-002 (back), T-013 (front), T-017 (E2E).
+Versiones objetivo (2026-10): JUnit 6.1.x o la del BOM, Testcontainers 2.0.x, JaCoCo 0.8.15, Vitest 5, RTL 16, MSW 3, Playwright 1.64. Faltan el front (T-013) y punta a punta (T-017).
 
 ## 2. Qué testear y qué no
 
@@ -25,16 +25,14 @@ Versiones objetivo (2026-10): JUnit 6.1.x o la del BOM, Testcontainers 2.0.x, Ja
 
 ## 3. Convenciones
 
-- **Ubicación:** back en `src/test/java/<mismo paquete>`, sufijos `*Test` (unitario/slice) y `*IT` (integración con Testcontainers). Front junto al archivo: `Componente.test.tsx`.
+- **Ubicación:** back en `src/test/java/<mismo paquete>`, sufijo `*Test`; los de integración llevan la anotación `@IntegrationTest`. Front junto al archivo: `Componente.test.tsx`.
 - **Nombres:** `metodo_condicion_resultado` o frase en inglés (`rejectsReservationOverCapacity`).
 - **Estructura:** Arrange / Act / Assert separados por línea en blanco. Datos con builders (`UserEntity.builder()` existe; para el resto, `TestData` en `src/test/.../support/`).
-- **Archivos de referencia** ("copiá el estilo de"): los crea T-002 / T-013 / T-017 y se listan acá al mergear.
+- **Archivos de referencia** ("copiá el estilo de"):
 
 | Tipo | Referencia |
 |---|---|
-| Unitario de servicio | _pendiente T-002_ (`service/impl/RegisterServiceImplTest.java`) |
-| `@WebMvcTest` | _pendiente T-002_ (`controller/HealthCheckControllerTest.java`) |
-| Integración | _pendiente T-002_ (`AuthFlowIT.java`) |
+| Integración | `AuthFlowTest.java`, con `support/IntegrationTest.java` |
 | Componente front | _pendiente T-013_ |
 | E2E | _pendiente T-017_ |
 
@@ -54,7 +52,7 @@ Medir la base, fijar el umbral en ese valor **redondeado hacia abajo** y **no ba
 
 | Parte | Base | Umbral | Dónde se configura |
 |---|---|---|---|
-| Back | 9,4 % línea | se fija en T-002 | `jacoco-maven-plugin` → `check` |
+| Back | 31,2 % línea (2026-12-25, sin contar lo que genera Lombok ni MapStruct) | `coverage.minimum` en el `pom.xml` | `jacoco-maven-plugin` |
 | Front | — | se fija en T-013 | `vitest.config.ts` → `coverage.thresholds` |
 
 ## 6. Opcional

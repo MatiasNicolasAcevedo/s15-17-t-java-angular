@@ -24,34 +24,35 @@ if [ $RUN_SERVER -eq 0 ] && [ $RUN_CLIENT -eq 0 ]; then RUN_SERVER=1; RUN_CLIENT
 FAILED=0
 SUMMARY=()
 
+line_coverage() { # porcentaje de líneas, sumando la tabla de JaCoCo
+  awk -F, 'NR > 1 { m += $8; c += $9 } END { if (m + c) printf "%.1f %%", 100 * c / (m + c); else print "?" }' target/site/jacoco/jacoco.csv 2>/dev/null
+}
+
 # --- server ---------------------------------------------------------------
 verify_server() {
   local log="$LOGS/server.log" status jdk tests
   jdk="$(java -version 2>&1 | grep -m1 -oE 'version "[0-9]+' | grep -oE '[0-9]+$' || echo '?')"
   cd "$SERVER_DIR" || return 1
 
-  # Configuración local: usa la real si existe; si no, copia el ejemplo (ruta del classpath).
-  if [ ! -f src/main/resources/env.properties ]; then
-    cp src/main/resources/env.properties.example src/main/resources/env.properties
-    echo "verify: copiado env.properties.example -> src/main/resources/env.properties"
-  fi
-  # La DB solo hace falta para tests que la usan; si Docker está disponible, se levanta.
-  if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
-    (cd "$ROOT" && docker compose up -d --wait db) >"$LOGS/db.log" 2>&1 || echo "verify: ⚠️ no se pudo levantar la DB (ver .verify-logs/db.log)"
+  # Los tests levantan su propio PostgreSQL con Testcontainers.
+  if ! docker info >/dev/null 2>&1; then
+    FAILED=1; SUMMARY+=("server: ❌ Docker no responde: los tests del back lo necesitan"); return
   fi
 
   echo "verify: server → ./mvnw -B clean verify (log: .verify-logs/server.log)"
   if sh ./mvnw -B clean verify >"$log" 2>&1; then
-    if grep -q "Tests are skipped" "$log"; then
-      tests="⚠️ tests saltados por pom.xml (T-002)"
+    tests="$(grep -E 'Tests run: [0-9]+' "$log" | tail -1 | grep -oE 'Tests run: [0-9]+' | grep -oE '[0-9]+' || echo 0)"
+    if [ "$tests" -eq 0 ]; then
+      FAILED=1; status="✅ build ❌ no corrió ningún test [JDK $jdk]"
     else
-      tests="✅ tests ($(grep -E 'Tests run: [0-9]+' "$log" | tail -1 | grep -oE 'Tests run: [0-9]+' | grep -oE '[0-9]+' || echo 0))"
+      status="✅ build ✅ tests ($tests) ✅ cobertura $(line_coverage) [JDK $jdk]"
     fi
-    status="✅ build $tests [JDK $jdk]"
   else
     FAILED=1
     if grep -qE 'Tests run:.*(Failures: [1-9]|Errors: [1-9])' "$log"; then
       status="✅ build ❌ tests ($(grep -E 'Tests run:' "$log" | tail -1 | sed 's/^\[[A-Z]*\] //')) [JDK $jdk]"
+    elif grep -q 'Coverage checks have not been met' "$log"; then
+      status="✅ build ❌ cobertura $(line_coverage), bajo el umbral del pom.xml [JDK $jdk]"
     else
       status="❌ build [JDK $jdk]"
       grep -m3 -E '\[ERROR\]' "$log" | sed 's/^/  /'

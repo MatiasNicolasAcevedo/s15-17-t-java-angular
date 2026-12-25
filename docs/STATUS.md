@@ -4,7 +4,7 @@ _Actualizado: 2026-12-25 · plan de cierre para portfolio (T-019)_
 
 ## Próximo paso exacto
 
-Primera tarea de [BACKLOG](BACKLOG.md) sin PR: [T-002](tasks/T-002-backend-test-infra.md), tests del back.
+Primera tarea de [BACKLOG](BACKLOG.md) sin PR: [T-001](tasks/T-001-externalize-jwt-secret.md), configuración sensible fuera del código.
 
 Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y seguí con la primera tarea del Backlog».
 
@@ -12,7 +12,7 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y seguí
 
 | Qué | Estado | Detalle |
 |---|---|---|
-| `verify.sh` | ❌ | 2026-12-25: back compila con los tests apagados en el `pom.xml` (T-002); front compila, 3 avisos de lint (T-013) |
+| `verify.sh` | ❌ | 2026-12-25: back en verde, 7 tests y 31,2 % de líneas; front compila, 3 avisos de lint y sin tests (T-013) |
 | Seguridad | ❌ | secreto JWT en el código (T-001) y cualquier usuario puede cambiar o borrar datos ajenos (T-003) |
 | Recorrido principal | ❌ | el front llama a producción, la reserva no se guarda, el puntaje y el historial son aleatorios |
 | Punta a punta | no existe | T-017 |

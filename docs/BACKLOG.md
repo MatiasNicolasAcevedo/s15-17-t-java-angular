@@ -4,13 +4,13 @@
 
 ## En revisión
 
-- [T-019](tasks/T-019-closeout-plan.md) · Plan de cierre para portfolio
+- [T-019](tasks/T-019-closeout-plan.md) · Plan de cierre para portfolio (PR 2)
+- [T-002](tasks/T-002-backend-test-infra.md) · Tests del back con PostgreSQL real
 
 ## Iteración 1 · Base segura
 
 | Tarea | Qué resuelve | Depende de |
 |---|---|---|
-| [T-002](tasks/T-002-backend-test-infra.md) | Tests del back con PostgreSQL real, cobertura y dependencias sobrantes fuera | — |
 | [T-001](tasks/T-001-externalize-jwt-secret.md) | Secreto, CORS, Swagger y tareas programadas por configuración | T-002 |
 | [T-003](tasks/T-003-enforce-resource-ownership.md) | Permisos por dueño y rol, y errores HTTP correctos | T-002 |
 | [T-013](tasks/T-013-frontend-test-infra.md) | Front actualizado, con tests y conectado al back local | — |

@@ -8,11 +8,9 @@ Back: `backend/coworkProject/src/main/resources/env.properties` (copia de `.exam
 
 | Nombre | Para qué | Valor local | Obligatoria | Dónde se define en prod |
 |---|---|---|---|---|
-| `DB_URL` | host:puerto de Postgres | `localhost:5432` (en compose: `db:5432`) | sí (default `localhost:3306`) | Render → Environment |
-| `DB_NAME` | base | `woodwork` | sí (default `coworkProject`) | Render |
+| `DB_URL` | host:puerto de Postgres | `localhost:5432` (en compose: `db:5432`) | sí (default `localhost:5432`) | Render → Environment |
+| `DB_NAME` | base | `woodwork` | sí (default `woodwork`) | Render |
 | `DB_USER` / `DB_PASSWORD` | credenciales | `woodwork` / `woodwork` | sí | Render (secreto) |
-| `DB_DRIVER_CLASS_NAME` | driver JDBC | `org.postgresql.Driver` | sí (default MySQL, incorrecto) | Render |
-| `DB_DIALECT` | dialecto Hibernate | `PostgreSQLDialect` | sí | Render |
 | `CLOUDINARY_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | subida de imágenes | valores falsos (arranca; subir falla) | sí (sin ellas no arranca) | Render (secreto) |
 | `JWT_SECRET` | firma HMAC de tokens (base64, ≥ 32 bytes) | generado en el `.example` | desde T-001 | Render (secreto, **rotar**: T-011) |
 | `VITE_API_URL` | base de la API para el front | `http://localhost:8080/v1/api` | desde T-013 | Netlify/Vercel → build env |

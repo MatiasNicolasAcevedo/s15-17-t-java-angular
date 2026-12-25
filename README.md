@@ -70,7 +70,7 @@ cp backend/coworkProject/src/main/resources/env.properties.example backend/cowor
 cp frontend/.env.example frontend/.env
 ```
 
-En producción se definen como variables de entorno del proveedor: `DB_URL`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_DRIVER_CLASS_NAME`, `DB_DIALECT`, `CLOUDINARY_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `JWT_SECRET` (desde T-001) y, en el build del front, `VITE_API_URL` (desde T-013). Detalle de cada una: [docs/SETUP.md](docs/SETUP.md#variables).
+En producción se definen como variables de entorno del proveedor: `DB_URL`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `CLOUDINARY_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `JWT_SECRET` (desde T-001) y, en el build del front, `VITE_API_URL` (desde T-013). Detalle de cada una: [docs/SETUP.md](docs/SETUP.md#variables).
 
 ### Opción A · Todo en contenedores (la más simple)
 
@@ -183,20 +183,19 @@ docker compose --profile app down -v
 
 | Síntoma | Causa | Solución |
 |---|---|---|
-| `ClassNotFoundException: org.hibernate.dialect.` al arrancar el back | `env.properties` no está en el classpath (p. ej. en `backend/coworkProject/`) | Copialo a `src/main/resources/env.properties` |
+| `password authentication failed` o `${DB_USER}` en el error al arrancar el back | `env.properties` no está en el classpath (p. ej. en `backend/coworkProject/`) | Copialo a `src/main/resources/env.properties` |
 | `Connection to localhost:5432 refused` | La DB no está levantada | `docker compose up -d --wait` |
 | `failed to bind host port ... 5173` / `8080` / `5432: address already in use` | Otro proceso usa el puerto (un `npm run dev` o un Postgres local) | Cortalo, o cambiá el puerto ([SETUP](docs/SETUP.md#puertos)) |
 | El login desde la UI falla o usa otros datos | El front apunta a producción | T-013 |
 | `npm run lint` falla con 3 warnings | Exports no-componentes en `src/services/Api.tsx` | T-013 |
 | `./mvnw: Permission denied` | Clon viejo sin bit de ejecución | `chmod +x backend/coworkProject/mvnw` |
-| `Tests are skipped` en Maven | `skipTests=true` en `pom.xml` | T-002 |
 | Login devuelve 403 en vez de 401 | Email inexistente → excepción → `/error` bloqueado | T-003 |
 
 Verificado el 2026-10-10 en Linux con Java 21.0.12, Node 22.22.0 (local) y 24 (imagen), Docker 29.8.2 / Compose v5.6.0.
 
 ## Tests y calidad
 
-`./scripts/verify.sh` es el gate único (build + lint + tests de ambas partes; `--server` / `--client` para una sola). Hoy el back tiene 1 test (deshabilitado por el pom) y el front ninguno: la estrategia y el plan están en [docs/TESTING.md](docs/TESTING.md).
+`./scripts/verify.sh` es el gate único (build + lint + tests de ambas partes; `--server` / `--client` para una sola). Los tests del back usan un PostgreSQL descartable y necesitan Docker corriendo; el front todavía no tiene (T-013). Estrategia: [docs/TESTING.md](docs/TESTING.md).
 
 ## Cómo se trabaja
 

@@ -93,7 +93,7 @@ erDiagram
     string role "USER o ADMIN"
   }
   WORKSPACE_ENTITY {
-    long id_workspace PK
+    long id PK
     string name
     string city
     string address

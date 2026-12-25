@@ -1,5 +1,8 @@
 package org.example.coworkproject.dto.request;
 
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
@@ -16,7 +19,7 @@ public record WorkspaceSearch(
         @Size(max = 60) @Pattern(regexp = NO_NULLS) String city,
         @Size(max = 80) @Pattern(regexp = NO_NULLS) String q,
         Set<Amenity> amenities,
-        BigDecimal maxPrice,
+        @DecimalMin("0") @DecimalMax("1000000") @Digits(integer = 7, fraction = 2) BigDecimal maxPrice,
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
         @Min(1) Integer people,
         @Min(0) Integer page,

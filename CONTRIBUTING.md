@@ -4,7 +4,7 @@ Flujo para personas y agentes. Instrucciones para agentes: [AGENTS.md](AGENTS.md
 
 ## 1. Ramas
 
-`main` siempre en verde; nadie commitea directo ahí. Una rama corta por tarea, `<tipo>/T-NNN-slug`, desde `main` actualizado. Tipos: `feat`, `fix`, `test`, `refactor`, `chore`, `docs`, `ci`, `build`, `perf`. Si `main` avanzó, incorporalo con merge: no se usa force push.
+`main` siempre en verde (hasta T-013, salvo el lint del front); nadie commitea directo ahí. Una rama corta por tarea, `<tipo>/T-NNN-slug`, desde `main` actualizado. Tipos: `feat`, `fix`, `test`, `refactor`, `chore`, `docs`, `ci`, `build`, `perf`. Si `main` avanzó, incorporalo con merge: no se usa force push.
 
 ## 2. Commits (Conventional Commits)
 

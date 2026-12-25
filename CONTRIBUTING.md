@@ -1,16 +1,10 @@
 # Cómo contribuir
 
-Flujo para humanos y agentes. Ejecutores: 🧠 modelo de frontera · 🤖 agente gratuito (IntelliJ) · 👤 dueño ([AGENTS.md](AGENTS.md)).
+Flujo para personas y agentes. Instrucciones para agentes: [AGENTS.md](AGENTS.md).
 
-## 1. Ramas (GitHub Flow)
+## 1. Ramas
 
-- `main` siempre en verde. **Nadie commitea directo a `main`.**
-- **Antes del primer commit de cualquier tarea** se crea su rama desde `main` actualizado, con el nombre exacto que figura en la tarea:
-  ```bash
-  git switch main && git pull && git switch -c <tipo>/T-NNN-slug-corto
-  ```
-- Tipos: `feat`, `fix`, `test`, `refactor`, `chore`, `docs`, `ci`, `build`, `perf`. Ej.: `fix/T-001-externalize-jwt-secret`.
-- Vida corta. Si `main` avanzó: `git fetch origin && git rebase origin/main` (en tu rama, antes de pedir revisión).
+`main` siempre en verde (hasta T-013, salvo el lint del front); nadie commitea directo ahí. Una rama corta por tarea, `<tipo>/T-NNN-slug`, desde `main` actualizado. Tipos: `feat`, `fix`, `test`, `refactor`, `chore`, `docs`, `ci`, `build`, `perf`. Si `main` avanzó, incorporalo con merge: no se usa force push.
 
 ## 2. Commits (Conventional Commits)
 
@@ -28,41 +22,24 @@ Refs: T-NNN
 
 ## 3. Pull requests
 
-- **Uno por tarea, chico** (< ~400 líneas sin lockfiles ni generados) y **uno abierto a la vez**: no se empieza otra tarea hasta que el PR anterior se mergea o se cierra.
-- **Título = Conventional Commit** (lo valida `.github/workflows/pr-title.yml`; se mergea con squash, así que el título es el commit final).
-- Se abre en **draft apenas se crea la rama** (primer commit: `docs(board): start T-NNN`) y pasa a **ready** con `./scripts/verify.sh` en verde y el [template](.github/pull_request_template.md) completo.
-- Sin `gh` (🤖): `git push -u origin <rama>` y el dueño abre el PR desde `https://github.com/MatiasNicolasAcevedo/s15-17-t-java-angular/compare/main...<rama>?expand=1` con el título y cuerpo que deja el agente.
+Uno por tarea, con el [template](.github/pull_request_template.md) completo. El título es un Conventional Commit: con squash, es el commit final.
 
-## 4. Revisión
+## 4. Revisión y control local
 
-Siempre en una **sesión nueva** con [docs/agents/reviewer.md](docs/agents/reviewer.md).
-
-| PR | Implementa | Revisa | Quién lanza la revisión |
-|---|---|---|---|
-| Tarea 🤖 S, sin riesgo | 🤖 agente gratuito | 🤖 agente gratuito, **chat nuevo** | 👤 abre el chat nuevo |
-| Tarea 🤖 M, o que toca back y front, seguridad, datos, configuración o CI | 🤖 agente gratuito | 🧠 modelo de frontera | 👤 abre una sesión de frontera |
-| Tarea 🧠 | 🧠 modelo de frontera | 🧠 sesión nueva o sub-agente (si el dueño lo pide) + 👤 | 👤 |
-| Dependabot | bot | 🤖; versión mayor → tarea 🧠 | 👤 |
-
-- La tarea dice en "Revisa" quién revisa; la respuesta final de quien implementó dice qué abrir y qué escribir.
-- Sin cuenta bot, la revisión es un **comentario** con veredicto: `APROBADO` / `CAMBIOS REQUERIDOS` / `ESCALAR A 🧠/DUEÑO`.
-- Máximo 2 rondas; después se escala a 🧠 o al dueño.
+- Este repositorio no gasta minutos de GitHub Actions: el control es `./scripts/verify.sh` en local, y su resultado real va en el PR. Quien revisa lo corre de nuevo.
+- La revisión va en una **sesión nueva**, con [docs/agents/reviewer.md](docs/agents/reviewer.md), y termina en un comentario: `APROBADO`, `CAMBIOS REQUERIDOS` o `DECIDE EL DUEÑO`.
 
 ## 5. Merge
 
-Squash, con CI en verde (o `verify.sh` sin regresiones mientras no haya CI) y revisión aprobada. Lo hace 👤, o 🧠 solo si el dueño lo pide explícitamente para ese PR. Después: borrar la rama.
+Squash. Lo hace quien implementó, con la revisión aprobada sobre el último commit.
 
 ## 6. Protección de `main`
 
-Tarea 👤 [T-010](docs/tasks/T-010-protect-main.md): ruleset (PR obligatorio, checks requeridos, rama actualizada, historia lineal, sin force push), solo squash, borrar ramas al mergear.
+Tarea del dueño: [T-010](docs/tasks/T-010-protect-main.md).
 
-## 7. Releases
+## 7. Versiones
 
-Al cerrar cada fase del [ROADMAP](docs/ROADMAP.md): `git tag v0.x.0 && git push origin v0.x.0 && gh release create v0.x.0 --generate-notes`.
-
-## 8. Dependabot
-
-Maven (`/backend/coworkProject`), npm (`/frontend`) y GitHub Actions; semanal; minor/patch agrupados; prefijos `build(deps)` / `ci(deps)` compatibles con el check de título. **Solo con CI en verde**: [T-015](docs/tasks/T-015-add-dependabot.md).
+Se etiqueta `v1.0.0` al cerrar la iteración 3, solo con el pedido del dueño.
 
 ## Configuración
 

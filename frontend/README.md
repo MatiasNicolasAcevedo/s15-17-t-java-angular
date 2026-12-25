@@ -14,7 +14,7 @@ cp .env.example .env
 npm ci
 ```
 
-Resultado esperado: `added N packages`. `VITE_API_URL` apunta al back local, ⚠️ pero hoy el código la ignora y usa producción (`src/services/Api.tsx:30`): ver T-006.
+Resultado esperado: `added N packages`. `VITE_API_URL` apunta al back local, ⚠️ pero hoy el código la ignora y usa producción (`src/services/Api.tsx:30`): ver T-013.
 
 ## Correr
 
@@ -29,7 +29,7 @@ Resultado esperado: `Local: http://localhost:5173/`; la home de WoodWork carga. 
 | Qué | Comando (desde `frontend/`) |
 |---|---|
 | Dev con hot reload | `npm run dev` |
-| Lint (0 warnings permitidos) | `npm run lint` (⚠️ hoy falla: T-005) |
+| Lint (0 warnings permitidos) | `npm run lint` (⚠️ hoy falla: T-013) |
 | Build (typecheck + bundle) | `npm run build` → `dist/` |
 | Previsualizar build | `npm run preview` |
 | Tests / un solo test | no hay todavía (T-013); será `npx vitest run src/ruta/Archivo.test.tsx` |

@@ -7,7 +7,7 @@
 `<pkg>` = `backend/coworkProject/src/main/java/org/example/coworkproject` · `<test>` = `backend/coworkProject/src/test/java/org/example/coworkproject`
 
 ## Por qué
-Registro y login son los flujos críticos 1 y 2 y no tienen tests unitarios ni de controller ([auditoría §7](../audits/2026-10-10-initial.md#7-testing-dimensión-central)). T-012 (manejo de errores) va a cambiar sus respuestas: primero hay que fijar el comportamiento actual.
+Registro y login son los flujos críticos 1 y 2 y no tienen tests unitarios ni de controller ([auditoría §7](../../audits/2026-10-10-initial.md#7-testing-dimensión-central)). T-012 (manejo de errores) va a cambiar sus respuestas: primero hay que fijar el comportamiento actual.
 
 ## Objetivo
 Tests de `LoginServiceImpl` (unitario) y `LoginController` (`@WebMvcTest`) que documentan lo que hoy hacen, incluidos sus defectos.

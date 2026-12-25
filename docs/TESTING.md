@@ -60,10 +60,3 @@ Medir la base, fijar el umbral en ese valor **redondeado hacia abajo** y **no ba
 ## 6. Opcional
 
 Mutation testing puntual en auditorías: PIT (`pitest-maven`) sobre `service/impl`, Stryker sobre la lógica del front.
-
-## Roadmap de testing (antes de cualquier migración)
-
-1. 🧠 T-002 infra back: tests habilitados, JaCoCo con umbral, Testcontainers, perfil de test sin configuración manual, tests de referencia.
-2. 🧠 T-013 infra front: Vitest + RTL + MSW (Vite ya está: no hace falta migrar de CRA).
-3. 🧠 T-017 infra E2E: Playwright + `scripts/e2e.sh` + job de CI.
-4. 🤖 Caracterización: T-007 (reservas), T-008 (registro/login) y las de Backlog P0 (workspaces, usuarios).

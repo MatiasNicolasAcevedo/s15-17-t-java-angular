@@ -1,35 +1,44 @@
 # Estado del proyecto
-_Actualizado: 2026-10-10 · por: 🧠 Claude Code · sesión: auditoría (T-000)_
 
-## En una línea
-Auditado y con harness listo; compila y levanta (contenedores y dev), pero sin red de tests, con 2 fallas 🔴 de seguridad y el front apuntando a producción.
+_Actualizado: 2026-12-25 · plan de cierre para portfolio (T-019)_
+
+## Próximo paso exacto
+
+Primera tarea de [BACKLOG](BACKLOG.md) sin PR: [T-002](tasks/T-002-backend-test-infra.md), tests del back.
+
+Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y seguí con la primera tarea del Backlog».
 
 ## Salud
-| Check | Estado | Nota |
+
+| Qué | Estado | Detalle |
 |---|---|---|
-| verify.sh | ❌ | server ✅ build (tests saltados por pom → T-002) · client ❌ lint 3 warnings → T-005, T-018 |
-| CI en main | sin CI | solo `pr-title.yml` → T-014 |
-| Levantar en local (README) | ✅ verificado 2026-10-10 | contenedores y desarrollo; login desde la UI ❌ (front → producción, T-006) |
-| Cobertura back / front | 9,4 % / — (sin umbral) | medida con agente JaCoCo; umbral en T-002 / T-013 |
-| E2E smoke | no existe | → T-017 |
-| Dependencias vulnerables | npm: 6 críticas, 21 altas · Maven: Boot 3.2 sin soporte | → T-004, Backlog P1 |
-| Última auditoría | 2026-10-10 | [inicial](audits/2026-10-10-initial.md) |
+| `verify.sh` | ❌ | 2026-12-25: back compila con los tests apagados en el `pom.xml` (T-002); front compila, 3 avisos de lint (T-013) |
+| Seguridad | ❌ | secreto JWT en el código (T-001) y cualquier usuario puede cambiar o borrar datos ajenos (T-003) |
+| Recorrido principal | ❌ | el front llama a producción, la reserva no se guarda, el puntaje y el historial son aleatorios |
+| Punta a punta | no existe | T-017 |
+| CI en GitHub | solo título de PR | sin minutos de Actions: el control es local y se pega en cada PR ([CONTRIBUTING](../CONTRIBUTING.md) §4) |
+| Dependencias | ❌ | Spring Boot 3.2 sin soporte (T-020); avisos críticos de npm (T-013) |
 
-## Fase actual
-P0 Estabilizar · 0/18 tareas · ver [ROADMAP](ROADMAP.md)
+Detalle: [auditoría de cierre](audits/2026-12-25-closeout.md).
 
-## Foco
-- PR abierto (máx. 1): ninguno (#1 T-000 mergeado)
-- **Próximo paso:** T-001 · Read the JWT signing secret from configuration · **ejecuta: 🧠 modelo de frontera**
-- **Qué hacer:** abrí una sesión nueva de Claude Code y escribí: «Seguí `docs/agents/implementer.md`»
-- **Después:** T-002 (🧠) → T-003 (🧠) → T-004 (🤖) _(después de T-003 toca cambiar al agente gratuito de IntelliJ para T-004, T-005, T-018, T-006, T-007 y T-008)_
+## Decisiones del dueño (2026-12-25)
 
-## Decisiones pendientes del dueño
-- ¿El deploy (Render + Netlify/Vercel) sigue vivo y se mantiene? (bloquea T-011)
-- ¿Alcanza con roles `USER`/`ADMIN` o hace falta "dueño de espacio"? (afecta T-003)
-- Licencia (MIT sugerida, con acuerdo del equipo original) y renombrar el repo (dice "angular" y es React)
-- ¿Qué agente gratuito de IntelliJ es exactamente (AI Assistant + Qwen, Junie, Qwen Code vía ACP)? Ver [SETUP](SETUP.md#-agente-gratuito-de-intellij-qwen)
+| Decisión | Dónde se aplica |
+|---|---|
+| Terminar el proyecto como pieza de portfolio, web y celular, con demo de recorrido completo | [recorrido](specs/demo-journey.md) y Backlog |
+| Trabajo autónomo; los agentes mergean con las pruebas locales, sin CI | [CONTRIBUTING](../CONTRIBUTING.md) §4 y §5 |
+| Al final, tráiler y recorrido con voz de ElevenLabs | T-030 |
 
-## Últimas sesiones (máx. 5; las anteriores → archive/log/AAAA-MM.md)
-- 2026-10-10 · Claude Code (🧠 sub-agente) · revisó T-000 · APROBADO, mergeado con squash · PR #1
-- 2026-10-10 · Claude Code (🧠) · auditó y armó el harness · T-000 · PR #1
+## Decisiones tomadas por el agente (se pueden cambiar)
+
+- Se conserva la marca **WoodWork**, su logo y la paleta de verdes y madera; se rediseña la interfaz.
+- Reservas reales con disponibilidad por lugares; **solo el pago es simulado**, y la app lo dice.
+- Dos roles, `USER` y `ADMIN`. No hay rol de dueño de espacio.
+- Fuera de la app: formulario de contacto, «recuperar contraseña» y opiniones inventadas, que hoy no hacen nada real.
+
+## Pendiente del dueño (no frena la cola)
+
+- Licencia: MIT recomendada; hace falta el acuerdo del equipo original (T-029).
+- Deploy viejo (`woodwork.onrender.com`): apagarlo, o cambiarle el secreto si sigue activo ([T-011](tasks/T-011-rotate-production-jwt-secret.md)). El secreto actual es público.
+- Proteger `main` ([T-010](tasks/T-010-protect-main.md)).
+- Dónde publicar la demo online (T-028): este repositorio es un fork, y en Clonair Pages no se pudo activar en el fork y se usó uno aparte.

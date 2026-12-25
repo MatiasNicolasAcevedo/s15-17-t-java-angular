@@ -56,7 +56,7 @@ echo "dev: arrancando el back (log: .dev-logs/server.log)..."
 PIDS+=("$!")
 wait_for "$API/render/health" "back (http://localhost:8080)" 180
 
-# 4. Usuario demo (no hay seed todavía: T-016). Si ya existe, el back responde 403 y se ignora.
+# 4. Usuario demo (no hay seed todavía: T-022). Si ya existe, el back responde 403 y se ignora.
 code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$API/auth/register" -H 'Content-Type: application/json' \
   -d "{\"email\":\"$DEMO_EMAIL\",\"password\":\"$DEMO_PASSWORD\",\"fullName\":\"Demo User\"}" || true)
 [ "$code" = "200" ] && echo "dev: usuario demo creado" || echo "dev: usuario demo ya existía (HTTP $code)"
@@ -73,7 +73,7 @@ cat <<EOF
   Front:    http://localhost:5173
   API:      $API   (Swagger: http://localhost:8080/swagger-ui)
   Usuario:  $DEMO_EMAIL / $DEMO_PASSWORD
-  ⚠️ Hasta T-006 el front llama a la API de PRODUCCIÓN, no a este back.
+  ⚠️ Hasta T-013 el front llama a la API de PRODUCCIÓN, no a este back.
 
   Ctrl+C para cortar back y front.
 EOF

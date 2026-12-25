@@ -1,0 +1,22 @@
+# T-023 · Diseño nuevo: base visual, inicio, ingreso y registro
+
+- Estado: Lista · Depende de: T-013
+
+## Por qué
+La interfaz actual son bloques de color con texto genérico. Es lo primero que ve quien abre el portfolio.
+
+## Incluye
+- Paleta, tipografía, espacios y componentes base sobre la marca WoodWork (logo, verdes y madera), en `docs/DESIGN.md`.
+- Inicio con el buscador como protagonista, espacios destacados reales y cómo funciona; barra, menú de celular y pie con el equipo original.
+- Ingreso y registro, con acceso directo a las cuentas de demo solo en modo demo.
+- Página no encontrada. Título propio en cada pantalla.
+- Imágenes con licencia registrada; quitar las que no la tienen.
+
+## Criterios
+- [ ] Capturas a 375 y 1280 px en el PR
+- [ ] Navegable con teclado y axe sin fallas críticas ni serias
+- [ ] Sin contenido inventado que parezca real
+
+## Notas y resultado
+
+_(las completa quien implementa: PR, decisiones, salida de los tests, pendientes)_

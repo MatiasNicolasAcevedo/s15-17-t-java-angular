@@ -1,5 +1,5 @@
 # Spec · <feature>
-_Estado: borrador | aprobada | completa (→ archive/specs/) · Autor: 🧠 · Fecha: AAAA-MM-DD · máx. ~200 líneas_
+_Estado: borrador | aprobada | completa (→ archive/specs/) · Autor: <quién> · Fecha: AAAA-MM-DD · máx. ~200 líneas_
 
 ## Problema
 <qué duele hoy y a quién, con evidencia>

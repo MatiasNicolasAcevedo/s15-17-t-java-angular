@@ -19,6 +19,7 @@ Back: `backend/coworkProject/src/main/resources/env.properties` (copia de `.exam
 | `SHOW_SQL` | consultas SQL en el log | `false` | no (default `false`) | no definirla |
 | `SPRING_PROFILES_ACTIVE` | con `demo` carga espacios, reservas y cuentas de demo, con contraseñas públicas | `demo` en `dev.sh` y compose; no va en `env.properties` | no | **no definirla con datos reales**; solo en un sitio que sea una demo |
 | `VITE_API_URL` | base de la API para el front | `http://localhost:8080/v1/api` | no (default: el valor local) | Netlify/Vercel → build env |
+| `VITE_DEMO_ACCOUNTS` | con `true`, el ingreso muestra las cuentas de demo y su contraseña | `true` | no (default: no las muestra) | solo en una demo |
 
 Al agregar o renombrar una variable: actualizá el `.example`, esta tabla, el README y `docker-compose.yml` en el mismo PR ([CONTRIBUTING](../CONTRIBUTING.md#configuración)).
 

@@ -64,7 +64,7 @@ wait_for "$API/render/health" "back (http://localhost:8080)" 180
 # 4. Front
 [ -d "$CLIENT_DIR/node_modules" ] || (cd "$CLIENT_DIR" && npm ci --no-audit --no-fund)
 echo "dev: arrancando el front (log: .dev-logs/client.log)..."
-(cd "$CLIENT_DIR" && exec npm run dev -- --port 5173 --strictPort) >"$LOGS/client.log" 2>&1 &
+(cd "$CLIENT_DIR" && VITE_DEMO_ACCOUNTS=true exec npm run dev -- --port 5173 --strictPort) >"$LOGS/client.log" 2>&1 &
 PIDS+=("$!")
 wait_for "http://localhost:5173" "front (http://localhost:5173)" 60
 

@@ -6,7 +6,6 @@ import DatePicker from 'react-datepicker';
 import { fetchWorkspaceById } from "../../services/workspaces";
 import { WorkspaceDetail } from '../../types/Types';
 import PaymentModal from './ModalPayment/PaymentModal';
-import DashboardFilter from '../../components/DashboardFilter';
 import Spinner from '../../components/Spinner';
 
 const ReservationView = () => {
@@ -84,7 +83,7 @@ const ReservationView = () => {
   const capacity = workspace.capacity || 0;
 
   const handleGoBack = () => {
-    navigate('/dashboard');
+    navigate('/espacios');
   };
 
   const handleReserveClick = () => {
@@ -97,9 +96,7 @@ const ReservationView = () => {
 
   return (
     <>
-      {/* HEADER */}
-      <DashboardFilter />
-      <div className="px-4 md:px-16 my-4">
+            <div className="px-4 md:px-16 my-4">
         <button
           onClick={handleGoBack}
           className="flex items-center text-zinc-900 text-xl font-semibold space-x-2 focus:outline-none hover:underline"

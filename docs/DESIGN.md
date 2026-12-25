@@ -1,0 +1,48 @@
+# Diseño
+
+La idea: un coworking visto desde arriba. Un espacio no está lleno o vacío, **tiene lugares**, y toda la interfaz lo muestra: planos con sus sillas, una mesa larga con asientos libres y una franja por media hora.
+
+## Color
+
+Los valores están en `frontend/src/index.css` (`@theme`). El verde y la madera vienen de la marca original.
+
+| Token | Para qué |
+|---|---|
+| `forest-800`, `ink` | fondo de portada y pie; `ink` también es el color del texto |
+| `leaf` | **lugar libre** y la acción principal; siempre con texto `ink`, nunca como color de texto sobre blanco |
+| `wood-200`, `wood-400` | secciones cálidas y lugares ocupados |
+| `forest-700`, `forest-500` | íconos, bordes de controles y texto secundario |
+| `forest-200`, `forest-50` | bordes suaves, texto sobre verde y fondo al pasar el puntero |
+| `danger` | errores, siempre con texto que los explica |
+
+Solo tema claro. Un color nuevo se agrega acá y en `@theme`; no van valores sueltos en `className`.
+
+## Tipografía
+
+Red Hat Display (títulos, peso 800) y Red Hat Text (el resto), servidas por la app. Se eligieron porque se parecen a las letras del logo. Títulos en `h1` a `h3`; el tamaño se ajusta con clases, el nivel depende del orden de la página.
+
+## Piezas
+
+| Pieza | Archivo en `frontend/src/components/` |
+|---|---|
+| Botones: uno `primary` por vista; el resto `secondary` | `buttonStyles.ts` |
+| Campo con etiqueta, ayuda y error | `Field.tsx` (`control` para `select` y otros) |
+| Error de una pantalla o formulario | `Notice.tsx` |
+| Tarjeta y grilla de espacios, con carga y error | `SpaceCard.tsx`, `SpaceGrid.tsx` |
+| Lugares libres por media hora | `SeatStrip.tsx` |
+| Ancho y márgenes de cada franja | clase `gutter` |
+
+Íconos: Lucide, desde `react-icons/lu`. Los de cada servicio, en `src/lib/amenities.ts`.
+
+## Ilustraciones
+
+`node tools/draw-spaces.mjs`, desde `frontend/`, dibuja los planos de los 10 espacios de demo (`public/spaces/`) y la mesa de la portada (`src/assets/long-table.svg`). Son propias de este proyecto. El script exige que cada plano tenga tantas sillas como la capacidad del espacio; para cambiar un plano se edita su entrada en `LAYOUTS`, no el SVG.
+
+## Reglas
+
+- 375 y 1280 px primero; nada produce desplazamiento horizontal.
+- Controles de 44 px de alto o más, foco visible, y todo se puede hacer con teclado.
+- Cada lista tiene estado de carga, vacío y error, con una salida.
+- Se respeta `prefers-reduced-motion`.
+- Textos cortos, en voseo. El botón dice lo que hace: «Buscar lugar», no «Enviar».
+- Nada inventado que parezca real: ni opiniones, ni cifras, ni marcas.

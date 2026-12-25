@@ -1,39 +1,77 @@
 @import "tailwindcss";
+@import "@fontsource-variable/red-hat-display";
+@import "@fontsource-variable/red-hat-text";
+
+/* Qué es cada color y cuándo se usa: docs/DESIGN.md */
+@theme {
+  --font-display: "Red Hat Display Variable", "Montserrat", ui-sans-serif, sans-serif;
+  --font-sans: "Red Hat Text Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #16281f;
+  --color-forest-800: #1f3a2d;
+  --color-forest-700: #31543d;
+  --color-forest-500: #56705f;
+  --color-forest-200: #c3d1c4;
+  --color-forest-50: #edf2ea;
+  --color-leaf: #8db600;
+  --color-leaf-bright: #a4cf14;
+  --color-wood-200: #f3dfbd;
+  --color-wood-400: #e0b177;
+  --color-wood-700: #7c502b;
+  --color-danger: #a8321f;
+}
 
 /* En una capa: fuera de ella le ganaría a las clases de Tailwind */
 @layer base {
-  * {
-    box-sizing: border-box;
-    position: relative;
-    min-width: 0;
+  html {
     scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
   }
-
   body {
     min-height: 100dvh;
+    background: white;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
   }
   h1,
   h2,
-  h3,
-  h4 {
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
     text-wrap: balance;
   }
   p {
     text-wrap: pretty;
   }
-
-  /* Tailwind 4 ya no los trae por defecto */
+  /* Tailwind 4 ya no lo trae por defecto */
   *,
   ::before,
   ::after,
   ::backdrop {
-    border-color: var(--color-gray-200);
-  }
-  input,
-  textarea {
-    background-color: white;
+    border-color: var(--color-forest-200);
   }
   button:not(:disabled) {
     cursor: pointer;
   }
+  :focus-visible {
+    outline: 3px solid var(--color-leaf);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility gutter {
+  padding-inline: max(1.25rem, calc((100vw - 74rem) / 2));
 }

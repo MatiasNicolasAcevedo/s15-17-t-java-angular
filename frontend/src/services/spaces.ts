@@ -1,0 +1,10 @@
+import type { Page, Slot, Space } from "../types/Space";
+import { request } from "./http";
+
+export const searchSpaces = (search: URLSearchParams, signal?: AbortSignal) =>
+  request<Page<Space>>(`/workspaces?${search}`, { signal });
+
+export const fetchCities = (signal?: AbortSignal) => request<string[]>("/workspaces/cities", { signal });
+
+export const fetchAvailability = (id: number, day: string, signal?: AbortSignal) =>
+  request<Slot[]>(`/workspaces/${id}/availability?date=${day}`, { signal });

@@ -6,7 +6,7 @@ import { button } from "../../components/buttonStyles";
 import SearchForm from "../../components/SearchForm";
 import SeatStrip from "../../components/SeatStrip";
 import SpaceGrid from "../../components/SpaceGrid";
-import { formatDay, nextOpenDay } from "../../lib/format";
+import { formatDay, nextOpenDay, spaceNow } from "../../lib/format";
 import { useRequest } from "../../lib/useRequest";
 import { useTitle } from "../../lib/useTitle";
 import { fetchAvailability, searchSpaces } from "../../services/spaces";
@@ -73,7 +73,7 @@ export default function HomePage() {
 
 /** A real day of a real space of the catalog. Without it, the section still makes sense. */
 function DayExample({ space }: { space: Space }) {
-  const [day] = useState(() => nextOpenDay(space, new Date()));
+  const [day] = useState(() => nextOpenDay(space, spaceNow()));
   const { data: slots } = useRequest(day && `${space.id} ${day}`, (signal) => fetchAvailability(space.id, day!, signal));
   if (!day || !slots?.length) return null;
   return (

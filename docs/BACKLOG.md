@@ -4,13 +4,12 @@
 
 ## En revisión
 
-- [T-019](tasks/T-019-closeout-plan.md) · Plan de cierre para portfolio
+- [T-002](tasks/T-002-backend-test-infra.md) · Tests del back con PostgreSQL real
 
 ## Iteración 1 · Base segura
 
 | Tarea | Qué resuelve | Depende de |
 |---|---|---|
-| [T-002](tasks/T-002-backend-test-infra.md) | Tests del back con PostgreSQL real, cobertura y dependencias sobrantes fuera | — |
 | [T-013](tasks/T-013-frontend-test-infra.md) | Front actualizado, con tests y conectado al back local | — |
 | [T-001](tasks/T-001-externalize-jwt-secret.md) | Secreto, CORS, Swagger y tareas programadas por configuración | T-002 |
 | [T-003](tasks/T-003-enforce-resource-ownership.md) | Permisos por dueño y rol, y errores HTTP correctos | T-002 |
@@ -55,6 +54,7 @@
 
 ## Hecho
 
+- [T-019](tasks/T-019-closeout-plan.md) · Plan de cierre (PR 2)
 - T-000 · Auditoría inicial y guías para agentes (PR 1)
 
 Las tareas T-004 a T-009, T-012, T-014 a T-016 y T-018 del plan de octubre se unieron a las de arriba; el texto original está en `docs/archive/tasks/`.

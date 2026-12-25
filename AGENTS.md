@@ -25,7 +25,7 @@ Java 17 (compila con JDK 21) · Spring Boot 3.2.5 · Spring Security + jjwt 0.11
 | Control de calidad (build, lint y tests) | `./scripts/verify.sh` · `--server` · `--client`; detalle en `.verify-logs/` |
 | Desarrollo (base, back y front) | `./scripts/dev.sh` (`Ctrl+C` corta; `--down` apaga la base) |
 | Todo en contenedores | `docker compose --profile app up -d --build --wait` |
-| Un test del back | `cd backend/coworkProject && ./mvnw test -Dtest='Clase#metodo'` (desde T-002) |
+| Un test del back | `cd backend/coworkProject && ./mvnw test -Dtest='Clase#metodo'` |
 | Un test del front | `cd frontend && npx vitest run <archivo>` (desde T-013) |
 
 ## 4. Cómo se trabaja
@@ -64,8 +64,8 @@ Rama `<tipo>/T-NNN-slug` desde `main` (o la que asigne el entorno, por ejemplo `
 
 ## 9. Trampas
 
-- `env.properties` en la raíz del módulo no se lee: `ClassNotFoundException: org.hibernate.dialect.`
-- `pom.xml` tiene `skipTests=true`: `./mvnw test` no corre nada hasta T-002.
+- `env.properties` en la raíz del módulo no se lee: el arranque falla con las credenciales sin resolver.
+- Los tests del back necesitan Docker corriendo (PostgreSQL descartable con Testcontainers); no usan `env.properties` ni la base de desarrollo.
 - El front llama a producción (`src/services/Api.tsx`) hasta T-013.
 - Todo error del back sale como 403 sin cuerpo hasta T-003.
 - Puertos 5173, 8080 o 5432 ocupados: cortá lo que haya quedado de una corrida anterior.

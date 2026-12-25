@@ -5,7 +5,7 @@
 
 Plataforma para encontrar, reservar y gestionar espacios de coworking.
 
-![Licencia: pendiente](https://img.shields.io/badge/licencia-pendiente-lightgrey) ![Java 17](https://img.shields.io/badge/Java-17-orange) ![Spring Boot 3.2](https://img.shields.io/badge/Spring%20Boot-3.2-6DB33F) ![React 18](https://img.shields.io/badge/React-18-61DAFB)
+![Licencia: pendiente](https://img.shields.io/badge/licencia-pendiente-lightgrey) ![Java 17](https://img.shields.io/badge/Java-17-orange) ![Spring Boot 3.2](https://img.shields.io/badge/Spring%20Boot-3.2-6DB33F) ![React 19](https://img.shields.io/badge/React-19-61DAFB)
 
 <img src="https://github.com/MatiasNicolasAcevedo/s15-17-t-java-angular/assets/109118183/7069f6a9-6222-4fe9-b1d0-1bd526d29416" alt="Captura de la home de WoodWork" width="680">
 
@@ -33,7 +33,7 @@ Conecta a trabajadores independientes, emprendedores y pequeñas empresas con es
 | Parte | Tecnologías |
 |---|---|
 | Back (`backend/coworkProject/`) | Java 17 (compila con JDK 21), Spring Boot 3.2.5 (Web, Data JPA, Security, Validation), JWT (jjwt 0.11.5), MapStruct, Lombok, springdoc-openapi, Cloudinary, PostgreSQL |
-| Front (`frontend/`) | React 18, TypeScript 5.4, Vite 5, React Router 6, NextUI, Tailwind 3, React Hook Form, axios |
+| Front (`frontend/`) | React 19, TypeScript 6, Vite 8, React Router 8, Tailwind 4, React Hook Form, Vitest |
 | Infra | Docker Compose (Postgres 18), deploy original en Render (back) y Netlify/Vercel (front) |
 
 Arquitectura, modelo de datos y endpoints: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -58,7 +58,7 @@ Cada parte tiene un archivo de ejemplo commiteado. **Los valores sirven tal cual
 | Archivo de ejemplo | Copiar a | Quién lo lee | Qué contiene |
 |---|---|---|---|
 | `backend/coworkProject/src/main/resources/env.properties.example` | `backend/coworkProject/src/main/resources/env.properties` | Spring (`spring.config.import`, desde el **classpath**) | DB, Cloudinary, secreto JWT, CORS |
-| `frontend/.env.example` | `frontend/.env` | Vite (`VITE_*`) | URL de la API (⚠️ hoy ignorada: ver T-013) |
+| `frontend/.env.example` | `frontend/.env` | Vite (`VITE_*`) | URL de la API |
 
 Desde la raíz del repo:
 
@@ -70,7 +70,7 @@ cp backend/coworkProject/src/main/resources/env.properties.example backend/cowor
 cp frontend/.env.example frontend/.env
 ```
 
-En producción se definen como variables de entorno del proveedor: `DB_URL`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `CLOUDINARY_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `JWT_SECRET`, `CORS_ALLOWED_ORIGINS` y, en el build del front, `VITE_API_URL` (desde T-013). Detalle de cada una: [docs/SETUP.md](docs/SETUP.md#variables).
+En producción se definen como variables de entorno del proveedor: `DB_URL`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `CLOUDINARY_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `JWT_SECRET`, `CORS_ALLOWED_ORIGINS` y, en el build del front, `VITE_API_URL`. Detalle de cada una: [docs/SETUP.md](docs/SETUP.md#variables).
 
 ### Opción A · Todo en contenedores (la más simple)
 
@@ -95,8 +95,6 @@ curl -s -X POST http://localhost:8080/v1/api/auth/register -H 'Content-Type: app
 ```
 
 Resultado esperado: un JSON con `"token":"eyJ..."` (si ya existe, HTTP 403 sin cuerpo).
-
-> ⚠️ Hoy falla: el front llama a la API de **producción**, no al back local, así que el login desde la UI no usa este usuario. Ver T-013.
 
 Apagar y borrar los datos:
 
@@ -157,15 +155,14 @@ docker compose --profile app down -v
    npm run dev
    ```
    Resultado esperado: `Local: http://localhost:5173/`. Abrí esa URL: se ve la home de WoodWork.
-   > ⚠️ Hoy falla: el front llama a `https://woodwork.onrender.com` (producción), no a `localhost:8080`. Ver T-013.
 
-8. **Iniciar sesión** en http://localhost:5173/login con `demo@woodwork.local` / `Demo1234!` → redirige a `/dashboard`. ⚠️ Hoy falla: ver T-013.
+8. **Iniciar sesión** en http://localhost:5173/login con `demo@woodwork.local` / `Demo1234!` → redirige a `/dashboard`.
 
 9. **Verificar** (raíz):
    ```bash
    ./scripts/verify.sh
    ```
-   Resultado esperado: una línea `verify: server: ... · client: ...`. ⚠️ Hoy falla el lint del front: ver T-013.
+   Resultado esperado: una línea `verify: server: ... · client: ...`.
 
 10. **Apagar y limpiar**: `Ctrl+C` en las terminales del back y del front, y desde la raíz:
     ```bash
@@ -186,8 +183,6 @@ docker compose --profile app down -v
 | `password authentication failed` o `${DB_USER}` en el error al arrancar el back | `env.properties` no está en el classpath (p. ej. en `backend/coworkProject/`) | Copialo a `src/main/resources/env.properties` |
 | `Connection to localhost:5432 refused` | La DB no está levantada | `docker compose up -d --wait` |
 | `failed to bind host port ... 5173` / `8080` / `5432: address already in use` | Otro proceso usa el puerto (un `npm run dev` o un Postgres local) | Cortalo, o cambiá el puerto ([SETUP](docs/SETUP.md#puertos)) |
-| El login desde la UI falla o usa otros datos | El front apunta a producción | T-013 |
-| `npm run lint` falla con 3 warnings | Exports no-componentes en `src/services/Api.tsx` | T-013 |
 | `./mvnw: Permission denied` | Clon viejo sin bit de ejecución | `chmod +x backend/coworkProject/mvnw` |
 | Login devuelve 403 en vez de 401 | Email inexistente → excepción → `/error` bloqueado | T-003 |
 
@@ -195,7 +190,7 @@ Verificado el 2026-10-10 en Linux con Java 21.0.12, Node 22.22.0 (local) y 24 (i
 
 ## Tests y calidad
 
-`./scripts/verify.sh` es el gate único (build + lint + tests de ambas partes; `--server` / `--client` para una sola). Los tests del back usan un PostgreSQL descartable y necesitan Docker corriendo; el front todavía no tiene (T-013). Estrategia: [docs/TESTING.md](docs/TESTING.md).
+`./scripts/verify.sh` es el gate único (build + lint + tests de ambas partes; `--server` / `--client` para una sola). Los tests del back usan un PostgreSQL descartable y necesitan Docker corriendo; los del front corren con la API simulada. Estrategia: [docs/TESTING.md](docs/TESTING.md).
 
 ## Cómo se trabaja
 

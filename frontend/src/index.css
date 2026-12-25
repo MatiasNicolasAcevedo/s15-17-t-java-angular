@@ -1,23 +1,39 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
-* {
-  box-sizing: border-box;
-  position: relative;
-  min-width: 0;
-  scroll-behavior: smooth;
-}
+/* En una capa: fuera de ella le ganaría a las clases de Tailwind */
+@layer base {
+  * {
+    box-sizing: border-box;
+    position: relative;
+    min-width: 0;
+    scroll-behavior: smooth;
+  }
 
-body {
-  min-height: 100dvh;
-}
-h1,
-h2,
-h3,
-h4 {
-  text-wrap: balance;
-}
-p {
-  text-wrap: pretty;
+  body {
+    min-height: 100dvh;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Tailwind 4 ya no los trae por defecto */
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    border-color: var(--color-gray-200);
+  }
+  input,
+  textarea {
+    background-color: white;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
 }

@@ -1,6 +1,6 @@
 # WoodWork · front (`frontend/`)
 
-SPA de WoodWork: React 18 + TypeScript + Vite 5, Tailwind + NextUI, React Router 6. Volver al [README raíz](../README.md).
+SPA de WoodWork: React 19, TypeScript, Vite 8, Tailwind 4 y React Router 8. Volver al [README raíz](../README.md).
 
 ## Configurar
 
@@ -14,7 +14,7 @@ cp .env.example .env
 npm ci
 ```
 
-Resultado esperado: `added N packages`. `VITE_API_URL` apunta al back local, ⚠️ pero hoy el código la ignora y usa producción (`src/services/Api.tsx:30`): ver T-013.
+Resultado esperado: `added N packages`. `VITE_API_URL` apunta al back local.
 
 ## Correr
 
@@ -29,10 +29,10 @@ Resultado esperado: `Local: http://localhost:5173/`; la home de WoodWork carga. 
 | Qué | Comando (desde `frontend/`) |
 |---|---|
 | Dev con hot reload | `npm run dev` |
-| Lint (0 warnings permitidos) | `npm run lint` (⚠️ hoy falla: T-013) |
+| Lint (0 warnings permitidos) | `npm run lint` |
 | Build (typecheck + bundle) | `npm run build` → `dist/` |
 | Previsualizar build | `npm run preview` |
-| Tests / un solo test | no hay todavía (T-013); será `npx vitest run src/ruta/Archivo.test.tsx` |
+| Tests · uno solo · con cobertura | `npm test` · `npx vitest run src/App.test.tsx` · `npm run test:coverage` |
 | Gate | `../scripts/verify.sh --client` |
 | Imagen local | desde la raíz: `docker compose --profile app build client` (usa `Dockerfile.dev` + `nginx.dev.conf`) |
 
@@ -42,12 +42,14 @@ Resultado esperado: `Local: http://localhost:5173/`; la home de WoodWork carga. 
 
 ```
 src/
-  App.tsx            rutas y ProtectedRoute
+  App.tsx            rutas
   main.tsx           punto de entrada
   pages/             una carpeta por ruta (envuelven las views)
   views/             pantallas con sus subcomponentes
   components/        NavBar, Footer, formularios compartidos
-  services/Api.tsx   AuthProvider (contexto de auth) + llamadas a la API
+  auth/              sesión: AuthProvider, useAuth y rutas protegidas
+  services/          llamadas a la API (http.ts, users.ts, workspaces.ts)
+  test/              API simulada para los tests
   services/*API.ts   datos estáticos (FAQ, reviews, slides)
   types/Types.ts     tipos compartidos
   assets/            imágenes

@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import useAuth from "../services/Api";
+import { Link } from "react-router";
+import { useAuth } from "../auth/useAuth";
 import logo from "../assets/logo_nobac.png";
 import profileImage from "../assets/Profile.png";
 export default function NavBar() {
@@ -10,11 +10,6 @@ export default function NavBar() {
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
-  };
-
-  const logOut = () => {
-    logout();
-    window.location.href = "/login";
   };
 
   return (
@@ -111,7 +106,7 @@ export default function NavBar() {
             </ul>
             <div className="py-2 w-full">
               <button
-                onClick={logOut}
+                onClick={logout}
                 className="text-start block w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
               >
                 Cerrar sesión

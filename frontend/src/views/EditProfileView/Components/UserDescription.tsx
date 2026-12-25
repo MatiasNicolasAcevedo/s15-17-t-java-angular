@@ -1,4 +1,4 @@
-import useAuth from "../../../services/Api";
+import { useAuth } from "../../../auth/useAuth";
 import profileImage from "../../../assets/Profile.png";
 
 const UserDescription = () => {

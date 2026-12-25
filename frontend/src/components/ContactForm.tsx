@@ -11,8 +11,7 @@ const ContactForm = () => {
     formState: { errors },
   } = useForm<ContactFormInputs>();
 
-  const onSubmit = (data: ContactFormInputs) => {
-    data;
+  const onSubmit = () => {
     alert("Mensaje enviado");
   };
 

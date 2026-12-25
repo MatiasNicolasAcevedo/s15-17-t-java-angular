@@ -1,6 +1,6 @@
 # T-013 · Front actualizado, con tests y conectado al back local
 
-- Estado: Lista · Depende de: —
+- Estado: En revisión · Depende de: —
 
 ## Por qué
 El front llama siempre a producción, no tiene tests y arrastra dependencias sin uso o con avisos críticos.
@@ -16,10 +16,16 @@ El front llama siempre a producción, no tiene tests y arrastra dependencias sin
 Rediseño (T-023).
 
 ## Criterios
-- [ ] `./scripts/verify.sh --client` en verde, con tests
-- [ ] `npm audit` sin avisos altos ni críticos
-- [ ] Con `./scripts/dev.sh`, ingresar desde la app usa el back local
+- [x] `./scripts/verify.sh --client` en verde, con tests
+- [x] `npm audit` sin avisos altos ni críticos
+- [x] Con `./scripts/dev.sh`, ingresar desde la app usa el back local
 
 ## Notas y resultado
 
-_(las completa quien implementa: PR, decisiones, salida de los tests, pendientes)_
+- `verify.sh --client`: lint, build y 11 tests en verde; 59,9 % de líneas, umbral 59 %. `npm audit`: 0 avisos.
+- Con `./scripts/dev.sh` y Chromium: abrir `/dashboard` sin sesión lleva a ingresar, y al entrar con la cuenta demo vuelve ahí y muestra el usuario del back local.
+- Sin NextUI ya no hace falta Tailwind 3: pasó a 4 en esta tarea.
+- TypeScript queda en 6: `typescript-eslint` todavía no acepta 7.
+- El lint nuevo rechaza sortear valores al dibujar, así que se quitó el puntaje al azar de las tarjetas. Las opiniones reales son T-031.
+- El formulario pedía un carácter especial en el mensaje pero no lo comprobaba: ahora coincide con el back.
+- Hasta T-003 el back no responde 401 con una sesión vencida: el front ya lo maneja y tiene test, pero de punta a punta se ve recién ahí.

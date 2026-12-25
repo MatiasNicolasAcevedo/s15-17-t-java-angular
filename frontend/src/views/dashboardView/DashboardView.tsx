@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { fetchWorkspaces } from "../../services/Api";
+import { fetchWorkspaces } from "../../services/workspaces";
 import { Workspace, FormattedWorkspace } from "../../types/Types";
 import "./DashboardView.css";
 import PlacesCard from "./PlacesCard/PlacesCard";

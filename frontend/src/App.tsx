@@ -1,5 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
-import "./App.css";
+import { BrowserRouter as Router, Routes, Route } from "react-router";
 import Navbar from "./components/NavBar";
 import Footer from "./components/Footer";
 import Dashboard from "./pages/dashboard/Dashboard";
@@ -8,22 +7,9 @@ import { Login } from "./pages/login/Login";
 import Register from "./pages/register/Register";
 import Reservation from "./pages/reservation/Reservation";
 import EditProfile from "./pages/editProfile/EditProfile";
-import { AuthProvider} from "./services/Api";
-import useAuth from './services/Api';
+import { AuthProvider } from "./auth/AuthProvider";
+import { ProtectedRoute, UnauthenticatedRoute } from "./auth/RouteGuards";
 import { ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
-
-const ProtectedRoute: React.FC<{ element: React.ReactElement }> = ({ element }) => {
-  const { isAuthenticated } = useAuth();
-
-  return isAuthenticated ? element : <Navigate to="/login" />;
-};
-
-const UnauthenticatedRoute: React.FC<{ element: React.ReactElement }> = ({ element }) => {
-  const { isAuthenticated } = useAuth();
-
-  return isAuthenticated ? <Navigate to="/dashboard" /> : element;
-};
 
 function App() {
   return (

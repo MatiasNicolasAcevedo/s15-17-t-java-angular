@@ -1,18 +1,17 @@
 import React, { useState } from 'react';
 import { useForm, SubmitHandler } from 'react-hook-form';
 import { IRegisterFormInput } from '../../../types/Types';
-import useAuth from '../../../services/Api';
-import { useNavigate } from 'react-router-dom';
+import { useAuth } from "../../../auth/useAuth";
+import { useNavigate } from "react-router";
 import { toast } from 'react-toastify';
 import Spinner from '../../../components/Spinner';
 
 
 export const RegisterForm: React.FC = () => {
-  const { register, handleSubmit, watch, formState: { errors, isValid } } = useForm<IRegisterFormInput>({ mode: 'onChange' });
+  const { register, handleSubmit, getValues, formState: { errors, isValid } } = useForm<IRegisterFormInput>({ mode: 'onChange' });
   const { register: registerUser } = useAuth();
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
-  const password = watch("password", "");
 
   const onSubmit: SubmitHandler<IRegisterFormInput> = async (data) => {
     setIsLoading(true);
@@ -72,7 +71,7 @@ export const RegisterForm: React.FC = () => {
             required: "*Contraseña es requerida",
             minLength: { value: 6, message: "*Contraseña debe tener al menos 6 caracteres" },
             pattern: {
-              value: /^(?=.*[A-Z])(?=.*\d)[A-Za-z\d@$!%*?&]{6,}$/,
+              value: /^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$/,
               message: "*Debe contener al menos una mayúscula, un número y un carácter especial"
             }
           })}
@@ -88,7 +87,8 @@ export const RegisterForm: React.FC = () => {
           id="confirmPassword"
           {...register("confirmPassword", {
             required: "*Por favor, confirme su contraseña",
-            validate: value => value === password || "Contraseñas no coinciden"
+            deps: "password",
+            validate: value => value === getValues("password") || "Contraseñas no coinciden"
           })}
           className={`bg-[#D9D9D9] border ${errors.confirmPassword ? 'border-red-600' : 'border-[#A67C52]'} text-gray-900 sm:text-sm md:text-base rounded-lg focus:ring-[#31543D] focus:border-[#31543D] block w-full p-2.5 shadow-sm`}
         />

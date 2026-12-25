@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import { FaWifi, FaCoffee, FaSnowflake, FaUsers, FaLock, FaPlug, FaArrowLeft } from 'react-icons/fa';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from "react-router";
 import 'react-datepicker/dist/react-datepicker.css';
 import DatePicker from 'react-datepicker';
-import { fetchWorkspaceById } from '../../services/Api';
+import { fetchWorkspaceById } from "../../services/workspaces";
 import { WorkspaceDetail } from '../../types/Types';
 import PaymentModal from './ModalPayment/PaymentModal';
 import DashboardFilter from '../../components/DashboardFilter';
@@ -143,7 +143,7 @@ const ReservationView = () => {
             <div className="text-zinc-900 text-3xl md:text-6xl font-bold font-sans tracking-wider">{workspace.workspaceName}</div>
             <div className="text-zinc-500 text-xl md:text-3xl font-normal font-['Montserrat'] tracking-wider">{workspace.address}</div>
             
-            <div className="w-full md:w-100 h-28 mt-4 flex-shrink-0 bg-[#848B77] opacity-80 rounded-[10px] mb-6 flex justify-around items-center">
+            <div className="w-full h-28 mt-4 flex-shrink-0 bg-[#848B77] opacity-80 rounded-[10px] mb-6 flex justify-around items-center">
               <div className="text-center text-[#000000] font-kanit font-bold text-[12px] md:text-[16px] leading-normal tracking-[0.64px]">
                 Favorito entre<br />los freelancers
               </div>
@@ -199,7 +199,7 @@ const ReservationView = () => {
                 <label className="text-zinc-700 font-semibold w-full">Hora de Inicio:</label>
                 <DatePicker
                   selected={startTime}
-                  onChange={(date) => setStartTime(date)}
+                  onChange={(date: Date | null) => setStartTime(date)}
                   showTimeSelect
                   showTimeSelectOnly
                   timeIntervals={30}
@@ -214,7 +214,7 @@ const ReservationView = () => {
                 <label className="text-zinc-700 font-semibold w-full">Hora de Fin:</label>
                 <DatePicker
                   selected={endTime}
-                  onChange={(date) => setEndTime(date)}
+                  onChange={(date: Date | null) => setEndTime(date)}
                   showTimeSelect
                   showTimeSelectOnly
                   timeIntervals={30}
@@ -229,7 +229,7 @@ const ReservationView = () => {
             <div className="flex justify-center z-0">
               <DatePicker
                 selected={selectedDay}
-                onChange={(date) => setSelectedDay(date)}
+                onChange={(date: Date | null) => setSelectedDay(date)}
                 inline
                 className="w-full p-2 bg-gray-200 rounded-lg cursor-pointer"
               />

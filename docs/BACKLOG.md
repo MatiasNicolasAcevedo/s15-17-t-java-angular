@@ -5,13 +5,13 @@
 ## En revisión
 
 - [T-002](tasks/T-002-backend-test-infra.md) · Tests del back con PostgreSQL real (PR 3)
-- [T-001](tasks/T-001-externalize-jwt-secret.md) · Configuración sensible fuera del código
+- [T-001](tasks/T-001-externalize-jwt-secret.md) · Configuración sensible fuera del código (PR 4)
+- [T-013](tasks/T-013-frontend-test-infra.md) · Front actualizado, con tests y conectado al back local
 
 ## Iteración 1 · Base segura
 
 | Tarea | Qué resuelve | Depende de |
 |---|---|---|
-| [T-013](tasks/T-013-frontend-test-infra.md) | Front actualizado, con tests y conectado al back local | — |
 | [T-003](tasks/T-003-enforce-resource-ownership.md) | Permisos por dueño y rol, y errores HTTP correctos | T-002 |
 
 **Punto sano para frenar:** nadie toca datos ajenos y el login de la app funciona en local.

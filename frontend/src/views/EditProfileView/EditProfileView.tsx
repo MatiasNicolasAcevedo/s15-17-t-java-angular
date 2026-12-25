@@ -1,6 +1,6 @@
 import ReservationsUser from "./Components/ReservationsUser";
 import UserDescription from "./Components/UserDescription";
-import { fetchWorkspaces } from "../../services/Api";
+import { fetchWorkspaces } from "../../services/workspaces";
 import { Workspace, FormattedWorkspace2 } from "../../types/Types";
 import { useEffect, useState } from "react";
 

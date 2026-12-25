@@ -2,13 +2,10 @@
 
 Solo lo específico del front. Lo general: [AGENTS.md raíz](../AGENTS.md).
 
-- **Dónde correr:** desde `frontend/` con Node 24 (`.nvmrc` en la raíz) y `npm` (hay `package-lock.json`; no uses yarn ni bun). Gate: `../scripts/verify.sh --client`.
-- **Lint estricto:** `npm run lint` con `--max-warnings 0`. `react-refresh/only-export-components`: los archivos `.tsx` que exportan componentes no deben exportar funciones/constantes.
-- **Typecheck:** `npm run build` corre `tsc` (strict, `noUnusedLocals`, `noUnusedParameters`).
-- **API:** todo pasa por `src/services/` (`Api.tsx`: `AuthProvider`/`useAuth` + llamadas). No llames a `fetch`/`axios` desde componentes nuevos. URL base: hoy hardcodeada (T-013); después `import.meta.env.VITE_API_URL`.
-- **Rutas:** `src/App.tsx`; las privadas usan `ProtectedRoute`. Página nueva = `pages/<Nombre>/<Nombre>.tsx` que renderiza `views/<Nombre>View/...`.
-- **Estilos:** Tailwind en `className` + componentes NextUI. Sin CSS nuevo salvo necesidad.
-- **Formularios:** React Hook Form (referencia: `src/views/LoginView/LoginForm/LoginForm.tsx`).
-- **Tipos:** compartidos en `src/types/Types.ts`.
-- **Tests:** desde T-013, `*.test.tsx` junto al componente; un test: `npx vitest run src/ruta/X.test.tsx`.
-- **No abrir:** `package-lock.json`, `node_modules/`, `dist/`. `Footer.tsx` es largo (datos del equipo): leelo por rangos.
+- **Dónde correr:** desde `frontend/`, con `npm`. Control: `../scripts/verify.sh --client`.
+- **API:** los componentes llaman a funciones de `src/services/`, que usan `request` de `http.ts`. Nunca `fetch` directo. Los errores llegan como `ApiError` (`status` 0: sin conexión; `fields`: errores por campo).
+- **Sesión:** `useAuth()` de `src/auth/`. Un 401 con sesión la cierra solo.
+- **Rutas:** `src/App.tsx`; las privadas usan `ProtectedRoute`, que recuerda a dónde iba la persona.
+- **Estilos:** Tailwind 4 en `className`; se configura en `src/index.css`, no hay `tailwind.config`.
+- **Formularios:** React Hook Form (`src/views/LoginView/LoginForm/LoginForm.tsx`). Usá `getValues` o `useWatch`, no `watch`: el lint lo rechaza.
+- **Tests:** `*.test.tsx` junto al código, con Testing Library y la API simulada con MSW (`src/test/server.ts`). Un pedido sin simular falla y lo avisa en la consola; si la app atrapa ese error, el test puede pasar igual: comprobá siempre lo que se ve. Referencias: `src/App.test.tsx` y `src/services/http.test.ts`.

@@ -24,7 +24,7 @@ export interface UserI {
   id_user: number;
   email: string;
   fullName: string;
-  profilePicture: string;
+  profilePicture: string | null;
 }
 
 export interface Workspace {
@@ -60,9 +60,7 @@ export interface FormattedWorkspace2 {
   price: string;
   reservationDate: Date;
 }
-export interface WorkspaceDetail extends Workspace {
-  // Campo adicional.
-}
+export type WorkspaceDetail = Workspace;
 
 export interface PaymentModalProps {
   isOpen: boolean;

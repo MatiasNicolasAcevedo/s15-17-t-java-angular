@@ -2,18 +2,25 @@ import { useRef } from "react";
 
 export default function Terms() {
   const dialog = useRef<HTMLDialogElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
+
+  const open = () => {
+    dialog.current?.showModal();
+    // Without this the browser focuses «Cerrar» and scrolls to the end of the text
+    title.current?.focus();
+  };
 
   return (
     <>
-      <button type="button" onClick={() => dialog.current?.showModal()} className="text-white">
+      <button type="button" onClick={open} className="text-white">
         Términos y condiciones
       </button>
       <dialog
         ref={dialog}
         aria-labelledby="terms-title"
-        className="m-auto max-h-[80vh] max-w-lg space-y-4 overflow-y-auto rounded-lg bg-white p-6 text-black backdrop:bg-black/50"
+        className="fixed m-auto max-h-[80vh] max-w-lg space-y-4 overflow-y-auto rounded-lg bg-white p-6 text-black backdrop:bg-black/50"
       >
-        <h2 id="terms-title" className="text-lg font-bold">
+        <h2 ref={title} id="terms-title" tabIndex={-1} className="text-lg font-bold outline-none">
           Términos y Condiciones de WoodWork
         </h2>
                 <p>

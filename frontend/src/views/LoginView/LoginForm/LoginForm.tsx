@@ -1,16 +1,14 @@
 import React, { useState } from 'react';
 import { useForm, SubmitHandler } from 'react-hook-form';
 import { ILoginFormInput } from '../../../types/Types';
-import useAuth from '../../../services/Api';
-// import { useNavigate } from 'react-router-dom';
+import { useAuth } from "../../../auth/useAuth";
 import { toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { ApiError } from '../../../services/http';
 import Spinner from '../../../components/Spinner';
 
 export const LoginForm: React.FC = () => {
   const { register, handleSubmit, formState: { errors, isValid } } = useForm<ILoginFormInput>({ mode: 'onChange' });
   const { login } = useAuth();
-  // const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
 
   const onSubmit: SubmitHandler<ILoginFormInput> = async (data) => {
@@ -18,11 +16,12 @@ export const LoginForm: React.FC = () => {
     try {
       await login(data.email, data.password);
       toast.success('¡Inicio de sesión exitoso!');
-      window.location.href = '/dashboard'
-      // navigate('/dashboard');
     } catch (error) {
-      console.error('Error en el inicio de sesión:', error);
-      toast.error('Error en el inicio de sesión. Por favor, intenta nuevamente.');
+      toast.error(
+        error instanceof ApiError && error.status === 0
+          ? error.message
+          : 'No pudimos iniciar sesión. Revisá tu email y contraseña.',
+      );
     } finally {
       setIsLoading(false);
     }
@@ -63,7 +62,7 @@ export const LoginForm: React.FC = () => {
               message: "*Contraseña debe tener al menos 6 caracteres"
             },
             pattern: {
-              value: /^(?=.*[A-Z])(?=.*\d)[A-Za-z\d@$!%*?&]{6,}$/,
+              value: /^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$/,
               message: "*Debe contener al menos una mayúscula, un número y un carácter especial"
             }
           })}

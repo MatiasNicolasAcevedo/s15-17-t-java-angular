@@ -2,7 +2,6 @@ import { FC, useState } from 'react';
 import { format } from 'date-fns';
 import { PaymentModalProps } from '../../../types/Types';
 import { toast, ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
 
 const PaymentModal: FC<PaymentModalProps> = ({ isOpen, onClose, peopleCount, startTime, endTime, selectedDay, pricePerHour }) => {
   const [form, setForm] = useState({

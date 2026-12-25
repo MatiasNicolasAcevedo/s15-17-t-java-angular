@@ -41,7 +41,8 @@ verify_server() {
 
   echo "verify: server → ./mvnw -B clean verify (log: .verify-logs/server.log)"
   if sh ./mvnw -B clean verify >"$log" 2>&1; then
-    tests="$(grep -E 'Tests run: [0-9]+' "$log" | tail -1 | grep -oE 'Tests run: [0-9]+' | grep -oE '[0-9]+' || echo 0)"
+    tests="$(grep -E 'Tests run: [0-9]+' "$log" | tail -1 | awk -F'[:,]' '{ print $2 - $8 }')" # corridos menos salteados
+    tests="${tests:-0}"
     if [ "$tests" -eq 0 ]; then
       FAILED=1; status="✅ build ❌ no corrió ningún test [JDK $jdk]"
     else
@@ -83,11 +84,11 @@ verify_client() {
     FAILED=1; build="❌ build"; grep -m3 -iE 'error' "$LOGS/client-build.log" | sed 's/^/  /'
   fi
 
-  if node -e "process.exit(require('./package.json').scripts?.test ? 0 : 1)"; then
-    echo "verify: client → npm test"
-    if npm test >"$LOGS/client-test.log" 2>&1; then tests="✅ tests"; else FAILED=1; tests="❌ tests (ver .verify-logs/client-test.log)"; fi
+  echo "verify: client → tests con cobertura"
+  if npm run test:coverage >"$LOGS/client-test.log" 2>&1; then
+    tests="✅ tests ($(sed 's/\x1b\[[0-9;]*m//g' "$LOGS/client-test.log" | grep -oE 'Tests +[0-9]+ passed' | grep -oE '[0-9]+')) ✅ cobertura $(node -p "require('./coverage/coverage-summary.json').total.lines.pct") %"
   else
-    tests="⚠️ sin tests (T-013)"
+    FAILED=1; tests="❌ tests o cobertura (ver .verify-logs/client-test.log)"
   fi
   status="$lint $build $tests [Node $(node -v)]"
   SUMMARY+=("client: $status")

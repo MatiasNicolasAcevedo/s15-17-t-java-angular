@@ -4,7 +4,7 @@ _Actualizado: 2026-12-25 · plan de cierre para portfolio (T-019)_
 
 ## Próximo paso exacto
 
-Primera tarea de [BACKLOG](BACKLOG.md) sin PR: [T-013](tasks/T-013-frontend-test-infra.md), front actualizado.
+Primera tarea de [BACKLOG](BACKLOG.md) sin PR: [T-003](tasks/T-003-enforce-resource-ownership.md), permisos y errores.
 
 Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y seguí con la primera tarea del Backlog».
 
@@ -12,12 +12,12 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y seguí
 
 | Qué | Estado | Detalle |
 |---|---|---|
-| `verify.sh` | ❌ | 2026-12-25: back en verde, 21 tests y 35,4 % de líneas; front compila, 3 avisos de lint y sin tests (T-013) |
+| `verify.sh` | ✅ | 2026-12-25: back 21 tests, 35,4 % de líneas; front 11 tests, 59,9 %, lint y build |
 | Seguridad | ❌ | el secreto ya no está en el código (T-001), pero cualquier usuario puede cambiar o borrar datos ajenos (T-003) |
-| Recorrido principal | ❌ | el front llama a producción, la reserva no se guarda, el puntaje y el historial son aleatorios |
+| Recorrido principal | ❌ | el login usa el back local, pero la reserva no se guarda y el historial es aleatorio (T-021 a T-025) |
 | Punta a punta | no existe | T-017 |
 | CI en GitHub | solo título de PR | sin minutos de Actions: el control es local y se pega en cada PR ([CONTRIBUTING](../CONTRIBUTING.md) §4) |
-| Dependencias | ❌ | Spring Boot 3.2 sin soporte (T-020); avisos críticos de npm (T-013) |
+| Dependencias | 🟡 | npm: 0 avisos (T-013); Spring Boot 3.2 sin soporte (T-020) |
 
 Detalle: [auditoría de cierre](audits/2026-12-25-closeout.md).
 

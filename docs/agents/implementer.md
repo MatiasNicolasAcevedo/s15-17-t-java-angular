@@ -29,7 +29,7 @@ Línea de base: `./scripts/verify.sh`. Si falla por algo que STATUS no explica, 
 - PR con el template y el resultado **real** de `verify.sh`. Pedí la revisión en una sesión nueva; no revises tu propio PR.
 
 ## 6. Merge
-Squash, con la revisión aprobada sobre el último commit y `verify.sh` en verde en local, o solo con las fallas que STATUS ya explica y ninguna nueva. Si cambiaste código después de la aprobación, pedí otra pasada. Después, seguí con la próxima tarea.
+Squash, con la revisión aprobada sobre el último commit y `verify.sh` en verde en local. Si cambiaste código después de la aprobación, pedí otra pasada. Después, seguí con la próxima tarea.
 
 ## 7. Cuando algo se traba
 - Decisión del dueño → preguntá **una vez**, con opciones y tu recomendación, anotala en STATUS y seguí con otra tarea.

@@ -13,10 +13,8 @@ flowchart LR
     db[("db · postgres:18-alpine :5432<br/>volumen db-data")]
   end
   cloud[(Cloudinary)]
-  render[["woodwork.onrender.com<br/>(producción)"]]
   user --> client
-  user -- "fetch/axios (hoy a producción, T-013)" --> render
-  user -. "desde T-013" .-> server
+  user -- "fetch, VITE_API_URL" --> server
   server --> db
   server -- "subida de imágenes" --> cloud
 ```
@@ -27,7 +25,7 @@ En desarrollo (`scripts/dev.sh`): solo `db` en contenedor; back con `./mvnw spri
 
 ```mermaid
 sequenceDiagram
-  participant F as Front (services/Api.tsx)
+  participant F as Front (services/)
   participant J as JwtFilter
   participant S as SecurityFilterChain
   participant C as Controller

@@ -1,57 +1,21 @@
-import {
-  Modal,
-  ModalContent,
-  ModalHeader,
-  ModalBody,
-  ModalFooter,
-  Button,
-  useDisclosure,
-} from "@nextui-org/react";
+import { useRef } from "react";
 
 export default function Terms() {
-  const { isOpen, onOpen, onOpenChange } = useDisclosure();
+  const dialog = useRef<HTMLDialogElement>(null);
 
   return (
     <>
-      <Button onPress={onOpen} className="bg-transparent text-white ">
+      <button type="button" onClick={() => dialog.current?.showModal()} className="text-white">
         Términos y condiciones
-      </Button>
-      <Modal
-        size={"lg"}
-        scrollBehavior={"inside"}
-        isOpen={isOpen}
-        backdrop="opaque"
-        onOpenChange={onOpenChange}
-        isDismissable={true}
-        isKeyboardDismissDisabled={true}
-        motionProps={{
-          variants: {
-            enter: {
-              y: 0,
-              opacity: 1,
-              transition: {
-                duration: 0.3,
-                ease: "easeOut",
-              },
-            },
-            exit: {
-              y: -20,
-              opacity: 0,
-              transition: {
-                duration: 0.2,
-                ease: "easeIn",
-              },
-            },
-          },
-        }}
+      </button>
+      <dialog
+        ref={dialog}
+        aria-labelledby="terms-title"
+        className="m-auto max-h-[80vh] max-w-lg space-y-4 overflow-y-auto rounded-lg bg-white p-6 text-black backdrop:bg-black/50"
       >
-        <ModalContent>
-          {(onClose) => (
-            <>
-              <ModalHeader className="flex flex-col gap-1">
-                Términos y Condiciones de WoodWork
-              </ModalHeader>
-              <ModalBody>
+        <h2 id="terms-title" className="text-lg font-bold">
+          Términos y Condiciones de WoodWork
+        </h2>
                 <p>
                   <span className="font-bold">¡Bienvenido a WoodWork!</span>
                   <br />
@@ -203,16 +167,11 @@ export default function Terms() {
                   a estos términos, no dudes en contactarnos. ¡Gracias por
                   confiar en WoodWork!
                 </p>
-              </ModalBody>
-              <ModalFooter>
-                <Button color="danger" variant="light" onPress={onClose}>
-                  Cerrar
-                </Button>
-              </ModalFooter>
-            </>
-          )}
-        </ModalContent>
-      </Modal>
+              
+        <form method="dialog" className="text-right">
+          <button className="rounded-lg bg-[#31543D] px-4 py-2 text-white">Cerrar</button>
+        </form>
+      </dialog>
     </>
   );
 }

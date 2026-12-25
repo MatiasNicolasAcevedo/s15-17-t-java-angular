@@ -16,7 +16,7 @@ docs/                    STATUS · BACKLOG · tasks/ · specs/ · agents/ · adr
 
 ## 2. Stack (versiones reales)
 
-Java 17 (compila con JDK 21) · Spring Boot 3.2.5 · Spring Security + jjwt 0.11.5 · Spring Data JPA (Hibernate, `ddl-auto=update`) · PostgreSQL 18 · MapStruct 1.5.5 · Lombok · springdoc 2.2 · Maven Wrapper · React 18.3 · TypeScript 5.4 estricto · Vite 5 · React Router 6 · Tailwind 3 · ESLint 8 · Node 24 (`.nvmrc`).
+Java 17 (compila con JDK 21) · Spring Boot 3.2.5 · Spring Security + jjwt 0.11.5 · Spring Data JPA (Hibernate, `ddl-auto=update`) · PostgreSQL 18 · MapStruct 1.5.5 · Lombok · springdoc 2.2 · Maven Wrapper · React 19 · TypeScript 6 estricto · Vite 8 · React Router 8 · Tailwind 4 · Vitest 5 · ESLint 10 · Node 24 (`.nvmrc`; funciona con 22.22.2 o posterior).
 
 ## 3. Comandos
 
@@ -26,14 +26,14 @@ Java 17 (compila con JDK 21) · Spring Boot 3.2.5 · Spring Security + jjwt 0.11
 | Desarrollo (base, back y front) | `./scripts/dev.sh` (`Ctrl+C` corta; `--down` apaga la base) |
 | Todo en contenedores | `docker compose --profile app up -d --build --wait` |
 | Un test del back | `cd backend/coworkProject && ./mvnw test -Dtest='Clase#metodo'` |
-| Un test del front | `cd frontend && npx vitest run <archivo>` (desde T-013) |
+| Un test del front | `cd frontend && npx vitest run <archivo>` |
 
 ## 4. Cómo se trabaja
 
 1. Leé `docs/STATUS.md` y `docs/BACKLOG.md`, y mirá los PR abiertos.
 2. Primero lo que está en vuelo: cambios pedidos o PR aprobados sin mergear. Después, la primera tarea de la cola cuyas dependencias estén mergeadas. Las 👤 son del dueño y no frenan.
 3. Implementá con [`docs/agents/implementer.md`](docs/agents/implementer.md): una rama y un PR por tarea, con tests y docs. En una falla, primero el test que la reproduce.
-4. Otro agente revisa en una **sesión nueva** con [`docs/agents/reviewer.md`](docs/agents/reviewer.md). Quien implementó mergea con esa aprobación sobre el último commit y `verify.sh` en verde en local (hasta que se mergee T-013 vale con la única falla que explica STATUS, los avisos de lint del front, y ninguna nueva). No se espera a GitHub Actions: no hay minutos.
+4. Otro agente revisa en una **sesión nueva** con [`docs/agents/reviewer.md`](docs/agents/reviewer.md). Quien implementó mergea con esa aprobación sobre el último commit y `verify.sh` en verde en local. No se espera a GitHub Actions: no hay minutos.
 5. Si algo depende del dueño, preguntá una vez y seguí con otra tarea.
 
 ## 5. Configuración
@@ -66,7 +66,6 @@ Rama `<tipo>/T-NNN-slug` desde `main` (o la que asigne el entorno, por ejemplo `
 
 - `env.properties` en la raíz del módulo no se lee: el arranque falla con las credenciales sin resolver.
 - Los tests del back necesitan Docker corriendo (PostgreSQL descartable con Testcontainers); no usan `env.properties` ni la base de desarrollo.
-- El front llama a producción (`src/services/Api.tsx`) hasta T-013.
 - Todo error del back sale como 403 sin cuerpo hasta T-003.
 - Puertos 5173, 8080 o 5432 ocupados: cortá lo que haya quedado de una corrida anterior.
 - En la nube (Docker Hub, Maven y certificado del proxy): [SETUP](docs/SETUP.md) → «Agentes en la nube».

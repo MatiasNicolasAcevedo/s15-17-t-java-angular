@@ -73,7 +73,6 @@ cat <<EOF
   Front:    http://localhost:5173
   API:      $API   (Swagger: http://localhost:8080/swagger-ui)
   Usuario:  $DEMO_EMAIL / $DEMO_PASSWORD
-  ⚠️ Hasta T-013 el front llama a la API de PRODUCCIÓN, no a este back.
 
   Ctrl+C para cortar back y front.
 EOF

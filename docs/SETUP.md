@@ -17,7 +17,7 @@ Back: `backend/coworkProject/src/main/resources/env.properties` (copia de `.exam
 | `CORS_ALLOWED_ORIGINS` | orígenes del front, separados por coma, sin `*` | `http://localhost:5173` | sí, si el front está en otro origen | variable de entorno |
 | `SWAGGER_ENABLED` | documentación en `/swagger-ui` | `true` | no (default `false`) | no definirla |
 | `SHOW_SQL` | consultas SQL en el log | `false` | no (default `false`) | no definirla |
-| `VITE_API_URL` | base de la API para el front | `http://localhost:8080/v1/api` | desde T-013 | Netlify/Vercel → build env |
+| `VITE_API_URL` | base de la API para el front | `http://localhost:8080/v1/api` | no (default: el valor local) | Netlify/Vercel → build env |
 
 Al agregar o renombrar una variable: actualizá el `.example`, esta tabla, el README y `docker-compose.yml` en el mismo PR ([CONTRIBUTING](../CONTRIBUTING.md#configuración)).
 

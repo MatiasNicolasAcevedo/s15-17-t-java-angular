@@ -21,8 +21,9 @@ export default function SearchForm({ initial }: { initial?: URLSearchParams }) {
   const navigate = useNavigate();
   const { data: cities = [] } = useRequest("cities", fetchCities);
   const city = initial?.get("city") ?? "";
+  // `values` follows the address without mounting the form again, which would lose the focus
   const { register, handleSubmit } = useForm<SearchFields>({
-    defaultValues: { city, date: initial?.get("date") ?? "", people: initial?.get("people") ?? "1" },
+    values: { city, date: initial?.get("date") ?? "", people: initial?.get("people") ?? "1" },
   });
   const today = new Date();
   // Until the list arrives, the city of the address must still be an option

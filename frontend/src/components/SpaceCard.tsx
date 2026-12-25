@@ -20,7 +20,7 @@ export default function SpaceCard({ space, heading: Heading }: { space: Space; h
       <div className="flex flex-1 flex-col gap-1 p-4">
         <Heading className="text-xl">
           {/* The whole card is the link */}
-          <Link to={`/reservation/${space.id}`} className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:-outline-offset-3 focus-visible:after:outline-leaf">
+          <Link to={`/reservation/${space.id}`} className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:-outline-offset-3 focus-visible:after:outline-ink">
             {space.name}
           </Link>
         </Heading>

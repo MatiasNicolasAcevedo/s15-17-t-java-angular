@@ -1,10 +1,10 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
 import { session } from "./services/session";
 import { open } from "./test/open";
-import { API, server } from "./test/server";
+import { API, roble, server } from "./test/server";
 
 const logIn = async (password = "Secreta1!") => {
   const user = userEvent.setup();
@@ -34,13 +34,14 @@ describe("session", () => {
   });
 
   it("goes back to the page that asked for the session", async () => {
-    server.use(http.get(`${API}/workspaces/3`, () => new HttpResponse(null, { status: 404 })));
+    server.use(http.get(`${API}/workspaces/3`, () => HttpResponse.json({ ...roble, id: 3 })));
     open("/reservation/3");
     expect(window.location.pathname).toBe("/login");
 
     await logIn();
 
-    await waitFor(() => expect(window.location.pathname).toBe("/reservation/3"));
+    expect(await screen.findByText("Mesas largas y un patio.")).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/reservation/3");
   });
 
   it("explains a rejected login and stays there", async () => {

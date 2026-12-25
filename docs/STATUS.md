@@ -12,7 +12,7 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y seguí
 
 | Qué | Estado | Detalle |
 |---|---|---|
-| `verify.sh` | ✅ | 2026-12-25: back 66 tests, 96,1 % de líneas; front 25 tests, 84,5 %, lint y build |
+| `verify.sh` | ✅ | 2026-12-25: back 66 tests, 96,1 % de líneas; front 26 tests, 87,7 %, lint y build |
 | Seguridad | ✅ | secreto fuera del código (T-001) y permisos por dueño y rol ([ADR 0002](adr/0002-authorization-model.md)); el deploy viejo sigue con el secreto público (T-011) |
 | Recorrido principal | ❌ | las API de reservas y de espacios están listas (T-021 y T-022); la app todavía no la usa y el historial es aleatorio (T-024 y T-025) |
 | Punta a punta | no existe | T-017 |

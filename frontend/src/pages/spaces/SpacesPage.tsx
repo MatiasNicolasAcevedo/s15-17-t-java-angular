@@ -28,7 +28,7 @@ export default function SpacesPage() {
   return (
     <main>
       <div className="gutter bg-forest-800 py-6">
-        <SearchForm key={key} initial={params} />
+        <SearchForm initial={params} />
       </div>
       <div className="gutter py-10">
         <h1 className="mb-7 text-3xl sm:text-4xl" aria-live="polite">

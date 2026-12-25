@@ -41,7 +41,7 @@ Red Hat Display (títulos, peso 800) y Red Hat Text (el resto), servidas por la 
 ## Reglas
 
 - 375 y 1280 px primero; nada produce desplazamiento horizontal.
-- Controles de 44 px de alto o más, foco visible, y todo se puede hacer con teclado.
+- Controles de 44 px de alto o más; foco `ink` sobre fondos claros y `leaf` sobre los oscuros (lo resuelve `index.css`), y todo se puede hacer con teclado.
 - Cada lista tiene estado de carga, vacío y error, con una salida.
 - Se respeta `prefers-reduced-motion`.
 - Textos cortos, en voseo. El botón dice lo que hace: «Buscar lugar», no «Enviar».

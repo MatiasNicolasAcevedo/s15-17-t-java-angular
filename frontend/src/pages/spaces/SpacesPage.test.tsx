@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { expect, it } from "vitest";
@@ -31,4 +31,18 @@ it("lets you try again after a failure", async () => {
 
   expect(await screen.findByRole("heading", { name: "Casa Roble" })).toBeInTheDocument();
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+});
+
+it("keeps the focus in the search, which follows the address", async () => {
+  open("/espacios?people=2");
+  await screen.findByRole("heading", { name: "Casa Roble" });
+  const people = screen.getByLabelText("Personas");
+
+  await userEvent.clear(people);
+  await userEvent.type(people, "3{Enter}");
+  await waitFor(() => expect(window.location.search).toBe("?people=3"));
+  expect(people).toHaveFocus();
+
+  window.history.back();
+  await waitFor(() => expect(people).toHaveValue(2));
 });

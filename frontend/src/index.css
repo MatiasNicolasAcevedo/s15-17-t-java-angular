@@ -56,8 +56,17 @@
     cursor: pointer;
   }
   :focus-visible {
-    outline: 3px solid var(--color-leaf);
+    outline: 3px solid var(--focus, var(--color-ink));
     outline-offset: 2px;
+  }
+  /* El foco contrasta 3:1 o más con el fondo de cada franja */
+  .bg-forest-800,
+  .bg-ink {
+    --focus: var(--color-leaf);
+  }
+  .bg-white,
+  .bg-wood-200 {
+    --focus: var(--color-ink);
   }
   @media (prefers-reduced-motion: reduce) {
     html {

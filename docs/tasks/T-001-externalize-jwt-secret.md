@@ -1,6 +1,6 @@
 # T-001 · Configuración sensible fuera del código
 
-- Estado: En revisión · Depende de: T-002
+- Estado: Hecho · Depende de: T-002
 
 ## Por qué
 El secreto que firma los tokens está en `JwtService.java` y en el historial: cualquiera puede fabricar un token válido.

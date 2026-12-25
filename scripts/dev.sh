@@ -40,6 +40,13 @@ wait_for() { # url, nombre, segundos
   echo "dev: ❌ $2 no respondió en $3 s (ver .dev-logs/)"; return 1
 }
 
+# Sin esto, los health checks darían por buena la app de una corrida anterior
+for port in 8080 5173; do
+  if curl -s -o /dev/null "http://localhost:$port"; then
+    echo "dev: ❌ el puerto $port está ocupado: cortá lo que quedó de una corrida anterior"; exit 1
+  fi
+done
+
 # 1. Configuración: el archivo real si existe, si no el .example
 [ -f "$SERVER_DIR/src/main/resources/env.properties" ] || {
   cp "$SERVER_DIR/src/main/resources/env.properties.example" "$SERVER_DIR/src/main/resources/env.properties"
@@ -56,10 +63,14 @@ echo "dev: arrancando el back (log: .dev-logs/server.log)..."
 PIDS+=("$!")
 wait_for "$API/render/health" "back (http://localhost:8080)" 180
 
-# 4. Usuario demo (no hay seed todavía: T-022). Si ya existe, el back responde 403 y se ignora.
+# 4. Usuario demo (no hay seed todavía: T-022). Si ya existe, el back responde 409 y se ignora.
 code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$API/auth/register" -H 'Content-Type: application/json' \
   -d "{\"email\":\"$DEMO_EMAIL\",\"password\":\"$DEMO_PASSWORD\",\"fullName\":\"Demo User\"}" || true)
-[ "$code" = "200" ] && echo "dev: usuario demo creado" || echo "dev: usuario demo ya existía (HTTP $code)"
+case "$code" in
+  201) echo "dev: usuario demo creado" ;;
+  409) echo "dev: el usuario demo ya existía" ;;
+  *) echo "dev: ⚠️ no se pudo crear el usuario demo (HTTP $code)" ;;
+esac
 
 # 5. Front
 [ -d "$CLIENT_DIR/node_modules" ] || (cd "$CLIENT_DIR" && npm ci --no-audit --no-fund)

@@ -42,14 +42,13 @@ src/main/java/org/example/coworkproject/
   controller/           endpoints REST /v1/api/**
   dto/request|response  DTOs con Bean Validation
   entity/               entidades JPA (User, Workspace, Reservation, Qualities)
-  exception/            excepciones propias
+  exception/            excepciones propias y formato de los errores
   helper/               Cloudinary (imágenes)
   mapper/               MapStruct
   repository/           Spring Data JPA
   service/ + impl/      lógica de negocio
-  wakeUpRender/         ping periódico al deploy de Render
 src/main/resources/     application.properties + env.properties(.example)
-src/test/java/...       tests (hoy solo contextLoads)
+src/test/java/...       tests de integración y unitarios
 ```
 
 Para agentes: [AGENTS.md](AGENTS.md).

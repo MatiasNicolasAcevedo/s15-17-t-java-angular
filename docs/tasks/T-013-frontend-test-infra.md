@@ -1,6 +1,6 @@
 # T-013 · Front actualizado, con tests y conectado al back local
 
-- Estado: En revisión · Depende de: —
+- Estado: Hecho · Depende de: —
 
 ## Por qué
 El front llama siempre a producción, no tiene tests y arrastra dependencias sin uso o con avisos críticos.

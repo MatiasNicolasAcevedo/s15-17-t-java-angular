@@ -9,6 +9,8 @@ La interfaz actual son bloques de color con texto genérico. Es lo primero que v
 - Paleta, tipografía, espacios y componentes base sobre la marca WoodWork (logo, verdes y madera), en `docs/DESIGN.md`.
 - Inicio con el buscador como protagonista, espacios destacados reales y cómo funciona; barra, menú de celular y pie con el equipo original.
 - Ingreso y registro, con acceso directo a las cuentas de demo solo en modo demo.
+- Registro: si se cambia la contraseña después de repetirla, avisar en «repetir» (hoy el botón se deshabilita sin decir por qué).
+- Términos: quitar los textos sin completar («[Tu país/estado]», «[Correo electrónico de contacto]»).
 - Página no encontrada. Título propio en cada pantalla.
 - Imágenes con licencia registrada; quitar las que no la tienen.
 

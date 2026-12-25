@@ -1,10 +1,10 @@
 # Estado del proyecto
 
-_Actualizado: 2026-12-25 · plan de cierre para portfolio (T-019)_
+_Actualizado: 2026-12-25 · base segura (T-003)_
 
 ## Próximo paso exacto
 
-Primera tarea de [BACKLOG](BACKLOG.md) sin PR: [T-003](tasks/T-003-enforce-resource-ownership.md), permisos y errores.
+Primera tarea de [BACKLOG](BACKLOG.md) sin PR: [T-020](tasks/T-020-spring-boot-4.md), Spring Boot 4, Java 21 y Flyway. Espera a que T-003 (PR 6) esté mergeada.
 
 Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y seguí con la primera tarea del Backlog».
 
@@ -12,8 +12,8 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y seguí
 
 | Qué | Estado | Detalle |
 |---|---|---|
-| `verify.sh` | ✅ | 2026-12-25: back 21 tests, 35,4 % de líneas; front 11 tests, 59,9 %, lint y build |
-| Seguridad | ❌ | el secreto ya no está en el código (T-001), pero cualquier usuario puede cambiar o borrar datos ajenos (T-003) |
+| `verify.sh` | ✅ | 2026-12-25: back 35 tests, 81,7 % de líneas; front 11 tests, 59,9 %, lint y build |
+| Seguridad | ✅ | secreto fuera del código (T-001) y permisos por dueño y rol ([ADR 0002](adr/0002-authorization-model.md)); el deploy viejo sigue con el secreto público (T-011) |
 | Recorrido principal | ❌ | el login usa el back local, pero la reserva no se guarda y el historial es aleatorio (T-021 a T-025) |
 | Punta a punta | no existe | T-017 |
 | CI en GitHub | solo título de PR | sin minutos de Actions: el control es local y se pega en cada PR ([CONTRIBUTING](../CONTRIBUTING.md) §4) |

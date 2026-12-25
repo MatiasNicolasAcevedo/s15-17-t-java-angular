@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import type { ApiError } from "../services/http";
 import type { Space } from "../types/Space";
 import { button } from "./buttonStyles";
@@ -20,9 +21,16 @@ export default function SpaceGrid({ spaces, error, onRetry, expected, heading, s
     return (
       <div className="flex flex-col items-start gap-4">
         <Notice>{error.message}</Notice>
-        <button type="button" className={button.secondary} onClick={onRetry}>
-          Probar de nuevo
-        </button>
+        {error.status === 400 ? (
+          // The same address would fail again
+          <Link to="/espacios" className={button.secondary}>
+            Ver todos los espacios
+          </Link>
+        ) : (
+          <button type="button" className={button.secondary} onClick={onRetry}>
+            Probar de nuevo
+          </button>
+        )}
       </div>
     );
   return (

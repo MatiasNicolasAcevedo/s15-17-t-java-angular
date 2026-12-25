@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { LuMenu, LuX } from "react-icons/lu";
 import { Link, NavLink, useLocation } from "react-router";
 import { useAuth } from "../auth/useAuth";
@@ -14,12 +14,20 @@ export default function Header() {
   const [openAt, setOpenAt] = useState<string | null>(null);
   const isOpen = openAt === location.key;
 
+  const toggle = useRef<HTMLButtonElement>(null);
+  const closeOnEscape = (event: KeyboardEvent) => {
+    if (event.key !== "Escape" || !isOpen) return;
+    setOpenAt(null);
+    toggle.current?.focus();
+  };
+
   return (
-    <header className="gutter sticky top-0 z-30 flex flex-wrap items-center justify-between gap-x-6 border-b bg-white py-2.5">
+    <header onKeyDown={closeOnEscape} className="gutter sticky top-0 z-30 flex flex-wrap items-center justify-between gap-x-6 border-b bg-white py-2.5">
       <Link to="/" className="rounded-md py-1 text-ink">
         <Logo />
       </Link>
       <button
+        ref={toggle}
         type="button"
         className="grid size-11 place-items-center rounded-lg text-2xl hover:bg-forest-50 md:hidden"
         aria-expanded={isOpen}

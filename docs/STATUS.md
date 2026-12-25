@@ -12,7 +12,7 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y seguí
 
 | Qué | Estado | Detalle |
 |---|---|---|
-| `verify.sh` | ✅ | 2026-12-25: back 67 tests, 95,9 % de líneas; front 47 tests, 98,6 %, lint y build |
+| `verify.sh` | ✅ | 2026-12-25: back 67 tests, 95,9 % de líneas; front 50 tests, 98,6 %, lint y build |
 | Seguridad | ✅ | secreto fuera del código (T-001) y permisos por dueño y rol ([ADR 0002](adr/0002-authorization-model.md)); el deploy viejo sigue con el secreto público (T-011) |
 | Recorrido principal | 🟡 | buscar, elegir horario, reservar y ver el pase funcionan (T-024); faltan mis reservas (T-025) y el panel (T-026) |
 | Punta a punta | no existe | T-017 |

@@ -27,7 +27,7 @@ export default function SpacesPage() {
   return (
     <main>
       <div className="gutter bg-forest-800 py-6">
-        <SearchForm key={key} initial={params} />
+        <SearchForm initial={params} />
       </div>
       <div className="gutter grid gap-x-10 gap-y-7 py-10 lg:grid-cols-[15rem_1fr]">
         <h1 className="text-3xl sm:text-4xl lg:col-span-2" aria-live="polite">
@@ -43,7 +43,7 @@ export default function SpacesPage() {
               </Link>
             </div>
           ) : (
-            <SpaceGrid spaces={data?.items} error={error} onRetry={reload} expected={6} heading="h2" search={visit.toString()} />
+            <SpaceGrid spaces={data?.items} error={error} onRetry={reload} expected={12} heading="h2" search={visit.toString()} />
           )}
           {data && data.total > data.size && <Pages params={params} page={data.page} last={Math.ceil(data.total / data.size) - 1} />}
         </div>

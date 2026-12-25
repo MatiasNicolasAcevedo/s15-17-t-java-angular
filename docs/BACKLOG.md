@@ -42,6 +42,7 @@ Terminada.
 - Token en cookie `httpOnly` en lugar de `localStorage`
 - Cerrar las sesiones abiertas al cambiar la contraseña
 - Límite de intentos de login, si se publica el back
+- Volver a pedir las ciudades del buscador si la primera vez fallaron
 - Recordatorios por correo
 
 ## Hecho

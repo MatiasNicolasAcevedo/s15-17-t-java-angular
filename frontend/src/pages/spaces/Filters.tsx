@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LuSearch, LuSlidersHorizontal } from "react-icons/lu";
 import { useSearchParams } from "react-router";
 import { button } from "../../components/buttonStyles";
@@ -26,10 +26,19 @@ export default function Filters() {
     setOrDelete(next, name, value);
     setParams(next, { preventScrollReset: true });
   };
+  // The text follows the address without mounting the field again, which would lose the focus
+  const text = useRef<HTMLInputElement>(null);
+  const q = params.get("q") ?? "";
+  useEffect(() => {
+    if (text.current) text.current.value = q;
+  }, [q]);
+
   const clear = () => {
     const next = new URLSearchParams(params);
     [...NAMES, "page"].forEach((name) => next.delete(name));
     setParams(next, { preventScrollReset: true });
+    // The button that was pressed goes away
+    text.current?.focus();
   };
   const toggle = (amenity: string) =>
     update("amenities", (chosen.includes(amenity) ? chosen.filter((other) => other !== amenity) : [...chosen, amenity]).join(","));
@@ -56,7 +65,7 @@ export default function Filters() {
             Nombre o descripción
           </label>
           <div className="flex gap-2">
-            <input key={params.get("q")} id="filter-q" name="q" maxLength={80} defaultValue={params.get("q") ?? ""} className={control} />
+            <input ref={text} id="filter-q" name="q" maxLength={80} defaultValue={q} className={control} />
             <button aria-label="Buscar por texto" className={`${button.secondary} px-3`}>
               <LuSearch aria-hidden="true" />
             </button>

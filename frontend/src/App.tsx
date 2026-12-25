@@ -19,7 +19,8 @@ import { ToastContainer } from 'react-toastify';
 function App() {
   return (
     <AuthProvider>
-      <Router>
+      {/* Without transitions, a checkbox or list tied to the address changes at once */}
+      <Router useTransitions={false}>
         <ScrollToPlace />
         <Header />
         <Routes>

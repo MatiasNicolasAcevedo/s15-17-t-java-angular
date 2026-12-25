@@ -25,3 +25,4 @@ PR 11.
 - El pase se busca en `GET /reservations/mine`: el de otra persona da «no encontrado».
 - Se borraron la pantalla vieja de reserva, el formulario de tarjeta y `react-datepicker`.
 - De la revisión de Aware Gaming: una contraseña de más de 72 bytes ya respondía lo mismo exista o no el email. Queda un test que lo cuida.
+- De la revisión del PR 10: el menú del celular se cierra con Escape, una búsqueda inválida ofrece ver todos los espacios y volver atrás conserva la posición.

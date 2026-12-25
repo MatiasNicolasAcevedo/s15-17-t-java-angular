@@ -1,5 +1,5 @@
 import { addDays } from "date-fns";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
 import { button } from "../../components/buttonStyles";
 import { control } from "../../components/Field";
@@ -35,6 +35,12 @@ export default function BookingPanel({ space }: { space: Space }) {
     Object.entries(changes).forEach(([name, value]) => setOrDelete(next, name, value));
     setParams(next, { replace: true, preventScrollReset: true });
   };
+  const dayField = useRef<HTMLInputElement>(null);
+  const goToDay = (date: string) => {
+    update({ date });
+    // The button that was pressed goes away
+    dayField.current?.focus();
+  };
   const choose = (next: Range | null) => update(slots && next ? toTimes(slots, next) : { from: "", to: "" });
 
   return (
@@ -49,6 +55,7 @@ export default function BookingPanel({ space }: { space: Space }) {
               Día
             </label>
             <input
+              ref={dayField}
               id="book-date"
               type="date"
               className={control}
@@ -87,7 +94,7 @@ export default function BookingPanel({ space }: { space: Space }) {
         )}
         {!slots && !error && <div aria-hidden="true" className="h-64 animate-pulse rounded-lg bg-forest-50" />}
         {slots && arrivals(slots, people).length === 0 && (
-          <NoRoom space={space} day={day} lastDay={lastDay} isClosed={slots.length === 0} people={people} onDay={(date) => update({ date })} />
+          <NoRoom space={space} day={day} lastDay={lastDay} isClosed={slots.length === 0} people={people} onDay={goToDay} />
         )}
         {slots && slots.length > 0 && (
           <>

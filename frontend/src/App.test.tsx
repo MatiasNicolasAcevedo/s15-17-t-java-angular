@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -39,7 +39,8 @@ describe("session", () => {
 
     await logIn();
 
-    await waitFor(() => expect(window.location.pathname).toBe("/reservas/K7M2QX"));
+    expect(await screen.findByRole("article", { name: "Pase K7M2QX" })).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/reservas/K7M2QX");
   });
 
   it("explains a rejected login and stays there", async () => {

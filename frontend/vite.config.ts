@@ -7,7 +7,8 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: "./src/test/setup.ts",
-    env: { VITE_API_URL: "http://api.test/v1/api" },
+    // Fixed here so that a local .env does not change the tests
+    env: { VITE_API_URL: "http://api.test/v1/api", VITE_DEMO_ACCOUNTS: "" },
     restoreMocks: true,
     coverage: {
       include: ["src/**/*.{ts,tsx}"],

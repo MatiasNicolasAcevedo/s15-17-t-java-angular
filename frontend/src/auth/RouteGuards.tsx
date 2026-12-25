@@ -12,5 +12,5 @@ export function ProtectedRoute({ element }: { element: ReactElement }) {
 export function UnauthenticatedRoute({ element }: { element: ReactElement }) {
   const { isAuthenticated } = useAuth();
   const from = (useLocation().state as { from?: string } | null)?.from;
-  return isAuthenticated ? <Navigate to={from ?? "/dashboard"} replace /> : element;
+  return isAuthenticated ? <Navigate to={from ?? "/espacios"} replace /> : element;
 }

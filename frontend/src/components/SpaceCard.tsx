@@ -1,0 +1,66 @@
+import { Link } from "react-router";
+import { AMENITIES } from "../lib/amenities";
+import { formatPrice, seats } from "../lib/format";
+import type { Space } from "../types/Space";
+
+const SHOWN = 3;
+
+export default function SpaceCard({ space, heading: Heading }: { space: Space; heading: "h2" | "h3" }) {
+  const rest = space.amenities.length - SHOWN;
+  return (
+    <article className="group relative flex flex-col overflow-hidden rounded-xl border bg-white">
+      <div className="aspect-4/3 overflow-hidden bg-wood-200">
+        <img
+          src={space.images[0]}
+          alt=""
+          loading="lazy"
+          className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+        />
+      </div>
+      <div className="flex flex-1 flex-col gap-1 p-4">
+        <Heading className="text-xl">
+          {/* The whole card is the link */}
+          <Link to={`/reservation/${space.id}`} className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:-outline-offset-3 focus-visible:after:outline-ink">
+            {space.name}
+          </Link>
+        </Heading>
+        <p className="text-forest-500">
+          {space.city}, {seats(space.capacity)}
+        </p>
+        <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm">
+          {space.amenities.slice(0, SHOWN).map((amenity) => {
+            const { label, icon: Icon } = AMENITIES[amenity];
+            return (
+              <li key={amenity} className="flex items-center gap-1.5">
+                <Icon aria-hidden="true" className="text-forest-700" />
+                {label}
+              </li>
+            );
+          })}
+          {rest > 0 && (
+            <li>
+              <span aria-hidden="true">+{rest}</span>
+              <span className="sr-only">y {rest} más</span>
+            </li>
+          )}
+        </ul>
+        <p className="mt-auto pt-4">
+          <strong className="font-display text-xl font-extrabold">{formatPrice(space.hourlyPrice)}</strong> por hora y persona
+        </p>
+      </div>
+    </article>
+  );
+}
+
+export function SpaceCardSkeleton() {
+  return (
+    <div aria-hidden="true" className="animate-pulse overflow-hidden rounded-xl border">
+      <div className="aspect-4/3 bg-forest-50" />
+      <div className="space-y-3 p-4">
+        <div className="h-5 w-2/3 rounded bg-forest-50" />
+        <div className="h-4 w-1/2 rounded bg-forest-50" />
+        <div className="h-4 w-3/4 rounded bg-forest-50" />
+      </div>
+    </div>
+  );
+}

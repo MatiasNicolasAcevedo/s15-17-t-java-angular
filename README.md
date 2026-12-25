@@ -70,7 +70,7 @@ cp backend/coworkProject/src/main/resources/env.properties.example backend/cowor
 cp frontend/.env.example frontend/.env
 ```
 
-En producción se definen como variables de entorno del proveedor: `DB_URL`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `CLOUDINARY_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `JWT_SECRET`, `CORS_ALLOWED_ORIGINS` y, en el build del front, `VITE_API_URL`. Detalle de cada una: [docs/SETUP.md](docs/SETUP.md#variables).
+En producción se definen como variables de entorno del proveedor: `DB_URL`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `CLOUDINARY_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `JWT_SECRET`, `CORS_ALLOWED_ORIGINS` y, en el build del front, `VITE_API_URL` y `VITE_DEMO_ACCOUNTS`. Detalle de cada una: [docs/SETUP.md](docs/SETUP.md#variables).
 
 ### Opción A · Todo en contenedores (la más simple)
 
@@ -153,7 +153,7 @@ docker compose --profile app down -v
    ```
    Resultado esperado: `Local: http://localhost:5173/`. Abrí esa URL: se ve la home de WoodWork.
 
-7. **Iniciar sesión** en http://localhost:5173/login con `vera@woodwork.local` / `Demo1234!` → redirige a `/dashboard`.
+7. **Iniciar sesión** en http://localhost:5173/login con `vera@woodwork.local` / `Demo1234!` → muestra los espacios.
 
 8. **Verificar** (raíz):
    ```bash

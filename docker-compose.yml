@@ -57,6 +57,7 @@ services:
       dockerfile: Dockerfile.dev
       args:
         VITE_API_URL: http://localhost:8080/v1/api
+        VITE_DEMO_ACCOUNTS: "true"
     ports:
       - "5173:80"
     depends_on:

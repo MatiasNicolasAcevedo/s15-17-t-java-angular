@@ -33,7 +33,7 @@ Versiones objetivo (2026-10): JUnit 6.1.x o la del BOM, Testcontainers 2.0.x, Ja
 | Tipo | Referencia |
 |---|---|
 | Integración | `AuthFlowTest.java`, con `support/IntegrationTest.java` |
-| Front | `src/App.test.tsx` (pantalla con API simulada) y `src/services/http.test.ts` |
+| Front | `src/pages/register/RegisterPage.test.tsx` (pantalla con API simulada, con `src/test/open.tsx`) y `src/services/http.test.ts` |
 | E2E | _pendiente T-017_ |
 
 - **Un solo test:** back `./mvnw test -Dtest=NombreTest` o `-Dtest='NombreTest#metodo'` (desde `backend/coworkProject/`); front `npx vitest run src/ruta/Archivo.test.tsx` o `-t "nombre"` (desde `frontend/`).
@@ -53,7 +53,7 @@ Medir la base, fijar el umbral en ese valor **redondeado hacia abajo** y **no ba
 | Parte | Base | Umbral | Dónde se configura |
 |---|---|---|---|
 | Back | 96,0 % línea (2026-12-25, sin contar lo que genera Lombok ni MapStruct) | `coverage.minimum` en el `pom.xml` | `jacoco-maven-plugin` |
-| Front | 59,9 % línea (2026-12-25) | `thresholds` en `vite.config.ts` | Vitest, v8 |
+| Front | 87,7 % línea (2026-12-25) | `thresholds` en `vite.config.ts` | Vitest, v8 |
 
 ## 6. Opcional
 

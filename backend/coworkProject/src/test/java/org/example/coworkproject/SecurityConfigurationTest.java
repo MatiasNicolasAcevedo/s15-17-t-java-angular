@@ -18,6 +18,7 @@ import java.util.Date;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -63,6 +64,21 @@ class SecurityConfigurationTest {
                 .expiration(new Date(System.currentTimeMillis() + expiresInMillis))
                 .signWith(key, Jwts.SIG.HS256)
                 .compact();
+    }
+
+    @Test
+    void onlyReadsJson() throws Exception {
+        mvc.perform(post("/v1/api/auth/login").contentType("application/yaml").content("email: a@example.com\npassword: x"))
+                .andExpect(status().isUnsupportedMediaType());
+    }
+
+    /** Without the header the browser hides the 401, and the app cannot tell that the session expired. */
+    @Test
+    void theAppCanReadThatTheSessionExpired() throws Exception {
+        mvc.perform(get("/v1/api/reservations/mine").header("Origin", "https://app.example")
+                        .header("Authorization", "Bearer expired"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(header().string("Access-Control-Allow-Origin", "https://app.example"));
     }
 
     @Test

@@ -1,6 +1,6 @@
 # T-022 · API de espacios con búsqueda y datos de demo
 
-- Estado: En revisión · Depende de: T-021
+- Estado: Hecha · Depende de: T-021
 
 ## Por qué
 El catálogo exige sesión, no se puede filtrar y no hay datos para mostrar.

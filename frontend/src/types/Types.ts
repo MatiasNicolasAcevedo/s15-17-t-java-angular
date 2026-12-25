@@ -1,15 +1,3 @@
-export interface IRegisterFormInput {
-  fullName: string;
-  email: string;
-  password: string;
-  confirmPassword: string;
-}
-
-export interface ILoginFormInput {
-  email: string;
-  password: string;
-}
-
 export interface PaymentModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -41,15 +29,6 @@ export interface Workspace {
   mainImage: string;
 }
 
-export interface FormattedWorkspace {
-  id_workspace: number;
-  title: string;
-  image: string;
-  tag: string;
-  rating: string;
-  description: string;
-  price: string;
-}
 export interface FormattedWorkspace2 {
   id_workspace: number;
   title: string;

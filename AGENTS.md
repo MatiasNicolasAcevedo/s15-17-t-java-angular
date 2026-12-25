@@ -11,7 +11,7 @@ backend/coworkProject/   API ("server"), Spring Boot   → su AGENTS.md
 frontend/                SPA ("client"), React + Vite  → su AGENTS.md
 scripts/                 verify.sh (control de calidad) · dev.sh (entorno local)
 docker-compose.yml       db (siempre) · server y client (profile app)
-docs/                    STATUS · BACKLOG · tasks/ · specs/ · agents/ · adr/ · audits/
+docs/                    STATUS · BACKLOG · DESIGN · tasks/ · specs/ · agents/ · adr/ · audits/
 ```
 
 ## 2. Stack (versiones reales)

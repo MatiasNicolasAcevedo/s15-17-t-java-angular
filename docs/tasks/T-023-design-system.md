@@ -32,3 +32,4 @@ PR 10.
 - `VITE_DEMO_ACCOUNTS=true` muestra las cuentas de demo en el ingreso. `dev.sh` y compose lo activan.
 - Falla encontrada al probar en el navegador, de T-020: el 401 de una sesión vencida salía sin encabezados CORS, así que la app decía «no pudimos conectar» en vez de cerrar la sesión. Corregida con su test.
 - El detalle, el pago y el perfil siguen con la interfaz vieja hasta T-024 y T-025.
+- De la revisión de EcoPay: la API ya no acepta cuerpos en YAML, que llegaban con springdoc y son muy lentos de leer. Un formulario ilegible responde 400 en vez de 500.

@@ -4,7 +4,6 @@
 
 ## En revisión
 
-- [T-022](tasks/T-022-catalog-api.md) · API de espacios con búsqueda y datos de demo (PR 9)
 - [T-023](tasks/T-023-design-system.md) · Diseño nuevo: base visual, inicio, ingreso y registro (PR 10)
 
 ## Iteración 1 · Base segura
@@ -48,6 +47,7 @@ Terminada.
 
 ## Hecho
 
+- [T-022](tasks/T-022-catalog-api.md) · API de espacios con búsqueda y datos de demo (PR 9)
 - [T-021](tasks/T-021-reservations-api.md) · API de reservas: disponibilidad, precio y cancelación (PR 8)
 - [T-020](tasks/T-020-spring-boot-4.md) · Spring Boot 4, Java 21 y migraciones con Flyway (PR 7)
 - [T-003](tasks/T-003-enforce-resource-ownership.md) · Permisos por dueño y rol, y errores HTTP correctos (PR 6)

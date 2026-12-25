@@ -7,7 +7,7 @@
 `<pkg>` = `backend/coworkProject/src/main/java/org/example/coworkproject` · `<test>` = `backend/coworkProject/src/test/java/org/example/coworkproject`
 
 ## Por qué
-La reserva (capacidad, horario de apertura, precio) es el flujo de negocio central y no tiene ningún test. Antes de corregir sus bugs o migrar versiones, hay que fijar el comportamiento **actual** (caracterización). Auditoría: [§7 flujos 4 y 6](../audits/2026-10-10-initial.md#7-testing-dimensión-central).
+La reserva (capacidad, horario de apertura, precio) es el flujo de negocio central y no tiene ningún test. Antes de corregir sus bugs o migrar versiones, hay que fijar el comportamiento **actual** (caracterización). Auditoría: [§7 flujos 4 y 6](../../audits/2026-10-10-initial.md#7-testing-dimensión-central).
 
 ## Objetivo
 `ReservationServiceImplTest` documenta con tests unitarios lo que hoy hace `createReservation`, `calculatePrice`, `isWithinOperatingHours` y `getReservationsByUser`, incluidos los comportamientos raros.

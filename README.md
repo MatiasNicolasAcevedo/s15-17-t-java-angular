@@ -20,7 +20,7 @@ Conecta a trabajadores independientes, emprendedores y pequeñas empresas con es
 
 | Feature | Estado |
 |---|---|
-| Registro y login con JWT, contraseñas con BCrypt | ✅ (con fallas de autorización: ver [auditoría](docs/audits/2026-10-10-initial.md#6-seguridad)) |
+| Registro y login con JWT, contraseñas con BCrypt | ✅ (con fallas de autorización: ver [estado](docs/STATUS.md)) |
 | Listado y detalle de espacios con servicios ("qualities") | ✅ |
 | Diseño responsive (mobile y desktop) | ✅ |
 | Reserva por horas con validación de capacidad y horario | 🚧 el back la valida; el front todavía no la envía |
@@ -58,7 +58,7 @@ Cada parte tiene un archivo de ejemplo commiteado. **Los valores sirven tal cual
 | Archivo de ejemplo | Copiar a | Quién lo lee | Qué contiene |
 |---|---|---|---|
 | `backend/coworkProject/src/main/resources/env.properties.example` | `backend/coworkProject/src/main/resources/env.properties` | Spring (`spring.config.import`, desde el **classpath**) | DB, Cloudinary, secreto JWT |
-| `frontend/.env.example` | `frontend/.env` | Vite (`VITE_*`) | URL de la API (⚠️ hoy ignorada: ver T-006) |
+| `frontend/.env.example` | `frontend/.env` | Vite (`VITE_*`) | URL de la API (⚠️ hoy ignorada: ver T-013) |
 
 Desde la raíz del repo:
 
@@ -70,7 +70,7 @@ cp backend/coworkProject/src/main/resources/env.properties.example backend/cowor
 cp frontend/.env.example frontend/.env
 ```
 
-En producción se definen como variables de entorno del proveedor: `DB_URL`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_DRIVER_CLASS_NAME`, `DB_DIALECT`, `CLOUDINARY_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `JWT_SECRET` (desde T-001) y, en el build del front, `VITE_API_URL` (desde T-006). Detalle de cada una: [docs/SETUP.md](docs/SETUP.md#variables).
+En producción se definen como variables de entorno del proveedor: `DB_URL`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_DRIVER_CLASS_NAME`, `DB_DIALECT`, `CLOUDINARY_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `JWT_SECRET` (desde T-001) y, en el build del front, `VITE_API_URL` (desde T-013). Detalle de cada una: [docs/SETUP.md](docs/SETUP.md#variables).
 
 ### Opción A · Todo en contenedores (la más simple)
 
@@ -88,7 +88,7 @@ Resultado esperado: `Container woodwork-db-1 Healthy`, `Container woodwork-serve
 | API | http://localhost:8080/v1/api (health: `/v1/api/render/health`) |
 | Swagger | http://localhost:8080/swagger-ui |
 
-Crear el usuario demo (no hay datos seed todavía, T-016):
+Crear el usuario demo (no hay datos seed todavía, T-022):
 
 ```bash
 curl -s -X POST http://localhost:8080/v1/api/auth/register -H 'Content-Type: application/json' -d '{"email":"demo@woodwork.local","password":"Demo1234!","fullName":"Demo User"}'
@@ -96,7 +96,7 @@ curl -s -X POST http://localhost:8080/v1/api/auth/register -H 'Content-Type: app
 
 Resultado esperado: un JSON con `"token":"eyJ..."` (si ya existe, HTTP 403 sin cuerpo).
 
-> ⚠️ Hoy falla: el front llama a la API de **producción**, no al back local, así que el login desde la UI no usa este usuario. Ver T-006.
+> ⚠️ Hoy falla: el front llama a la API de **producción**, no al back local, así que el login desde la UI no usa este usuario. Ver T-013.
 
 Apagar y borrar los datos:
 
@@ -157,15 +157,15 @@ docker compose --profile app down -v
    npm run dev
    ```
    Resultado esperado: `Local: http://localhost:5173/`. Abrí esa URL: se ve la home de WoodWork.
-   > ⚠️ Hoy falla: el front llama a `https://woodwork.onrender.com` (producción), no a `localhost:8080`. Ver T-006.
+   > ⚠️ Hoy falla: el front llama a `https://woodwork.onrender.com` (producción), no a `localhost:8080`. Ver T-013.
 
-8. **Iniciar sesión** en http://localhost:5173/login con `demo@woodwork.local` / `Demo1234!` → redirige a `/dashboard`. ⚠️ Hoy falla: ver T-006.
+8. **Iniciar sesión** en http://localhost:5173/login con `demo@woodwork.local` / `Demo1234!` → redirige a `/dashboard`. ⚠️ Hoy falla: ver T-013.
 
 9. **Verificar** (raíz):
    ```bash
    ./scripts/verify.sh
    ```
-   Resultado esperado: una línea `verify: server: ... · client: ...`. ⚠️ Hoy falla el lint del front: ver T-005.
+   Resultado esperado: una línea `verify: server: ... · client: ...`. ⚠️ Hoy falla el lint del front: ver T-013.
 
 10. **Apagar y limpiar**: `Ctrl+C` en las terminales del back y del front, y desde la raíz:
     ```bash
@@ -186,11 +186,11 @@ docker compose --profile app down -v
 | `ClassNotFoundException: org.hibernate.dialect.` al arrancar el back | `env.properties` no está en el classpath (p. ej. en `backend/coworkProject/`) | Copialo a `src/main/resources/env.properties` |
 | `Connection to localhost:5432 refused` | La DB no está levantada | `docker compose up -d --wait` |
 | `failed to bind host port ... 5173` / `8080` / `5432: address already in use` | Otro proceso usa el puerto (un `npm run dev` o un Postgres local) | Cortalo, o cambiá el puerto ([SETUP](docs/SETUP.md#puertos)) |
-| El login desde la UI falla o usa otros datos | El front apunta a producción | T-006 |
-| `npm run lint` falla con 3 warnings | Exports no-componentes en `src/services/Api.tsx` | T-005 |
+| El login desde la UI falla o usa otros datos | El front apunta a producción | T-013 |
+| `npm run lint` falla con 3 warnings | Exports no-componentes en `src/services/Api.tsx` | T-013 |
 | `./mvnw: Permission denied` | Clon viejo sin bit de ejecución | `chmod +x backend/coworkProject/mvnw` |
 | `Tests are skipped` en Maven | `skipTests=true` en `pom.xml` | T-002 |
-| Login devuelve 403 en vez de 401 | Email inexistente → excepción → `/error` bloqueado | T-012 |
+| Login devuelve 403 en vez de 401 | Email inexistente → excepción → `/error` bloqueado | T-003 |
 
 Verificado el 2026-10-10 en Linux con Java 21.0.12, Node 22.22.0 (local) y 24 (imagen), Docker 29.8.2 / Compose v5.6.0.
 
@@ -200,7 +200,7 @@ Verificado el 2026-10-10 en Linux con Java 21.0.12, Node 22.22.0 (local) y 24 (i
 
 ## Cómo se trabaja
 
-GitHub Flow + Conventional Commits + PR por tarea: [CONTRIBUTING.md](CONTRIBUTING.md). El repo está preparado para desarrollo asistido por agentes ([AGENTS.md](AGENTS.md)): 🤖 el agente gratuito de IntelliJ para tareas chicas y bien especificadas, 🧠 un modelo de frontera para lo complejo, 👤 el dueño decide y mergea.
+Una rama y un PR por tarea, con revisión en otra sesión: [CONTRIBUTING.md](CONTRIBUTING.md). El repo está preparado para trabajar con agentes: [AGENTS.md](AGENTS.md).
 
 ## Estado y roadmap
 

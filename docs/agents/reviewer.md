@@ -1,60 +1,38 @@
-# Protocolo · Revisor (un PR por sesión)
+# Protocolo · Revisor
 
-**Lo usa:** el ejecutor que indica el campo "Revisa" de la tarea (🤖 agente gratuito en un chat nuevo, o 🧠 modelo de frontera en una sesión nueva o como sub-agente). Nunca la misma sesión que implementó.
-
-## 0. ¿Me corresponde?
-Abrí la tarea del PR (`docs/tasks/T-NNN-*.md` en la rama del PR). Si dice `Revisa: 🧠` y sos el 🤖: no revises. Terminá con:
-> **Próximo paso:** revisar PR <link> (T-NNN) · **ejecuta: 🧠 modelo de frontera** · **Qué hacer:** abrí una sesión nueva de Claude Code y escribí: «Seguí `docs/agents/reviewer.md` para el PR <número>».
+Un PR por sesión, siempre en una **sesión distinta** de la que implementó. No commitees ni mergees: con tu aprobación, mergea quien implementó (`CONTRIBUTING.md` §5).
 
 ## 1. Leer
-`AGENTS.md`, `CONTRIBUTING.md`, `docs/TESTING.md`, la descripción del PR, la tarea y el **diff completo**:
-- con `gh`: `gh pr view <n>` y `gh pr diff <n>`
-- sin `gh`: `git fetch origin <rama> && git diff main...origin/<rama>` (y `git log main..origin/<rama> --oneline`)
+`AGENTS.md`, la tarea, la descripción del PR y el **diff completo** contra su base real (en un PR apilado, la rama de la que depende).
 
-## 2. Verificar (no confíes solo en el PR)
-- `git switch <rama> && git pull` (o `git switch --track origin/<rama>`) y `./scripts/verify.sh`. Compará con `main` si algo falla.
-- Estado de CI: `gh pr checks <n>` (sin `gh`: la pestaña Checks del PR; si no podés verla, anotalo).
-- Corré los comandos de los criterios de aceptación uno por uno.
+## 2. Verificar vos mismo
+- Trabajá sobre el commit publicado: `git fetch origin <rama> && git switch --detach FETCH_HEAD`. Anotá el SHA.
+- `./scripts/verify.sh` y los comandos de cada criterio. No hay CI: tu corrida local es el control.
+- Si no pudiste correr algo, decilo; no lo des por bueno.
 
 ## 3. Revisar, en este orden
-1. **Criterios de aceptación:** cada uno ✅/❌ con evidencia.
-2. **Alcance y rama:** solo lo de la tarea; nada de "No incluye"; la rama se llama exactamente como dice la tarea.
-3. **Tests:** ¿fallarían si el código estuviera mal? ¿hay tests borrados, `@Disabled`/`.skip` o asserts debilitados? ¿bajó la cobertura o un umbral? Bugfix: ¿hay test que reproduce el bug?
-4. **Corrección:** lógica, casos borde, manejo de errores, nulls.
-5. **Seguridad:** secretos, autorización, validación de entrada, datos expuestos.
-6. **Convenciones:** las de `AGENTS.md` §8 y el estilo del archivo de referencia.
-7. **Configuración:** `.example`, compose y `docs/SETUP.md` al día; sin secretos ni valores reales.
-8. **Docs y registro:** tablero, tarea ("Notas", "Resultado"), `STATUS.md`, título Conventional Commit, tamaño (< ~400 líneas).
+1. **Criterios:** uno por uno, con evidencia.
+2. **Alcance:** nada de "No incluye"; un PR por tarea; base correcta.
+3. **Tests:** ¿fallarían con el código roto? En una falla, comprobá que el test falla sin el arreglo. ¿Hay tests borrados, salteados, aserciones más débiles o umbrales más bajos?
+4. **Corrección:** casos borde, nulos, errores.
+5. **Seguridad:** permisos por rol y por dueño, entradas sin validar, datos de más en las respuestas, secretos.
+6. **Interfaz:** 375 y 1280 px, teclado, nombres accesibles, mensajes de error.
+7. **Docs:** tarea, BACKLOG, STATUS, `.example`, README si cambió un paso.
 
-## 4. Publicar
-Con `gh` (o MCP): `gh pr review <n> --comment --body-file <archivo>` (sin cuenta bot no se puede aprobar el propio PR: va como comentario). Sin `gh`: dejale el texto al dueño para que lo pegue como comentario. Formato:
-
-```
-**Veredicto: APROBADO | CAMBIOS REQUERIDOS | ESCALAR A 🧠 | ESCALAR A DUEÑO**
-verify.sh: <resumen> · CI: <estado>
-
-Criterios:
-- [✅/❌] <criterio> — <evidencia>
-
-Bloqueantes:
-1. `archivo:línea` — <problema> → <corrección sugerida>
-
-Nits (opcionales, máx. 5):
-- ...
-
-Fuera de alcance → Backlog: <propuestas>
+## 4. Veredicto (comentario en el PR)
+```markdown
+**Veredicto:** APROBADO | CAMBIOS REQUERIDOS | DECIDE EL DUEÑO
+Commit: <SHA> · verify.sh: <resultado real>
+### Criterios
+- ✅/❌ <criterio>: <evidencia>
+### Bloqueantes
+- `archivo:línea`: problema → corrección sugerida
+### Opcionales (máx. 5)
+### Fuera de alcance → Backlog
 ```
 
-## 5. Reglas
-Sugerí, no reescribas (no commitees en la rama del PR salvo que seas el 🧠 en modo sub-agente y el dueño lo haya pedido). Nada fuera de alcance. **Segunda ronda:** solo lo pedido + regresiones; si sigue sin aprobarse → `ESCALAR`.
+- El veredicto vale para ese commit: si después cambia código, hace falta otra pasada sobre lo nuevo.
+- Segunda ronda: solo lo pedido y regresiones. Si tampoco queda bien, `DECIDE EL DUEÑO`, con tu recomendación.
 
-## 6. Merge
-Lo hace el dueño (squash). **Excepción:** si el dueño pidió explícitamente "revisá y mergeá el PR #N", con `APROBADO` y CI en verde (sin CI: `verify.sh` sin regresiones respecto de `main`): `gh pr merge <n> --squash --delete-branch`. Nunca commitees a `main`.
-
-## 6b. Modo sub-agente
-Si el 🧠 te lanzó como sub-agente: trabajá **solo** con este archivo, el repo y el PR; no asumas nada de la sesión que te lanzó; devolvé el veredicto con el formato del paso 4.
-
-## 7. Respuesta final (máx. 5 líneas) + traspaso
-- `APROBADO` → «**Próximo paso:** mergear PR <link> · **ejecuta: 👤 dueño** · GitHub → Squash and merge → borrar rama. Después: abrí <chat nuevo del agente de IntelliJ | sesión nueva de Claude Code, según la próxima tarea de la cola> y escribí: Seguí `docs/agents/implementer.md`».
-- `CAMBIOS REQUERIDOS` → «**Próximo paso:** atender la revisión del PR <link> · **ejecuta:** <quien implementó: 🤖 o 🧠> · abrí <chat nuevo del agente de IntelliJ | sesión nueva de Claude Code> y escribí: Seguí `docs/agents/implementer.md` (cambios pedidos en el PR <n>)».
-- `ESCALAR` → «**ejecuta: 🧠 modelo de frontera** (o 👤) · abrí una sesión nueva de Claude Code y escribí: Seguí `docs/agents/reviewer.md` para el PR <n>».
+## 5. Cierre
+Decí el veredicto y quién sigue: el implementador mergea (con el orden, si hay PR apilados) o corrige; con `DECIDE EL DUEÑO`, espera su respuesta.

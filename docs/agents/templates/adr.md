@@ -1,6 +1,6 @@
 # NNNN · <Título de la decisión>
 
-- Estado: Propuesto | Aceptado | Reemplazado por NNNN · Fecha: AAAA-MM-DD · Decide: <🧠/👤> · Tarea: T-NNN
+- Estado: Propuesto | Aceptado | Reemplazado por NNNN · Fecha: AAAA-MM-DD · Decide: <agente/dueño> · Tarea: T-NNN
 <!-- máx. ~60 líneas; no se archiva: si cambia, se marca "Reemplazado por" -->
 
 ## Contexto

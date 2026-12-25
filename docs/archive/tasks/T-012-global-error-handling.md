@@ -5,7 +5,7 @@
 - Revisa: 🧠 modelo de frontera (sesión nueva) + 👤 dueño
 
 ## Por qué
-Toda excepción termina en **403 sin cuerpo** porque no hay `@RestControllerAdvice` y `/error` no está en `permitAll` (`SecurityConfig.java:43-51`). Login con email inexistente → 403 y con password incorrecta → 401 (enumeración de usuarios); sin token o token inválido → 403 en vez de 401; JSON inválido → 403; ruta inexistente → 403. El mensaje de registro duplicado incluye el email (`RegisterServiceImpl.java:34`). Tabla completa de probes: [auditoría §Verificación](../audits/2026-10-10-initial.md#verificación-fase-1).
+Toda excepción termina en **403 sin cuerpo** porque no hay `@RestControllerAdvice` y `/error` no está en `permitAll` (`SecurityConfig.java:43-51`). Login con email inexistente → 403 y con password incorrecta → 401 (enumeración de usuarios); sin token o token inválido → 403 en vez de 401; JSON inválido → 403; ruta inexistente → 403. El mensaje de registro duplicado incluye el email (`RegisterServiceImpl.java:34`). Tabla completa de probes: [auditoría §Verificación](../../audits/2026-10-10-initial.md#verificación-fase-1).
 
 ## Objetivo
 Respuestas de error RFC 9457 (`application/problem+json`) con los códigos esperados de la tabla de probes.

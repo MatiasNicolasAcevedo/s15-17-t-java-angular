@@ -15,11 +15,11 @@ flowchart LR
   cloud[(Cloudinary)]
   render[["woodwork.onrender.com<br/>(producción)"]]
   user --> client
-  user -- "fetch/axios (hoy a producción, T-006)" --> render
-  user -. "desde T-006" .-> server
+  user -- "fetch/axios (hoy a producción, T-013)" --> render
+  user -. "desde T-013" .-> server
   server --> db
   server -- "subida de imágenes" --> cloud
-  server -- "ping cada 14 min (T-009)" --> render
+  server -- "ping cada 14 min (T-001)" --> render
 ```
 
 En desarrollo (`scripts/dev.sh`): solo `db` en contenedor; back con `./mvnw spring-boot:run` y front con `vite` (hot reload).
@@ -48,7 +48,7 @@ sequenceDiagram
   C-->>F: 200 JSON (204 si vacío)
 ```
 
-Errores: no hay `@RestControllerAdvice`; las excepciones no capturadas van a `/error`, que Security bloquea → **403 sin cuerpo** (T-012).
+Errores: no hay `@RestControllerAdvice`; las excepciones no capturadas van a `/error`, que Security bloquea → **403 sin cuerpo** (T-003).
 
 ## Autenticación
 
@@ -62,7 +62,7 @@ sequenceDiagram
   U->>F: email + password
   F->>A: POST /v1/api/auth/login
   A->>M: authenticate(email, password)
-  M-->>A: OK / BadCredentials (401) / usuario inexistente (403, T-012)
+  M-->>A: OK / BadCredentials (401) / usuario inexistente (403, T-003)
   A->>T: generateToken(user)
   T-->>A: jwt (secreto hardcodeado: T-001)
   A-->>F: 200 {token, id_user, email, fullName}
@@ -137,4 +137,4 @@ Prefijo `/v1/api`. Públicos: `/auth/*`, `/render/health`, Swagger. Contrato com
 ## Arquitectura objetivo
 
 - Tests con Testcontainers PostgreSQL, sin H2: [ADR 0001](adr/0001-testcontainers-postgres.md).
-- Pendientes de ADR (🧠 al llegar a esas tareas): migraciones con Flyway en lugar de `ddl-auto`; manejo de errores con `ProblemDetail` (RFC 9457); autorización por dueño + rol `ADMIN`; camino de migración Boot 3.2 → 3.5 → 4.x y React 18 → 19 / Vite 8; JWT stateless con secreto por entorno (y cookie httpOnly vs `localStorage`).
+- Pendientes de ADR: migraciones con Flyway en lugar de `ddl-auto`; manejo de errores con `ProblemDetail` (RFC 9457); autorización por dueño + rol `ADMIN`; camino de migración Boot 3.2 → 3.5 → 4.x y React 18 → 19 / Vite 8; JWT stateless con secreto por entorno (y cookie httpOnly vs `localStorage`).

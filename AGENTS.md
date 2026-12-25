@@ -1,113 +1,73 @@
 # AGENTS.md
 
-Guía para cualquier agente que llega sin contexto (incluido el agente gratuito de IntelliJ). Imperativa y estable; el estado vive en [docs/STATUS.md](docs/STATUS.md).
+Instrucciones para cualquier agente que llega sin contexto. Lo que cambia (salud, decisiones, próximo paso) está en `docs/STATUS.md`; la única cola es `docs/BACKLOG.md`.
 
-## 1. Proyecto y ejecutores
+## 1. Proyecto y mapa
 
-WoodWork: reservas de espacios de coworking. Monorepo con `backend/coworkProject/` (Spring Boot, API REST `/v1/api/**`) y `frontend/` (React SPA). Retomado de un proyecto de equipo de 2024 para terminarlo y dejarlo de portfolio.
+WoodWork: reservas de espacios de coworking por hora. Proyecto de equipo de No Country (2024) que se termina como pieza de portfolio. El repo dice «angular», pero el front es React. A dónde va: [`docs/specs/demo-journey.md`](docs/specs/demo-journey.md).
 
 ```
-backend/coworkProject/   API (Maven)       → backend/coworkProject/AGENTS.md
-frontend/                SPA (Vite)        → frontend/AGENTS.md
-docs/                    estado, tareas, specs, ADRs, auditorías, protocolos
-scripts/                 verify.sh (gate), dev.sh (entorno local)
-docker-compose.yml       DB (siempre) + server/client (profile app)
+backend/coworkProject/   API ("server"), Spring Boot   → su AGENTS.md
+frontend/                SPA ("client"), React + Vite  → su AGENTS.md
+scripts/                 verify.sh (control de calidad) · dev.sh (entorno local)
+docker-compose.yml       db (siempre) · server y client (profile app)
+docs/                    STATUS · BACKLOG · tasks/ · specs/ · agents/ · adr/ · audits/
 ```
-
-| Ícono | Ejecutor | Hace |
-|---|---|---|
-| 🧠 | **Modelo de frontera** (p. ej. Claude Code) | relevar, decidir arquitectura, seguridad, infra de tests/CI/contenedores, migraciones, escribir tareas, revisar lo riesgoso, auditar |
-| 🤖 | **Agente gratuito** de IntelliJ IDEA (Qwen) | tareas chicas y bien especificadas, de a una, con tests; revisar PRs chicos sin riesgo |
-| 👤 | **Dueño** | decidir, configurar GitHub, rotar secretos, mergear, **cambiar de agente** |
-
-**Traspasos:** cuando el próximo paso es de otro ejecutor, no lo hagas: terminá con
-> **Próximo paso:** T-NNN · <título> · **ejecuta: 🤖 agente gratuito (IntelliJ)** | **🧠 modelo de frontera** | **👤 dueño**
-> **Qué hacer:** abrí <chat nuevo del agente de IntelliJ | una sesión nueva de Claude Code | GitHub → …> y escribí: «Seguí `docs/agents/implementer.md`».
 
 ## 2. Stack (versiones reales)
 
-Back: Java 17 (compila y corre con JDK 21), Spring Boot 3.2.5, Spring Security 6.2 + jjwt 0.11.5, Spring Data JPA/Hibernate 6.4, PostgreSQL (imagen 18), MapStruct 1.5.5, Lombok, springdoc 2.2.0, Maven Wrapper 3.9.6. Front: Node 24 (`.nvmrc`), React 18.3, TypeScript 5.4 (strict), Vite 5.2, React Router 6.23, NextUI 2.3, Tailwind 3.4, axios 1.7, ESLint 8.
+Java 17 (compila con JDK 21) · Spring Boot 3.2.5 · Spring Security + jjwt 0.11.5 · Spring Data JPA (Hibernate, `ddl-auto=update`) · PostgreSQL 18 · MapStruct 1.5.5 · Lombok · springdoc 2.2 · Maven Wrapper · React 18.3 · TypeScript 5.4 estricto · Vite 5 · React Router 6 · Tailwind 3 · ESLint 8 · Node 24 (`.nvmrc`).
 
-## 3. Comandos verificados
+## 3. Comandos
 
-Setup completo: [README](README.md#levantar-el-proyecto-en-local). Desde la raíz salvo que se indique:
-
-| Qué | Comando |
+| Qué | Comando (desde la raíz) |
 |---|---|
-| Gate (build + lint + tests) | `./scripts/verify.sh` · `--server` · `--client` (detalle en `.verify-logs/`) |
-| Entorno dev completo | `./scripts/dev.sh` (Ctrl+C corta; `--down` apaga la DB) |
-| Solo DB | `docker compose up -d --wait` |
-| Todo en contenedores | `docker compose --profile app up -d --build --wait` · apagar: `docker compose --profile app down -v` |
-| Back | `cd backend/coworkProject && ./mvnw spring-boot:run` |
-| Front | `cd frontend && npm ci && npm run dev` |
-| Un test del back | `cd backend/coworkProject && ./mvnw test -Dtest='Clase#metodo'` (funciona desde T-002) |
-| Un test del front | `cd frontend && npx vitest run src/ruta/X.test.tsx` (desde T-013) |
-| E2E | `./scripts/e2e.sh` (desde T-017) |
+| Control de calidad (build, lint y tests) | `./scripts/verify.sh` · `--server` · `--client`; detalle en `.verify-logs/` |
+| Desarrollo (base, back y front) | `./scripts/dev.sh` (`Ctrl+C` corta; `--down` apaga la base) |
+| Todo en contenedores | `docker compose --profile app up -d --build --wait` |
+| Un test del back | `cd backend/coworkProject && ./mvnw test -Dtest='Clase#metodo'` (desde T-002) |
+| Un test del front | `cd frontend && npx vitest run <archivo>` (desde T-013) |
 
-## 4. Protocolo de sesión
+## 4. Cómo se trabaja
 
-Detalle completo: [docs/agents/implementer.md](docs/agents/implementer.md), [reviewer.md](docs/agents/reviewer.md), [auditor.md](docs/agents/auditor.md).
-1. Leé `docs/STATUS.md` y `docs/BACKLOG.md` y mirá los PR/ramas abiertos (`gh pr list` o `git ls-remote --heads origin`).
-2. **Una tarea por sesión y una a la vez:** si hay un PR de tarea abierto, no empieces otra.
-3. Tomá siempre **la primera** de "Listas". Si no te corresponde (🧠 o 👤), avisá con el formato de Traspasos y terminá. No saltees.
-4. **Creá la rama con el nombre exacto de la tarea antes del primer commit**; PR en draft enseguida.
-5. Tests en el mismo PR; `./scripts/verify.sh` en verde; tablero, tarea y STATUS actualizados en el PR; PR "ready"; sugerí sesión nueva.
+1. Leé `docs/STATUS.md` y `docs/BACKLOG.md`, y mirá los PR abiertos.
+2. Primero lo que está en vuelo: cambios pedidos o PR aprobados sin mergear. Después, la primera tarea de la cola cuyas dependencias estén mergeadas. Las 👤 son del dueño y no frenan.
+3. Implementá con [`docs/agents/implementer.md`](docs/agents/implementer.md): una rama y un PR por tarea, con tests y docs. En una falla, primero el test que la reproduce.
+4. Otro agente revisa en una **sesión nueva** con [`docs/agents/reviewer.md`](docs/agents/reviewer.md). Quien implementó mergea con esa aprobación sobre el último commit y `verify.sh` en verde en local. No se espera a GitHub Actions: no hay minutos.
+5. Si algo depende del dueño, preguntá una vez y seguí con otra tarea.
 
-## 5. Gestión de contexto
+## 5. Configuración
 
-1. **Una tarea = una sesión.** Al cerrar una tarea, revisión o auditoría, sugerí una **sesión nueva** (mejor que compactar).
-2. Compactar **solo a mitad de un trabajo largo** y si: se cerró una sub-etapa; hay logs/archivos que ya no sirven; el contexto pasa ~60 % (🧠) o ~50 % (🤖); o hay degradación (releer archivos, olvidar decisiones, repetir intentos).
-3. **Antes, persistir:** "Notas de implementación" de la tarea (hecho / pendiente / próximo paso), commit y push.
-4. **Cómo:** 🧠 `/compact Conservar: tarea T-NNN, rama y PR, decisiones, archivos modificados, estado de verify y próximo paso. Descartar: logs y contenido de archivos ya procesados.` + «después escribime "seguí con T-NNN"». 🤖 (sin `/compact`): «abrí un chat nuevo y escribí: Seguí `docs/agents/implementer.md` (retomando T-NNN)».
-5. No compactar justo antes de terminar ni entre tareas.
-6. Higiene: salida acotada (`| tail -n 60`, logs a archivo + `grep`); grep/glob y rangos de líneas; no abrir `package-lock.json`, `target/`, `node_modules/`, `dist/`, generados ni `docs/archive/`; respuestas cortas.
+- **Regla:** todo archivo con valores por entorno tiene su `.example` commiteado; el real está en `.gitignore`. Nunca leas ni commitees los reales.
+- Back: `backend/coworkProject/src/main/resources/env.properties.example` → `env.properties` en la misma carpeta (se lee del **classpath**).
+- Front: `frontend/.env.example` → `frontend/.env`.
+- Al agregar o renombrar una variable, en el mismo PR: `.example`, `docker-compose.yml`, `docs/SETUP.md` y README.
 
-## 6. Configuración
+## 6. Convenciones del código
 
-Regla: **todo archivo de configuración por entorno tiene su `.example` commiteado y el real en `.gitignore`.**
+- Back: `controller → service (interfaz + impl) → repository`; DTOs en `dto/request|response` con Bean Validation; nunca devolver entidades. En código nuevo, inyección por constructor.
+- Front: componentes funcionales, Tailwind en `className`, llamadas a la API solo en `src/services/`, formularios con React Hook Form. 2 espacios.
+- Textos de la app en español rioplatense; código y commits en inglés.
+- Tests: [docs/TESTING.md](docs/TESTING.md).
 
-| Ejemplo | Se copia a | Nota |
-|---|---|---|
-| `backend/coworkProject/src/main/resources/env.properties.example` | `.../resources/env.properties` | se lee del **classpath**, no de la raíz del módulo |
-| `frontend/.env.example` | `frontend/.env` | `VITE_*`, se resuelve en build |
+## 7. Git
 
-Al agregar o renombrar una variable: `.example` + `docs/SETUP.md#variables` + README + `docker-compose.yml`, en el mismo PR. Nunca leas ni copies valores de los archivos reales.
+Rama `<tipo>/T-NNN-slug` desde `main` (o la que asigne el entorno, por ejemplo `claude/t-NNN-slug`), Conventional Commits en inglés con `Refs: T-NNN`, squash. Detalle: [CONTRIBUTING](CONTRIBUTING.md).
 
-## 7. Mapa de documentación
+## 8. Límites
 
-| Archivo | Qué contiene | Cuándo leerlo |
-|---|---|---|
-| `docs/STATUS.md` | estado, salud, próximo paso | siempre, primero |
-| `docs/BACKLOG.md` | cola de tareas | siempre |
-| `docs/tasks/T-NNN-*.md` | contrato de la tarea | la que tomás |
-| `docs/agents/*.md` | protocolos de sesión | el de tu sesión |
-| `CONTRIBUTING.md` | ramas, commits, PR, revisión | al abrir PR o revisar |
-| `docs/TESTING.md` | estrategia y reglas de tests | al escribir tests |
-| `docs/ARCHITECTURE.md` | diagramas, modelo, endpoints | si la tarea lo enlaza |
-| `docs/SETUP.md` | variables, puertos, IDE, agentes | al tocar configuración |
-| `docs/ROADMAP.md`, `docs/adr/` | fases y decisiones | 🧠 al planificar |
-| `docs/audits/` (vieja), `docs/archive/` | historia | **no leer** salvo que la tarea lo indique |
+- No commitear ni pushear a `main`, no usar force push, no mergear sin revisión independiente aprobada.
+- No leer ni subir `.env` ni `env.properties`; no poner secretos en docs, PR ni chats.
+- No borrar, deshabilitar ni debilitar tests, ni bajar umbrales.
+- Versiones mayores, esquema de la base, seguridad y deploy: solo si la tarea lo pide.
+- Nada de arreglos de paso: lo que aparezca va al Backlog.
 
-## 8. Convenciones actuales del código
+## 9. Trampas
 
-- Back: capas `controller → service (interfaz + impl) → repository`; DTOs en `dto/request|response` con Bean Validation; MapStruct en `mapper/`; inyección por campo `@Autowired` (heredada; en código nuevo, por constructor con `@RequiredArgsConstructor`). Referencias: `controller/LoginController.java`, `service/impl/ReservationServiceImpl.java`, `dto/request/RegisterRequestDTO.java`, `mapper/UserMapper.java`. Endpoints estilo RPC (`/v1/api/workspace/listOfWorkspaces`): no los renombres sin tarea.
-- Front: componentes funcionales con hooks; páginas en `pages/` que envuelven `views/`; Tailwind en `className`; formularios con React Hook Form (`views/LoginView/LoginForm/LoginForm.tsx`); auth en `services/Api.tsx` (`useAuth`). Indentación 2 espacios, comillas dobles (mayoritarias).
-- Tests: ver tabla de referencias en `docs/TESTING.md` (se completa en T-002/T-013).
-
-## 9. Git
-
-Rama `<tipo>/T-NNN-slug` desde `main` antes del primer commit · Conventional Commits con `Refs: T-NNN` · un PR por tarea, título Conventional Commit, draft → ready · squash merge por el dueño. Detalle: [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## 10. Límites (no tocar sin una tarea que lo pida)
-
-Versiones mayores de dependencias · esquema de DB y datos · seguridad/autenticación · deploy (`Dockerfile` de producción, `netlify.toml`, `vercel.json`) y CI · secretos y configuración real · borrar, saltear o debilitar tests o bajar umbrales · commitear a `main` · mergear sin revisión · trabajo "de paso" (va al Backlog).
-
-## 11. Gotchas
-
-- `env.properties` en la raíz del módulo **no se lee** (`ClassNotFoundException: org.hibernate.dialect.`): va en `src/main/resources/`.
+- `env.properties` en la raíz del módulo no se lee: `ClassNotFoundException: org.hibernate.dialect.`
 - `pom.xml` tiene `skipTests=true`: `./mvnw test` no corre nada hasta T-002.
-- El front llama a producción (`src/services/Api.tsx:30`) hasta T-006.
-- Errores del back → 403 sin cuerpo (no hay manejo global y `/error` está protegido) hasta T-012: no asumas que 403 = falta de permisos.
-- `ServerWakeUpScheduler` hace GET a Render cada 14 min también en local (T-009).
-- `npm run lint` usa `--max-warnings 0`: un warning rompe el gate.
-- Puerto 5173/8080/5432 ocupado → cortá el `npm run dev`/back/Postgres anterior.
+- El front llama a producción (`src/services/Api.tsx`) hasta T-013.
+- Todo error del back sale como 403 sin cuerpo hasta T-003.
+- Puertos 5173, 8080 o 5432 ocupados: cortá lo que haya quedado de una corrida anterior.
+- En la nube (Docker Hub, Maven y certificado del proxy): [SETUP](docs/SETUP.md) → «Agentes en la nube».
+- `docs/archive/` y las auditorías viejas son historia: leelas solo si la tarea las enlaza.

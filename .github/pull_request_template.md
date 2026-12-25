@@ -8,7 +8,7 @@ T-NNN · <título> → docs/tasks/T-NNN-slug.md
 - [ ] `./scripts/verify.sh` en verde (resumen: …)
 - [ ] Tests agregados/actualizados: <lista>
 - [ ] Criterios de aceptación de la tarea cumplidos (uno por uno en la tarea)
-- [ ] Capturas desktop + mobile (si hay cambios de UI)
+- [ ] Capturas a 375 y 1280 px (si hay cambios de UI)
 
 ## Riesgos / notas para el revisor
 <qué mirar con atención, decisiones tomadas, lo que quedó fuera de alcance → T-NNN>

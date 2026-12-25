@@ -1,50 +1,32 @@
 package org.example.coworkproject.service.impl;
 
+import lombok.RequiredArgsConstructor;
 import org.example.coworkproject.configuration.security.jwt.JwtService;
 import org.example.coworkproject.dto.request.LoginRequestDTO;
 import org.example.coworkproject.dto.response.LoginResponseDTO;
-import org.example.coworkproject.exception.MyException;
-import org.example.coworkproject.repository.UserRepository;
+import org.example.coworkproject.entity.UserEntity;
 import org.example.coworkproject.service.LoginService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class LoginServiceImpl implements LoginService {
 
-    @Autowired
-    private UserRepository userRepository;
-    @Autowired
-    private JwtService jwtService;
-    @Autowired
-    private AuthenticationManager authenticationManager;
+    private final JwtService jwtService;
+    private final AuthenticationManager authenticationManager;
 
-    public LoginResponseDTO login(LoginRequestDTO requestDTO) throws MyException {
-        try {
-            authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(
-                            requestDTO.getEmail(),
-                            requestDTO.getPassword()
-                    )
-            );
-        } catch (BadCredentialsException e) {
-            System.out.println("Bad credentials for email: " + requestDTO.getEmail());
-            return null;
-        }
-
-        var user = userRepository.findUserByEmail(requestDTO.getEmail())
-                .orElseThrow(() -> new MyException("User not found"));
-
-        var jwtToken = jwtService.generateToken(user);
+    @Override
+    public LoginResponseDTO login(LoginRequestDTO request) {
+        var authentication = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(request.email().strip(), request.password()));
+        UserEntity user = (UserEntity) authentication.getPrincipal();
 
         return LoginResponseDTO.builder()
                 .email(user.getEmail())
                 .id_user(user.getId_user())
-                .token(jwtToken)
+                .token(jwtService.generateToken(user))
                 .fullName(user.getFullName())
                 .build();
     }

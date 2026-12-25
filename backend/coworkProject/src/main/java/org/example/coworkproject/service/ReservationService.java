@@ -1,8 +1,8 @@
 package org.example.coworkproject.service;
 
 import org.example.coworkproject.entity.ReservationEntity;
+import org.example.coworkproject.entity.UserEntity;
 import org.example.coworkproject.entity.WorkspaceEntity;
-import org.example.coworkproject.exception.MyException;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -22,9 +22,9 @@ public interface ReservationService {
 
     List<ReservationEntity> getAllReservations();
 
-    ReservationEntity deleteReservation(Long id_reservation);
+    ReservationEntity deleteReservation(Long id_reservation, UserEntity requester);
 
-    ReservationEntity findReservationById(Long id_reservation);
+    ReservationEntity findReservationById(Long id_reservation, UserEntity requester);
 
 
 }

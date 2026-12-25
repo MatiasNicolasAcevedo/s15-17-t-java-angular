@@ -16,7 +16,6 @@ import java.util.stream.Stream;
 @Entity
 @Getter
 @Setter
-@ToString
 public class WorkspaceEntity {
 
     @Id

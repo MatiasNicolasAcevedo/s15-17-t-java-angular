@@ -7,6 +7,7 @@ import org.example.coworkproject.dto.response.WorkspaceResponseDTO;
 import org.example.coworkproject.entity.QualitiesEntity;
 import org.example.coworkproject.entity.ReservationEntity;
 import org.example.coworkproject.entity.WorkspaceEntity;
+import org.example.coworkproject.exception.ObjectNotFoundException;
 import org.example.coworkproject.helper.ImageHelper;
 import org.example.coworkproject.mapper.QualitiesMapper;
 import org.example.coworkproject.mapper.WorkspaceMapper;
@@ -50,48 +51,34 @@ public class WorkspaceServiceImpl implements WorkspaceService {
     @Override
     public WorkspaceResponseDTO getWorkspaceById(Long id_workspace) {
 
-        WorkspaceEntity workspace = workspaceRepository.findById(id_workspace).orElse(null);
+        WorkspaceEntity workspace = find(id_workspace);
         return workspaceMapper.workspaceToWorkspaceResponseDTO(workspace);
     }
 
     @Override
     public WorkspaceResponseDTO addQualityToWorkspace(Long id_workspace, Long id_quality) {
 
-        WorkspaceEntity workspace = workspaceRepository.findById(id_workspace).orElse(null);
-        QualitiesEntity quality = qualitiesRepository.findById(id_quality).orElse(null);
+        WorkspaceEntity workspace = find(id_workspace);
+        QualitiesEntity quality = findQuality(id_quality);
 
-        if (workspace != null && quality != null) {
-            if (!workspace.getQualities().contains(quality)) {
-                workspace.getQualities().add(quality);
-                quality.getWorkspaces().add(workspace);
-                workspaceRepository.save(workspace);
-                qualitiesRepository.save(quality);
-
-                return workspaceMapper.workspaceToWorkspaceResponseDTO(workspace);
-            }
-
-            return null;
+        if (!workspace.getQualities().contains(quality)) {
+            workspace.getQualities().add(quality);
+            quality.getWorkspaces().add(workspace);
+            qualitiesRepository.save(quality);
         }
-        return null;
+        return workspaceMapper.workspaceToWorkspaceResponseDTO(workspace);
     }
 
     @Override
     public WorkspaceResponseDTO removeQualityFromWorkspace(Long id_workspace, Long id_quality) {
 
-        WorkspaceEntity workspace = workspaceRepository.findById(id_workspace).orElse(null);
-        QualitiesEntity quality = qualitiesRepository.findById(id_quality).orElse(null);
+        WorkspaceEntity workspace = find(id_workspace);
+        QualitiesEntity quality = findQuality(id_quality);
 
-        if (workspace != null && quality != null) {
-            workspace.getQualities().remove(quality);
-            quality.getWorkspaces().remove(workspace);
-
-            workspaceRepository.save(workspace);
-            qualitiesRepository.save(quality);
-
-            return workspaceMapper.workspaceToWorkspaceResponseDTO(workspace);
-        } else {
-            return null;
-        }
+        workspace.getQualities().remove(quality);
+        quality.getWorkspaces().remove(workspace);
+        qualitiesRepository.save(quality);
+        return workspaceMapper.workspaceToWorkspaceResponseDTO(workspace);
     }
 
     @Override
@@ -106,7 +93,7 @@ public class WorkspaceServiceImpl implements WorkspaceService {
     @Override
     public WorkspaceResponseDTO updateWorkspace(Long id_workspace, WorkspaceRequestDTO updatedWorkspaceRequestDTO) {
 
-        WorkspaceEntity workspace = workspaceRepository.findById(id_workspace).orElse(null);
+        WorkspaceEntity workspace = find(id_workspace);
 
         workspace.setPricePerHour(updatedWorkspaceRequestDTO.getPricePerHour());
         workspace.setOpenDays(updatedWorkspaceRequestDTO.getOpenDays());
@@ -125,16 +112,10 @@ public class WorkspaceServiceImpl implements WorkspaceService {
     @Override
     public WorkspaceResponseDTO addImages(Long id_workspace, List<MultipartFile> images) throws IOException {
 
-        WorkspaceEntity workspace = workspaceRepository.findById(id_workspace)
-                .orElseThrow(() -> new RuntimeException("Workspace not found"));
+        WorkspaceEntity workspace = find(id_workspace);
 
         for (MultipartFile image : images) {
-            try {
-                String imageUrl = imageHelper.save(image);
-                workspace.getWorkspaceImages().add(imageUrl);
-            } catch (IOException e) {
-                throw new RuntimeException("Failed to upload image", e);
-            }
+            workspace.getWorkspaceImages().add(imageHelper.save(image));
         }
 
         workspaceRepository.save(workspace);
@@ -146,15 +127,9 @@ public class WorkspaceServiceImpl implements WorkspaceService {
     @Override
     public WorkspaceResponseDTO addMainImage(Long id_workspace, MultipartFile mainImage) throws IOException {
 
-        WorkspaceEntity workspace = workspaceRepository.findById(id_workspace)
-                .orElseThrow(() -> new RuntimeException("Workspace not found"));
+        WorkspaceEntity workspace = find(id_workspace);
 
-        try {
-            String imageUrl = imageHelper.save(mainImage);
-            workspace.setMainImage(imageUrl);
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to upload image", e);
-        }
+        workspace.setMainImage(imageHelper.save(mainImage));
 
         workspaceRepository.save(workspace);
 
@@ -165,24 +140,22 @@ public class WorkspaceServiceImpl implements WorkspaceService {
     @Override
     public WorkspaceResponseDTO deleteWorkspace(Long id_workspace) {
 
-        WorkspaceEntity workspace = workspaceRepository.findById(id_workspace).orElse(null);
+        WorkspaceEntity workspace = find(id_workspace);
 
-        if (workspace != null) {
-            // Desasociar todas las reservas relacionadas
-            for (ReservationEntity reservation : workspace.getReservations()) {
-                reservation.setWorkspace(null);
-            }
-            workspace.getReservations().clear();
-
-            // Desasociar de todas las cualidades relacionadas
-            for (QualitiesEntity quality : workspace.getQualities()) {
-                quality.getWorkspaces().remove(workspace);
-            }
-            workspace.getQualities().clear();
-
-            // Eliminar el workspace
-            workspaceRepository.delete(workspace);
+        // Desasociar todas las reservas relacionadas
+        for (ReservationEntity reservation : workspace.getReservations()) {
+            reservation.setWorkspace(null);
         }
+        workspace.getReservations().clear();
+
+        // Desasociar de todas las cualidades relacionadas
+        for (QualitiesEntity quality : workspace.getQualities()) {
+            quality.getWorkspaces().remove(workspace);
+        }
+        workspace.getQualities().clear();
+
+        // Eliminar el workspace
+        workspaceRepository.delete(workspace);
 
         return workspaceMapper.workspaceToWorkspaceResponseDTO(workspace);
     }
@@ -190,8 +163,17 @@ public class WorkspaceServiceImpl implements WorkspaceService {
     @Override
     public List<QualitiesResponseDTO> getQualitiesByWorkspace(Long id_workspace) {
 
-        List<QualitiesEntity> qualities = workspaceRepository.findById(id_workspace).get().getQualities();
+        List<QualitiesEntity> qualities = find(id_workspace).getQualities();
         return qualitiesMapper.qualitiesToQualitiesResponseDTO(qualities);
     }
-}
 
+    private WorkspaceEntity find(Long id_workspace) {
+        return workspaceRepository.findById(id_workspace)
+                .orElseThrow(() -> new ObjectNotFoundException("No encontramos ese espacio."));
+    }
+
+    private QualitiesEntity findQuality(Long id_quality) {
+        return qualitiesRepository.findById(id_quality)
+                .orElseThrow(() -> new ObjectNotFoundException("No encontramos ese servicio."));
+    }
+}

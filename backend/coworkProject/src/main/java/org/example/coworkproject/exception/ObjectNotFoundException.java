@@ -1,12 +1,8 @@
 package org.example.coworkproject.exception;
 
-public class ObjectNotFoundException extends RuntimeException{
-
-    public ObjectNotFoundException(){
-    }
+public class ObjectNotFoundException extends RuntimeException {
 
     public ObjectNotFoundException(String message) {
         super(message);
     }
-
 }

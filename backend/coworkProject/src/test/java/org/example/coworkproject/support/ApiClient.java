@@ -2,6 +2,8 @@ package org.example.coworkproject.support;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jayway.jsonpath.JsonPath;
+import org.example.coworkproject.entity.Role;
+import org.example.coworkproject.repository.UserRepository;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -32,6 +34,15 @@ public class ApiClient {
                 Map.of("email", email, "password", PASSWORD, "fullName", "Vera Paz"))
                 .andReturn().getResponse().getContentAsString();
         return new Account(((Number) JsonPath.read(body, "$.id")).longValue(), email, JsonPath.read(body, "$.token"));
+    }
+
+    /** Accounts are always born as USER. Promoting one goes through the database, as in create-admin.sh. */
+    public Account registerAdmin(String email, UserRepository users) throws Exception {
+        Account account = register(email);
+        var user = users.findById(account.id()).orElseThrow();
+        user.setRole(Role.ADMIN);
+        users.saveAndFlush(user);
+        return account;
     }
 
     public ResultActions send(HttpMethod method, String path, Account as, Object body) throws Exception {

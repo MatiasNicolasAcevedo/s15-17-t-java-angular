@@ -1,16 +1,18 @@
 package org.example.coworkproject.service.impl;
 
 import org.example.coworkproject.entity.ReservationEntity;
+import org.example.coworkproject.entity.Role;
 import org.example.coworkproject.entity.UserEntity;
 import org.example.coworkproject.entity.WorkspaceEntity;
 import org.example.coworkproject.exception.CapacityException;
 import org.example.coworkproject.exception.InvalidTimeException;
-import org.example.coworkproject.exception.MyException;
+import org.example.coworkproject.exception.ObjectNotFoundException;
 import org.example.coworkproject.exception.OutsideOperatingHoursException;
 import org.example.coworkproject.repository.ReservationRepository;
 import org.example.coworkproject.repository.UserRepository;
 import org.example.coworkproject.repository.WorkspaceRepository;
 import org.example.coworkproject.service.ReservationService;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -37,7 +39,7 @@ public class ReservationServiceImpl implements ReservationService {
     public boolean isAvailable(Long id_workspace, LocalDateTime startTime, LocalDateTime endTime) {
 
         WorkspaceEntity workspace = workspaceRepository.findById(id_workspace)
-                        .orElseThrow(() -> new IllegalArgumentException("It wasn't possible to find a workspace with the ID: " + id_workspace));
+                        .orElseThrow(() -> new ObjectNotFoundException("No encontramos ese espacio."));
 
         List<ReservationEntity> overlappingReservations = reservationRepository.findByWorkspaceAndEndTimeAfterAndStartTimeBefore(workspace, startTime, endTime);
         return overlappingReservations.isEmpty();
@@ -47,10 +49,10 @@ public class ReservationServiceImpl implements ReservationService {
     public ReservationEntity createReservation(Long id_workspace, Long id_user, LocalDateTime startTime, LocalDateTime endTime, int numberOfPeople) {
 
         WorkspaceEntity workspace = workspaceRepository.findById(id_workspace)
-                .orElseThrow(() -> new IllegalArgumentException("It wasn't possible to find a workspace with the ID: " + id_workspace));
+                .orElseThrow(() -> new ObjectNotFoundException("No encontramos ese espacio."));
 
         UserEntity user = userRepository.findById(id_user)
-                .orElseThrow(() -> new IllegalArgumentException("It wasn't possible to find a user with the ID: " + id_user));
+                .orElseThrow(() -> new ObjectNotFoundException("No encontramos ese usuario."));
 
         List<ReservationEntity> existingReservations = reservationRepository.findByWorkspaceAndEndTimeAfterAndStartTimeBefore(
                 workspace, startTime, endTime);
@@ -58,20 +60,16 @@ public class ReservationServiceImpl implements ReservationService {
         int totalPeople = existingReservations.stream().mapToInt(ReservationEntity::getNumberOfPeople).sum();
 
         if (totalPeople + numberOfPeople > workspace.getCapacity()) {
-            throw new CapacityException("Not enough capacity for the requested number of people");
+            throw new CapacityException("No quedan lugares para esa cantidad de personas en ese horario.");
         }
 
         if (startTime.isAfter(endTime) || startTime.isEqual(endTime)) {
-            throw new InvalidTimeException("Start time must be before end time");
+            throw new InvalidTimeException("La hora de inicio tiene que ser anterior a la de fin.");
         }
 
         if (!isWithinOperatingHours(workspace, startTime, endTime)) {
-            throw new OutsideOperatingHoursException("The reservation time is outside the workspace operating hours");
+            throw new OutsideOperatingHoursException("El espacio está cerrado en ese horario.");
         }
-
-//        if (!isAvailable(id_workspace, startTime, endTime)) {
-//            throw new OverlappingReservationException("The workspace is not available on the requested date");
-//        }
 
         ReservationEntity reservation = new ReservationEntity(workspace, startTime, endTime, user, numberOfPeople);
         reservation.setPrice(calculatePrice(workspace, startTime, endTime));
@@ -113,7 +111,7 @@ public class ReservationServiceImpl implements ReservationService {
     public List<ReservationEntity> getReservationsByUser(Long id_user) {
 
         UserEntity user = userRepository.findById(id_user)
-                .orElseThrow(() -> new IllegalArgumentException("It wasn't possible to find a user with the ID:" + id_user));
+                .orElseThrow(() -> new ObjectNotFoundException("No encontramos ese usuario."));
 
         return user.getReservations();
     }
@@ -125,29 +123,32 @@ public class ReservationServiceImpl implements ReservationService {
     }
 
     @Override
-    public ReservationEntity deleteReservation(Long id_reservation) {
+    public ReservationEntity deleteReservation(Long id_reservation, UserEntity requester) {
 
-        ReservationEntity reservation = reservationRepository.findById(id_reservation).orElse(null);
-
-        if (reservation != null) {
-            reservationRepository.delete(reservation);
-            return reservation;
-        } else {
-            System.out.println("It wasn't possible to find a reservation with the ID: " + id_reservation);
-            return null;
+        ReservationEntity reservation = find(id_reservation);
+        if (!isOwner(reservation, requester)) {
+            throw new AccessDeniedException("Not the owner of the reservation");
         }
+        reservationRepository.delete(reservation);
+        return reservation;
     }
 
     @Override
-    public ReservationEntity findReservationById(Long id_reservation) {
+    public ReservationEntity findReservationById(Long id_reservation, UserEntity requester) {
 
-        ReservationEntity reservation = reservationRepository.findById(id_reservation).orElse(null);
-
-        if (reservation != null) {
-            return reservation;
-        } else {
-            System.out.println("It wasn't possible to find a reservation with the ID: " + id_reservation);
-            return null;
+        ReservationEntity reservation = find(id_reservation);
+        if (!isOwner(reservation, requester) && requester.getRole() != Role.ADMIN) {
+            throw new AccessDeniedException("Not the owner of the reservation");
         }
+        return reservation;
+    }
+
+    private ReservationEntity find(Long id_reservation) {
+        return reservationRepository.findById(id_reservation)
+                .orElseThrow(() -> new ObjectNotFoundException("No encontramos esa reserva."));
+    }
+
+    private static boolean isOwner(ReservationEntity reservation, UserEntity user) {
+        return reservation.getUser() != null && reservation.getUser().getId_user() == user.getId_user();
     }
 }

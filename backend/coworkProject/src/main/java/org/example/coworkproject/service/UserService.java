@@ -1,19 +1,21 @@
 package org.example.coworkproject.service;
 
-
-import java.io.IOException;
 import org.example.coworkproject.dto.request.ChangePasswordRequestDTO;
 import org.example.coworkproject.dto.response.UserResponseDTO;
-import org.example.coworkproject.exception.MyException;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 
 public interface UserService {
 
-    UserResponseDTO changeUserPassword(Long id_user, ChangePasswordRequestDTO changePasswordRequestDTO) throws MyException;
+    UserResponseDTO changeUserPassword(Long id_user, ChangePasswordRequestDTO request);
+
     List<UserResponseDTO> getAllUsers();
+
     UserResponseDTO findUserById(Long id_user);
+
     UserResponseDTO updateUser(Long id_user, String fullName, MultipartFile profilePicture) throws IOException;
+
     UserResponseDTO deleteUser(Long id_user);
 }

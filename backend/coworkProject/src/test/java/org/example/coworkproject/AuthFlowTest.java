@@ -11,6 +11,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
+import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -36,12 +37,12 @@ class AuthFlowTest {
 
     @Test
     void registerStoresTheUserWithAHashedPassword() throws Exception {
-        register(EMAIL).andExpect(status().isOk())
+        register(EMAIL).andExpect(status().isCreated())
                 .andExpect(jsonPath("$.email").value(EMAIL))
                 .andExpect(jsonPath("$.token").isNotEmpty())
                 .andExpect(jsonPath("$.password").doesNotExist());
 
-        var saved = users.findUserByEmail(EMAIL).orElseThrow();
+        var saved = users.findUserByEmailIgnoreCase(EMAIL).orElseThrow();
         assertThat(saved.getPassword()).isNotEqualTo(PASSWORD);
         assertThat(encoder.matches(PASSWORD, saved.getPassword())).isTrue();
     }
@@ -64,25 +65,56 @@ class AuthFlowTest {
     void wrongPasswordIsUnauthorized() throws Exception {
         register(EMAIL);
 
-        login(EMAIL, "OtraClave1!").andExpect(status().isUnauthorized());
+        String wrongPassword = login(EMAIL, "OtraClave1!").andExpect(status().isUnauthorized())
+                .andReturn().getResponse().getContentAsString();
+        String unknownEmail = login("nadie@example.com", PASSWORD).andExpect(status().isUnauthorized())
+                .andReturn().getResponse().getContentAsString();
+
+        // The answer must not tell which emails have an account
+        assertThat(unknownEmail).isEqualTo(wrongPassword);
+    }
+
+    @Test
+    void emailIsUniqueWhateverItsCase() throws Exception {
+        register(EMAIL);
+
+        register("Vera@Example.com").andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Ya hay una cuenta con ese email."));
+        login("VERA@example.com", PASSWORD).andExpect(status().isOk());
+    }
+
+    @Test
+    void acceptsNamesWithAccents() throws Exception {
+        for (String name : List.of("Íñigo Muñoz", "Zoë O'Brien", "Ana-María Güemes")) {
+            register("p" + name.hashCode() + "@example.com", name).andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.fullName").value(name));
+        }
+        register("otro@example.com", "<b>Vera</b>").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.fullName").isNotEmpty());
     }
 
     @Test
     void weakPasswordIsRejected() throws Exception {
         mvc.perform(post("/v1/api/auth/register").contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(Map.of("email", EMAIL, "password", "corta", "fullName", "Vera"))))
-                .andExpect(status().isBadRequest());
-        assertThat(users.existsByEmail(EMAIL)).isFalse();
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.password").isNotEmpty())
+                .andExpect(jsonPath("$.errors.email").doesNotExist());
+        assertThat(users.existsByEmailIgnoreCase(EMAIL)).isFalse();
     }
 
     @Test
     void protectedEndpointRejectsAnonymousRequests() throws Exception {
-        mvc.perform(get("/v1/api/workspace/listOfWorkspaces")).andExpect(status().is4xxClientError());
+        mvc.perform(get("/v1/api/workspace/listOfWorkspaces")).andExpect(status().isUnauthorized());
     }
 
     private ResultActions register(String email) throws Exception {
+        return register(email, "Vera Paz");
+    }
+
+    private ResultActions register(String email, String fullName) throws Exception {
         return mvc.perform(post("/v1/api/auth/register").contentType(MediaType.APPLICATION_JSON)
-                .content(json.writeValueAsString(Map.of("email", email, "password", PASSWORD, "fullName", "Vera Paz"))));
+                .content(json.writeValueAsString(Map.of("email", email, "password", PASSWORD, "fullName", fullName))));
     }
 
     private ResultActions login(String email, String password) throws Exception {

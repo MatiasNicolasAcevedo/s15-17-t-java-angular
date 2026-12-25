@@ -1,121 +1,86 @@
 package org.example.coworkproject.service.impl;
 
-import java.io.IOException;
-import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.example.coworkproject.dto.request.ChangePasswordRequestDTO;
+import org.example.coworkproject.dto.request.RegisterRequestDTO;
 import org.example.coworkproject.dto.response.UserResponseDTO;
 import org.example.coworkproject.entity.UserEntity;
-import org.example.coworkproject.exception.MyException;
+import org.example.coworkproject.exception.InvalidFieldException;
+import org.example.coworkproject.exception.ObjectNotFoundException;
 import org.example.coworkproject.helper.ImageHelper;
 import org.example.coworkproject.mapper.UserMapper;
 import org.example.coworkproject.repository.UserRepository;
 import org.example.coworkproject.service.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
 
-    @Autowired
-    private UserRepository userRepository;
-    @Autowired
-    private UserMapper userMapper;
-    @Autowired
-    private PasswordEncoder passwordEncoder;
-    @Autowired
-    private ImageHelper imageHelper;
+    private static final int MAX_NAME = 50;
 
+    private final UserRepository userRepository;
+    private final UserMapper userMapper;
+    private final PasswordEncoder passwordEncoder;
+    private final ImageHelper imageHelper;
 
     @Override
-    public UserResponseDTO changeUserPassword(Long id_user, @Valid ChangePasswordRequestDTO changePasswordRequestDTO) throws MyException {
-
-        String password = changePasswordRequestDTO.getPassword();
-        validatePassword(password);
-
-        UserEntity user = userRepository.findById(id_user).orElse(null);
-
-        if (user != null) {
-            if (passwordEncoder.matches(password, user.getPassword())) {
-                System.out.println("New password must be different from the old one.");
-                return null;
-            }
-
-            String newPasswordEncoded = passwordEncoder.encode(password);
-            user.setPassword(newPasswordEncoded);
-
-            UserEntity savedUser = userRepository.save(user);
-
-            return userMapper.userToUserResponseDTO(savedUser);
-        } else {
-            return null;
+    public UserResponseDTO changeUserPassword(Long id_user, ChangePasswordRequestDTO request) {
+        UserEntity user = find(id_user);
+        if (!passwordEncoder.matches(request.currentPassword(), user.getPassword())) {
+            throw new InvalidFieldException("currentPassword", "No es tu contraseña actual.");
         }
+        if (request.password().equals(request.currentPassword())) {
+            throw new InvalidFieldException("password", "Elegí una contraseña distinta de la actual.");
+        }
+        user.setPassword(passwordEncoder.encode(request.password()));
+        return userMapper.userToUserResponseDTO(userRepository.save(user));
     }
 
     @Override
     public List<UserResponseDTO> getAllUsers() {
-
-        List<UserEntity> users = userRepository.findAll();
-        return userMapper.toUserResponseListDTO(users);
+        return userMapper.toUserResponseListDTO(userRepository.findAll());
     }
 
     @Override
     public UserResponseDTO findUserById(Long id_user) {
-
-        UserEntity user = userRepository.findById(id_user).orElse(null);
-
-        if (user != null) {
-            return userMapper.userToUserResponseDTO(user);
-        } else {
-            System.out.println("It wasn't possible to find a user with the ID: " + id_user);
-            return null;
-        }
+        return userMapper.userToUserResponseDTO(find(id_user));
     }
 
     @Override
     public UserResponseDTO updateUser(Long id_user, String fullName, MultipartFile profilePicture) throws IOException {
-
-        UserEntity user = userRepository.findById(id_user).orElseThrow(() -> new RuntimeException("User not found"));
-
-        if (fullName != null && !fullName.isEmpty()) {
-            user.setFullName(fullName);
+        UserEntity user = find(id_user);
+        if (StringUtils.hasText(fullName)) {
+            String name = fullName.strip();
+            if (name.length() > MAX_NAME) {
+                throw new InvalidFieldException("fullName", "El nombre no puede tener más de 50 caracteres.");
+            }
+            if (!name.matches(RegisterRequestDTO.NAME_PATTERN)) {
+                throw new InvalidFieldException("fullName", RegisterRequestDTO.NAME_MESSAGE);
+            }
+            user.setFullName(name);
         }
-
         if (profilePicture != null && !profilePicture.isEmpty()) {
-            String photoUrl = imageHelper.save(profilePicture);
-            user.setProfilePicture(photoUrl);
+            user.setProfilePicture(imageHelper.save(profilePicture));
         }
+        return userMapper.userToUserResponseDTO(userRepository.save(user));
+    }
 
-        userRepository.save(user);
-
+    @Override
+    public UserResponseDTO deleteUser(Long id_user) {
+        UserEntity user = find(id_user);
+        userRepository.delete(user);
         return userMapper.userToUserResponseDTO(user);
     }
 
-
-    /*
-    Este método tal vez cambiaría un poco si se relaciona
-    con la entidad Images.
-     */
-    @Override
-    public UserResponseDTO deleteUser(Long id_user) {
-
-        UserEntity user = userRepository.findById(id_user).orElse(null);
-
-        if (user != null) {
-            userRepository.delete(user);
-            return userMapper.userToUserResponseDTO(user);
-        } else {
-            System.out.println("It wasn't possible to find a user with the ID: " + id_user);
-            return null;
-        }
-    }
-
-    public void validatePassword(CharSequence password) throws MyException {
-        if (password == null || password.toString().trim().isEmpty()) {
-            throw new MyException("Password can't be null or empty.");
-        }
+    private UserEntity find(Long id_user) {
+        return userRepository.findById(id_user)
+                .orElseThrow(() -> new ObjectNotFoundException("No encontramos ese usuario."));
     }
 }

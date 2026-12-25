@@ -34,13 +34,12 @@ describe("session", () => {
   });
 
   it("goes back to the page that asked for the session", async () => {
-    server.use(http.get(`${API}/workspaces/3`, () => new HttpResponse(null, { status: 404 })));
-    open("/reservation/3");
+    open("/reservas/K7M2QX");
     expect(window.location.pathname).toBe("/login");
 
     await logIn();
 
-    await waitFor(() => expect(window.location.pathname).toBe("/reservation/3"));
+    await waitFor(() => expect(window.location.pathname).toBe("/reservas/K7M2QX"));
   });
 
   it("explains a rejected login and stays there", async () => {

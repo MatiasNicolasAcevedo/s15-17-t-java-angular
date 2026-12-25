@@ -1,13 +1,3 @@
-export interface PaymentModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  peopleCount: number;
-  startTime: Date;
-  endTime: Date;
-  selectedDay: Date;
-  pricePerHour: number;
-}
-
 export interface UserI {
   id_user: number;
   email: string;
@@ -38,15 +28,4 @@ export interface FormattedWorkspace2 {
   description: string;
   price: string;
   reservationDate: Date;
-}
-export type WorkspaceDetail = Workspace;
-
-export interface PaymentModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  peopleCount: number;
-  startTime: Date;
-  endTime: Date;
-  selectedDay: Date;
-  pricePerHour: number;
 }

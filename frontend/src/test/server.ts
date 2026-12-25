@@ -1,6 +1,6 @@
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import type { Space } from "../types/Space";
+import type { Reservation, Space } from "../types/Space";
 
 export const API = "http://api.test/v1/api";
 
@@ -21,6 +21,21 @@ export const roble: Space = {
   images: ["/spaces/casa-roble-1.svg", "/spaces/casa-roble-2.svg"],
 };
 
+/** Booked by Vera for the only day that the tests use. */
+export const booking: Reservation = {
+  id: 40,
+  code: "K7M2QX",
+  workspace: { id: 1, name: roble.name, city: roble.city, address: roble.address, image: roble.images[0] },
+  startTime: "2026-12-28T09:00:00",
+  endTime: "2026-12-28T10:00:00",
+  numberOfPeople: 2,
+  hourlyPrice: 3200,
+  total: 6400,
+  status: "CONFIRMED",
+  createdAt: "2026-12-25T18:30:00Z",
+  cancellable: true,
+};
+
 export const page = (items: Space[]) => ({ items, page: 0, size: 50, total: items.length });
 
 export const server = setupServer(
@@ -28,6 +43,9 @@ export const server = setupServer(
   http.get(`${API}/user/getUserById/7`, () => HttpResponse.json(vera)),
   http.get(`${API}/workspaces`, () => HttpResponse.json(page([roble]))),
   http.get(`${API}/workspaces/cities`, () => HttpResponse.json(["Córdoba", "Rosario"])),
+  http.get(`${API}/workspaces/1`, () => HttpResponse.json(roble)),
+  http.post(`${API}/reservations`, () => HttpResponse.json(booking, { status: 201 })),
+  http.get(`${API}/reservations/mine`, () => HttpResponse.json([booking])),
   http.get(`${API}/workspaces/1/availability`, () =>
     HttpResponse.json([
       { start: "08:00:00", end: "08:30:00", freeSeats: 12 },

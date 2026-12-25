@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { LuSearch } from "react-icons/lu";
 import { useNavigate } from "react-router";
 import { MAX_DAYS_AHEAD, toDay } from "../lib/format";
+import { setOrDelete } from "../lib/params";
 import { useRequest } from "../lib/useRequest";
 import { fetchCities } from "../services/spaces";
 import { button } from "./buttonStyles";
@@ -29,10 +30,12 @@ export default function SearchForm({ initial }: { initial?: URLSearchParams }) {
   const options = city && !cities.includes(city) ? [city, ...cities] : cities;
 
   const search = (fields: SearchFields) => {
-    const params = new URLSearchParams();
-    if (fields.city) params.set("city", fields.city);
-    if (fields.date) params.set("date", fields.date);
-    if (Number(fields.people) > 1) params.set("people", fields.people);
+    // The other filters stay
+    const params = new URLSearchParams(initial);
+    params.delete("page");
+    setOrDelete(params, "city", fields.city);
+    setOrDelete(params, "date", fields.date);
+    setOrDelete(params, "people", Number(fields.people) > 1 ? fields.people : "");
     void navigate(`/espacios?${params}`);
   };
 

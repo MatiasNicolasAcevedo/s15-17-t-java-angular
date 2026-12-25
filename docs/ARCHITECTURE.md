@@ -127,16 +127,16 @@ Prefijo `/v1/api`. Públicos: `/auth/*`, `GET /workspaces/**`, `/render/health`,
 
 | Endpoint | Pantalla que lo usa |
 |---|---|
-| `POST /auth/register` | `/register` (`views/RegisterView`) |
-| `POST /auth/login` | `/login` (`views/LoginView`) |
+| `POST /auth/register` | `/register` (`pages/register`) |
+| `POST /auth/login` | `/login` (`pages/login`) |
 | `GET /user/getUserById/{id}` | todas (carga de usuario en `AuthProvider`) |
 | `PUT /user/updateUser/{id}` (multipart) | `/editProfile/:id` — ⚠️ el front manda JSON |
 | `PUT /user/changeUserPassword/{id}`, `DELETE /user/deleteUser/{id}`, `GET /user/listOfUsers` | ninguna |
-| `GET /workspaces?city=&q=&amenities=&maxPrice=&date=&people=&page=&size=` | `/dashboard`, sin filtros todavía (T-024) |
-| `GET /workspaces/cities` | ninguna todavía (T-023) |
-| `GET /workspaces/{id}` | `/reservation/:id` |
+| `GET /workspaces?city=&q=&amenities=&maxPrice=&date=&people=&page=&size=` | `/` y `/espacios`; cada filtro queda en la dirección |
+| `GET /workspaces/cities` | `/` y `/espacios` |
+| `GET /workspaces/{id}` | `/espacios/:id` y `/espacios/:id/reservar` |
 | `POST /workspaces`, `PUT` y `DELETE /workspaces/{id}`, `POST /workspaces/{id}/images` (`ADMIN`) | ninguna todavía (T-026) |
-| `GET /workspaces/{id}/availability?date=` (público), `POST /reservations`, `GET /reservations/mine`, `DELETE /reservations/{id}` | ninguna todavía (T-024 y T-025). Reglas: [spec](specs/reservations.md) |
+| `GET /workspaces/{id}/availability?date=` (público), `POST /reservations`, `GET /reservations/mine`, `DELETE /reservations/{id}` | franja en `/espacios/:id`, confirmación en `/espacios/:id/reservar` y pase en `/reservas/:code`; cancelar llega con T-025. Reglas: [spec](specs/reservations.md) |
 | `GET /admin/reservations?date=` | ninguna todavía (T-026) |
 | `GET /render/health` | health checks (compose, dev.sh) |
 

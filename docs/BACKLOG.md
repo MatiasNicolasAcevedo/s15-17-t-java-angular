@@ -4,7 +4,7 @@
 
 ## En revisión
 
-- [T-023](tasks/T-023-design-system.md) · Diseño nuevo: base visual, inicio, ingreso y registro (PR 10)
+- [T-024](tasks/T-024-explore-and-book.md) · Explorar, ver un espacio y reservar (PR 11)
 
 ## Iteración 1 · Base segura
 
@@ -16,7 +16,6 @@ Terminada.
 
 | Tarea | Qué resuelve | Depende de |
 |---|---|---|
-| [T-024](tasks/T-024-explore-and-book.md) | Explorar, ver un espacio y reservar | T-022, T-023 |
 | [T-025](tasks/T-025-my-bookings.md) | Mis reservas y perfil | T-024 |
 | [T-031](tasks/T-031-reviews.md) | Opiniones reales de quien ya fue | T-025 |
 | [T-026](tasks/T-026-admin-panel.md) | Panel de administración de espacios | T-024 |
@@ -47,6 +46,7 @@ Terminada.
 
 ## Hecho
 
+- [T-023](tasks/T-023-design-system.md) · Diseño nuevo: base visual, inicio, ingreso y registro (PR 10)
 - [T-022](tasks/T-022-catalog-api.md) · API de espacios con búsqueda y datos de demo (PR 9)
 - [T-021](tasks/T-021-reservations-api.md) · API de reservas: disponibilidad, precio y cancelación (PR 8)
 - [T-020](tasks/T-020-spring-boot-4.md) · Spring Boot 4, Java 21 y migraciones con Flyway (PR 7)

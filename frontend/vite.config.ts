@@ -14,7 +14,7 @@ export default defineConfig({
       exclude: ["src/test/**", "src/main.tsx", "src/**/*.d.ts"],
       reporter: ["text-summary", "json-summary"],
       // Trinquete: se sube cuando la cobertura crece, nunca se baja
-      thresholds: { lines: 84 },
+      thresholds: { lines: 95 },
     },
   },
 });

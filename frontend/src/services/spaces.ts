@@ -8,3 +8,5 @@ export const fetchCities = (signal?: AbortSignal) => request<string[]>("/workspa
 
 export const fetchAvailability = (id: number, day: string, signal?: AbortSignal) =>
   request<Slot[]>(`/workspaces/${id}/availability?date=${day}`, { signal });
+
+export const fetchSpace = (id: string, signal?: AbortSignal) => request<Space>(`/workspaces/${id}`, { signal });

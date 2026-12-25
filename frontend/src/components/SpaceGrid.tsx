@@ -12,9 +12,10 @@ interface SpaceGridProps {
   expected: number;
   /** The level of the names, one below the title of the section. */
   heading: "h2" | "h3";
+  search?: string;
 }
 
-export default function SpaceGrid({ spaces, error, onRetry, expected, heading }: SpaceGridProps) {
+export default function SpaceGrid({ spaces, error, onRetry, expected, heading, search }: SpaceGridProps) {
   if (error)
     return (
       <div className="flex flex-col items-start gap-4">
@@ -25,9 +26,9 @@ export default function SpaceGrid({ spaces, error, onRetry, expected, heading }:
       </div>
     );
   return (
-    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-busy={!spaces}>
+    <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3" aria-busy={!spaces}>
       {spaces
-        ? spaces.map((space) => <SpaceCard key={space.id} space={space} heading={heading} />)
+        ? spaces.map((space) => <SpaceCard key={space.id} space={space} heading={heading} search={search} />)
         : Array.from({ length: expected }, (_, i) => <SpaceCardSkeleton key={i} />)}
     </div>
   );

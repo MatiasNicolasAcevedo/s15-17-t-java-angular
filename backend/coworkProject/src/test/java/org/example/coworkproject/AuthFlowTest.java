@@ -78,6 +78,19 @@ class AuthFlowTest {
     }
 
     @Test
+    void passwordTooLongForBCryptAnswersTheSame() throws Exception {
+        register(EMAIL);
+        String tooLong = "a".repeat(80);
+
+        String unknownEmail = login("nadie@example.com", tooLong).andExpect(status().isUnauthorized())
+                .andReturn().getResponse().getContentAsString();
+        String knownEmail = login(EMAIL, tooLong).andExpect(status().isUnauthorized())
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(unknownEmail).isEqualTo(knownEmail);
+    }
+
+    @Test
     void emailIsUniqueWhateverItsCase() throws Exception {
         register(EMAIL);
 

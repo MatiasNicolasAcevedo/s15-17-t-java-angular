@@ -33,3 +33,19 @@ export interface Page<T> {
   size: number;
   total: number;
 }
+
+export interface Reservation {
+  id: number;
+  /** What the person shows when they arrive. */
+  code: string;
+  workspace: { id: number; name: string; city: string; address: string; image: string | null };
+  /** Local time of the space, such as «2026-12-28T10:00:00». */
+  startTime: string;
+  endTime: string;
+  numberOfPeople: number;
+  hourlyPrice: number;
+  total: number;
+  status: "CONFIRMED" | "CANCELLED";
+  createdAt: string;
+  cancellable: boolean;
+}

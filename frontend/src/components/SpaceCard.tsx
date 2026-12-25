@@ -5,7 +5,14 @@ import type { Space } from "../types/Space";
 
 const SHOWN = 3;
 
-export default function SpaceCard({ space, heading: Heading }: { space: Space; heading: "h2" | "h3" }) {
+interface SpaceCardProps {
+  space: Space;
+  heading: "h2" | "h3";
+  /** What was asked for in the search, so that the space opens on that day. */
+  search?: string;
+}
+
+export default function SpaceCard({ space, heading: Heading, search = "" }: SpaceCardProps) {
   const rest = space.amenities.length - SHOWN;
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-xl border bg-white">
@@ -20,7 +27,7 @@ export default function SpaceCard({ space, heading: Heading }: { space: Space; h
       <div className="flex flex-1 flex-col gap-1 p-4">
         <Heading className="text-xl">
           {/* The whole card is the link */}
-          <Link to={`/reservation/${space.id}`} className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:-outline-offset-3 focus-visible:after:outline-leaf">
+          <Link to={{ pathname: `/espacios/${space.id}`, search }} className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:-outline-offset-3 focus-visible:after:outline-leaf">
             {space.name}
           </Link>
         </Heading>

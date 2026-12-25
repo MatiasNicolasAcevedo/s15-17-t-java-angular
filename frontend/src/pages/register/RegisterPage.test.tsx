@@ -23,14 +23,14 @@ it("creates the account and goes on to the page that asked for it, already in", 
       return HttpResponse.json({ id: 7, token: "good" }, { status: 201 });
     }),
   );
-  open("/editProfile/7");
+  open("/perfil");
   await userEvent.click(screen.getByRole("link", { name: "Registrate" }));
 
   await fill();
   await submit();
 
   expect(await screen.findByRole("link", { name: "Vera Paz" })).toBeInTheDocument();
-  expect(window.location.pathname).toBe("/editProfile/7");
+  expect(window.location.pathname).toBe("/perfil");
   expect(body).toEqual({ fullName: "Vera Paz", email: vera.email, password: PASSWORD });
 });
 

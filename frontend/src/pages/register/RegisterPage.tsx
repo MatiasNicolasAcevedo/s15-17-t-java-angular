@@ -6,6 +6,7 @@ import AuthLayout from "../../components/AuthLayout";
 import { button } from "../../components/buttonStyles";
 import Field from "../../components/Field";
 import Notice from "../../components/Notice";
+import { nameRules, newPasswordRules, PASSWORD_HINT } from "../../lib/accountRules";
 import { useTitle } from "../../lib/useTitle";
 import { ApiError } from "../../services/http";
 
@@ -16,7 +17,6 @@ interface RegisterFields {
   confirmPassword: string;
 }
 
-const PASSWORD_HINT = "6 caracteres o más, con una mayúscula, un número y uno de estos signos: @ $ ! % * ? &";
 const FROM_SERVER: Path<RegisterFields>[] = ["fullName", "email", "password"];
 
 export default function RegisterPage() {
@@ -47,10 +47,7 @@ export default function RegisterPage() {
           label="Nombre y apellido"
           autoComplete="name"
           error={errors.fullName?.message}
-          {...register("fullName", {
-            required: "Ingresá tu nombre.",
-            maxLength: { value: 50, message: "El nombre no puede tener más de 50 caracteres." },
-          })}
+          {...register("fullName", nameRules)}
         />
         <Field
           id="email"
@@ -72,11 +69,9 @@ export default function RegisterPage() {
           hint={PASSWORD_HINT}
           error={errors.password?.message}
           {...register("password", {
-            required: "Ingresá una contraseña.",
+            ...newPasswordRules,
             // Changing it after repeating it must say that they no longer match
             deps: "confirmPassword",
-            maxLength: { value: 72, message: "La contraseña no puede tener más de 72 caracteres." },
-            pattern: { value: /^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$/, message: `Usá ${PASSWORD_HINT}` },
           })}
         />
         <Field

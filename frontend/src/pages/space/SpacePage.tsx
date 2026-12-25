@@ -1,6 +1,7 @@
 import { LuArrowLeft, LuClock, LuMapPin, LuUsers } from "react-icons/lu";
 import { Link, useParams, useSearchParams } from "react-router";
 import PageState from "../../components/PageState";
+import Picture from "../../components/Picture";
 import { AMENITIES } from "../../lib/amenities";
 import { formatOpenDays, formatTime, seats } from "../../lib/format";
 import { useRequest } from "../../lib/useRequest";
@@ -41,7 +42,7 @@ export default function SpacePage() {
       </ul>
 
       <div className="mb-8 grid items-start gap-6 lg:grid-cols-[3fr_2fr] lg:gap-10">
-        <img src={space.images[0]} alt={`Plano de ${space.name}, visto desde arriba`} className="aspect-4/3 w-full rounded-xl bg-wood-200 object-cover" />
+        <Picture path={space.images[0]} alt={`${space.name} por dentro`} className="aspect-4/3 w-full rounded-xl" />
         <div>
           <p className="text-lg">{space.description}</p>
           <h2 className="mt-7 mb-3 text-xl">Qué incluye</h2>
@@ -56,7 +57,7 @@ export default function SpacePage() {
             })}
           </ul>
           {space.images[1] && (
-            <img src={space.images[1]} alt="" className="mt-7 hidden aspect-2/1 w-full rounded-xl bg-wood-200 object-cover lg:block" />
+            <Picture path={space.images[1]} alt="" className="mt-7 hidden aspect-2/1 w-full rounded-xl lg:block" />
           )}
         </div>
       </div>

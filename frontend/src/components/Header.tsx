@@ -50,11 +50,12 @@ export default function Header() {
         </Link>
         {isAuthenticated ? (
           <>
-            {user && (
-              <NavLink to={`/editProfile/${user.id_user}`} className={item}>
-                {user.fullName}
-              </NavLink>
-            )}
+            <NavLink to="/reservas" className={item}>
+              Mis reservas
+            </NavLink>
+            <NavLink to="/perfil" className={item}>
+              {user?.fullName ?? "Perfil"}
+            </NavLink>
             <button type="button" onClick={logout} className={`${button.secondary} md:ml-2`}>
               Cerrar sesión
             </button>

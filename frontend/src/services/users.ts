@@ -1,4 +1,4 @@
-import type { UserI } from "../types/Types";
+import type { User } from "../types/User";
 import { request } from "./http";
 
 export interface SessionResponse {
@@ -17,4 +17,15 @@ export const registerUser = async (email: string, password: string, fullName: st
   return { token, id_user: id };
 };
 
-export const fetchUser = (id: string) => request<UserI>(`/user/getUserById/${id}`);
+export const fetchUser = (id: string) => request<User>(`/user/getUserById/${id}`);
+
+/** Only what comes is changed. */
+export const updateUser = (id: number, { fullName, photo }: { fullName?: string; photo?: File }) => {
+  const body = new FormData();
+  if (fullName) body.set("fullName", fullName);
+  if (photo) body.set("profilePicture", photo);
+  return request<User>(`/user/updateUser/${id}`, { method: "PUT", body });
+};
+
+export const changePassword = (id: number, currentPassword: string, password: string) =>
+  request<User>(`/user/changeUserPassword/${id}`, { method: "PUT", body: { currentPassword, password } });

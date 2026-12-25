@@ -65,9 +65,9 @@ describe("session", () => {
 
   it("closes an expired session and asks to log in", async () => {
     session.save({ token: "old", userId: "7" });
-    server.use(http.get(`${API}/workspaces`, () => new HttpResponse(null, { status: 401 })));
+    server.use(http.get(`${API}/reservations/mine`, () => new HttpResponse(null, { status: 401 })));
 
-    open("/editProfile/7");
+    open("/reservas");
 
     expect(await screen.findByRole("button", { name: "Ingresar" })).toBeInTheDocument();
     expect(session.read()).toBeNull();
@@ -75,7 +75,7 @@ describe("session", () => {
 
   it("logs out", async () => {
     session.save({ token: "good", userId: "7" });
-    open("/editProfile/7");
+    open("/perfil");
     await screen.findByRole("link", { name: "Vera Paz" });
 
     await userEvent.click(screen.getByRole("button", { name: "Cerrar sesión" }));

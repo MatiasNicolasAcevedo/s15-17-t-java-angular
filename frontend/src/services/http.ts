@@ -2,6 +2,9 @@ import { session } from "./session";
 
 const API_URL = (import.meta.env.VITE_API_URL ?? "http://localhost:8080/v1/api").replace(/\/$/, "");
 
+/** An uploaded picture comes as a path of the API; a drawing of the demo, as one of this site. */
+export const pictureUrl = (path: string) => (path.startsWith("/v1/api/") ? new URL(path, API_URL).href : path);
+
 /** `status` 0 means the server could not be reached. */
 export class ApiError extends Error {
   readonly status: number;

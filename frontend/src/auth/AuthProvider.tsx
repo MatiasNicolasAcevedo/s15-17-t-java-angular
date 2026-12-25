@@ -2,12 +2,12 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import { onSessionExpired } from "../services/http";
 import { session } from "../services/session";
 import { fetchUser, loginUser, registerUser, type SessionResponse } from "../services/users";
-import type { UserI } from "../types/Types";
+import type { User } from "../types/User";
 import { AuthContext } from "./useAuth";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [current, setCurrent] = useState(session.read);
-  const [user, setUser] = useState<UserI | null>(null);
+  const [user, setUser] = useState<User | null>(null);
 
   const logout = useCallback(() => {
     session.clear();
@@ -43,7 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [enter]);
 
   const value = useMemo(
-    () => ({ isAuthenticated: current !== null, user, login, register, logout }),
+    () => ({ isAuthenticated: current !== null, user, setUser, login, register, logout }),
     [current, user, login, register, logout],
   );
 

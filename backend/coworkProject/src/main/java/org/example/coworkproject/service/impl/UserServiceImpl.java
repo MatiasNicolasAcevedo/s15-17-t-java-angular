@@ -13,6 +13,7 @@ import org.example.coworkproject.repository.UserRepository;
 import org.example.coworkproject.service.UserService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -54,6 +55,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional(rollbackFor = IOException.class)
     public UserResponseDTO updateUser(Long id_user, String fullName, MultipartFile profilePicture) throws IOException {
         UserEntity user = find(id_user);
         if (StringUtils.hasText(fullName)) {
@@ -67,15 +69,19 @@ public class UserServiceImpl implements UserService {
             user.setFullName(name);
         }
         if (profilePicture != null && !profilePicture.isEmpty()) {
+            String previous = user.getProfilePicture();
             user.setProfilePicture(imageHelper.save(profilePicture));
+            imageHelper.delete(previous);
         }
         return userMapper.userToUserResponseDTO(userRepository.save(user));
     }
 
     @Override
+    @Transactional
     public UserResponseDTO deleteUser(Long id_user) {
         UserEntity user = find(id_user);
         userRepository.delete(user);
+        imageHelper.delete(user.getProfilePicture());
         return userMapper.userToUserResponseDTO(user);
     }
 

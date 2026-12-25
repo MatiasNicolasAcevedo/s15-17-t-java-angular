@@ -7,14 +7,14 @@ import HomePage from "./pages/home/HomePage";
 import LoginPage from "./pages/login/LoginPage";
 import NotFoundPage from "./pages/notFound/NotFoundPage";
 import PassPage from "./pages/pass/PassPage";
+import ProfilePage from "./pages/profile/ProfilePage";
 import RegisterPage from "./pages/register/RegisterPage";
+import ReservationsPage from "./pages/reservations/ReservationsPage";
 import SpacePage from "./pages/space/SpacePage";
 import SpacesPage from "./pages/spaces/SpacesPage";
 import TermsPage from "./pages/terms/TermsPage";
-import EditProfile from "./pages/editProfile/EditProfile";
 import { AuthProvider } from "./auth/AuthProvider";
 import { ProtectedRoute, UnauthenticatedRoute } from "./auth/RouteGuards";
-import { ToastContainer } from 'react-toastify';
 
 function App() {
   return (
@@ -32,21 +32,11 @@ function App() {
           <Route path="/espacios/:id" element={<SpacePage />} />
           <Route path="/espacios/:id/reservar" element={<ProtectedRoute element={<BookPage />} />} />
           <Route path="/reservas/:code" element={<ProtectedRoute element={<PassPage />} />} />
-          <Route path="/editProfile/:id" element={<ProtectedRoute element={<EditProfile />} />} />
+          <Route path="/reservas" element={<ProtectedRoute element={<ReservationsPage />} />} />
+          <Route path="/perfil" element={<ProtectedRoute element={<ProfilePage />} />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
         <Footer />
-        <ToastContainer 
-          position="bottom-right"
-          autoClose={5000}
-          hideProgressBar={false}
-          newestOnTop={false}
-          closeOnClick
-          rtl={false}
-          pauseOnFocusLoss
-          draggable
-          pauseOnHover
-        />
       </Router>
     </AuthProvider>
   );

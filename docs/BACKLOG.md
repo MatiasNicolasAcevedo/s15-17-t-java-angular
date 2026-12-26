@@ -43,6 +43,7 @@ Terminada.
 - Cerrar las sesiones abiertas al cambiar la contraseña
 - Límite de intentos de login, si se publica el back
 - Volver a pedir las ciudades del buscador si la primera vez fallaron
+- Quitar los metadatos de las fotos subidas: pueden incluir la ubicación
 - Recordatorios por correo
 
 ## Hecho

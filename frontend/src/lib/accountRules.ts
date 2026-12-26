@@ -9,5 +9,6 @@ export const newPasswordRules = {
 
 export const nameRules = {
   required: "Ingresá tu nombre.",
+  validate: (name: string) => name.trim() !== "" || "Ingresá tu nombre.",
   maxLength: { value: 50, message: "El nombre no puede tener más de 50 caracteres." },
 };

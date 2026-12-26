@@ -39,7 +39,7 @@ export default function PasswordForm({ user }: { user: User }) {
   };
 
   return (
-    <form noValidate aria-labelledby="password-title" onSubmit={(event) => void handleSubmit(submit)(event)} className="grid gap-5">
+    <form noValidate aria-labelledby="password-title" onSubmit={(event) => void handleSubmit(submit, () => setSaved(false))(event)} className="grid gap-5">
       <h2 id="password-title" className="text-2xl">
         Cambiar la contraseña
       </h2>

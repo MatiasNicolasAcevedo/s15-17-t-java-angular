@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { LuCalendarPlus } from "react-icons/lu";
 import { Link, useLocation, useParams } from "react-router";
 import { button } from "../../components/buttonStyles";
@@ -27,7 +27,7 @@ export default function PassPage() {
 
   // After booking or cancelling, screen readers must hear that it worked
   const [cancelled, setCancelled] = useState(false);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if ((isNew || cancelled) && reservation) title.current?.focus();
   }, [isNew, cancelled, reservation]);
 

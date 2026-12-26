@@ -1,10 +1,10 @@
 # Estado del proyecto
 
-_Actualizado: 2026-12-25 · explorar y reservar (T-024)_
+_Actualizado: 2026-12-25 · mis reservas y perfil (T-025)_
 
 ## Próximo paso exacto
 
-Primera tarea de [BACKLOG](BACKLOG.md) sin PR: [T-025](tasks/T-025-my-bookings.md), mis reservas y perfil. Piezas y reglas visuales: [DESIGN](DESIGN.md).
+Primera tarea de [BACKLOG](BACKLOG.md) sin PR: [T-031](tasks/T-031-reviews.md), opiniones reales. Piezas y reglas visuales: [DESIGN](DESIGN.md).
 
 Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y seguí con la primera tarea del Backlog».
 
@@ -14,7 +14,7 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y seguí
 |---|---|---|
 | `verify.sh` | ✅ | 2026-12-25: back 67 tests, 95,9 % de líneas; front 51 tests, 98,6 %, lint y build |
 | Seguridad | ✅ | secreto fuera del código (T-001) y permisos por dueño y rol ([ADR 0002](adr/0002-authorization-model.md)); el deploy viejo sigue con el secreto público (T-011) |
-| Recorrido principal | 🟡 | buscar, elegir horario, reservar y ver el pase funcionan (T-024); faltan mis reservas (T-025) y el panel (T-026) |
+| Recorrido principal | 🟡 | buscar, elegir horario, reservar, ver el pase, cancelar y editar el perfil funcionan (T-024 y T-025); faltan las opiniones (T-031) y el panel (T-026) |
 | Punta a punta | no existe | T-017 |
 | CI en GitHub | solo título de PR | sin minutos de Actions: el control es local y se pega en cada PR ([CONTRIBUTING](../CONTRIBUTING.md) §4) |
 | Dependencias | ✅ | npm: 0 avisos (T-013); Spring Boot 4.2 y Java 21 (T-020) |
@@ -33,6 +33,7 @@ Detalle: [auditoría de cierre](audits/2026-12-25-closeout.md).
 
 - Se conserva la marca **WoodWork**, su logo y la paleta de verdes y madera; se rediseña la interfaz.
 - Reservas reales con disponibilidad por lugares; **solo el pago es simulado**, y la app lo dice.
+- Las fotos subidas se guardan en la base, no en Cloudinary: la app funciona sin cuentas ni claves de terceros (T-025).
 - Dos roles, `USER` y `ADMIN`. No hay rol de dueño de espacio.
 - Fuera de la app: formulario de contacto, «recuperar contraseña» y opiniones inventadas, que hoy no hacen nada real.
 

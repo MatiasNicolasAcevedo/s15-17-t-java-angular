@@ -5,6 +5,7 @@
 ## En revisión
 
 - [T-024](tasks/T-024-explore-and-book.md) · Explorar, ver un espacio y reservar (PR 11)
+- [T-025](tasks/T-025-my-bookings.md) · Mis reservas y perfil (PR 12)
 
 ## Iteración 1 · Base segura
 
@@ -16,7 +17,6 @@ Terminada.
 
 | Tarea | Qué resuelve | Depende de |
 |---|---|---|
-| [T-025](tasks/T-025-my-bookings.md) | Mis reservas y perfil | T-024 |
 | [T-031](tasks/T-031-reviews.md) | Opiniones reales de quien ya fue | T-025 |
 | [T-026](tasks/T-026-admin-panel.md) | Panel de administración de espacios | T-024 |
 

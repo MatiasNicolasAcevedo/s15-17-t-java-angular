@@ -38,6 +38,8 @@ Versiones objetivo (2026-10): JUnit 6.1.x o la del BOM, Testcontainers 2.0.x, Ja
 
 - **Un solo test:** back `./mvnw test -Dtest=NombreTest` o `-Dtest='NombreTest#metodo'` (desde `backend/coworkProject/`); front `npx vitest run src/ruta/Archivo.test.tsx` o `-t "nombre"` (desde `frontend/`).
 
+- Front: `src/test/logIn.ts` completa el ingreso al que lleva una página privada. jsdom queda en 31.2.0: con 31.3.0 y Vitest 5.1.2, subir un archivo falla.
+
 ## 4. Reglas para todas las tareas
 
 1. Los tests van **en el mismo PR** que el cambio.

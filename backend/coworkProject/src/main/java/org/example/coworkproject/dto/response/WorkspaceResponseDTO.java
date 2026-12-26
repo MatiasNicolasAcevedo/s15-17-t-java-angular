@@ -13,7 +13,7 @@ import java.util.List;
 public record WorkspaceResponseDTO(Long id, String name, String city, String address, String description,
                                    BigDecimal hourlyPrice, int capacity, List<DayOfWeek> openDays,
                                    LocalTime openingTime, LocalTime closingTime, List<Amenity> amenities,
-                                   List<String> images, BigDecimal rating, int reviews) {
+                                   List<String> images, BigDecimal rating, int reviews, boolean hidden) {
 
     public static WorkspaceResponseDTO of(WorkspaceEntity workspace) {
         return new WorkspaceResponseDTO(workspace.getId(), workspace.getName(), workspace.getCity(),
@@ -21,6 +21,6 @@ public record WorkspaceResponseDTO(Long id, String name, String city, String add
                 workspace.getOpenDays().stream().sorted().toList(), workspace.getOpeningTime(), workspace.getClosingTime(),
                 workspace.getAmenities().stream().sorted().toList(), List.copyOf(workspace.getImages()),
                 workspace.getRating() == null ? null : workspace.getRating().setScale(1, RoundingMode.HALF_UP),
-                workspace.getReviews());
+                workspace.getReviews(), workspace.isHidden());
     }
 }

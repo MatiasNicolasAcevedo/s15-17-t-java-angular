@@ -53,7 +53,7 @@ export function firstBookableDay(space: Space, now: Date) {
   return fitsToday ? toDay(now) : nextOpenDay(space, now);
 }
 
-const DAY_NAMES: Record<WeekDay, string> = {
+export const DAY_NAMES: Record<WeekDay, string> = {
   MONDAY: "lunes", TUESDAY: "martes", WEDNESDAY: "miércoles", THURSDAY: "jueves", FRIDAY: "viernes", SATURDAY: "sábado", SUNDAY: "domingo",
 };
 

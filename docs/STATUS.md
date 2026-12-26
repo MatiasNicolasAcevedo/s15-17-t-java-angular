@@ -1,10 +1,10 @@
 # Estado del proyecto
 
-_Actualizado: 2026-12-26 · opiniones (T-031)_
+_Actualizado: 2026-12-26 · panel de administración (T-026)_
 
 ## Próximo paso exacto
 
-Primera tarea de [BACKLOG](BACKLOG.md) sin PR: [T-026](tasks/T-026-admin-panel.md), panel de administración. Piezas y reglas visuales: [DESIGN](DESIGN.md).
+Primera tarea de [BACKLOG](BACKLOG.md) sin PR: [T-017](tasks/T-017-e2e-smoke-tests.md), pruebas de punta a punta. Piezas y reglas visuales: [DESIGN](DESIGN.md).
 
 Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y seguí con la primera tarea del Backlog».
 
@@ -12,9 +12,9 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y seguí
 
 | Qué | Estado | Detalle |
 |---|---|---|
-| `verify.sh` | ✅ | 2026-12-26: back 75 tests, 97,2 % de líneas; front 68 tests, 98,8 %, lint y build |
+| `verify.sh` | ✅ | 2026-12-26: back 80 tests, 97,4 % de líneas; front 87 tests, 98,7 %, lint y build |
 | Seguridad | ✅ | secreto fuera del código (T-001) y permisos por dueño y rol ([ADR 0002](adr/0002-authorization-model.md)); el deploy viejo sigue con el secreto público (T-011) |
-| Recorrido principal | 🟡 | buscar, elegir horario, reservar, ver el pase, cancelar, opinar y editar el perfil funcionan; falta el panel (T-026) |
+| Recorrido principal | ✅ | los 7 pasos del [recorrido](specs/demo-journey.md) funcionan en local |
 | Punta a punta | no existe | T-017 |
 | CI en GitHub | solo título de PR | sin minutos de Actions: el control es local y se pega en cada PR ([CONTRIBUTING](../CONTRIBUTING.md) §4) |
 | Dependencias | ✅ | npm: 0 avisos (T-013); Spring Boot 4.2 y Java 21 (T-020) |

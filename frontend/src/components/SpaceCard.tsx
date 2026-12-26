@@ -27,7 +27,7 @@ export default function SpaceCard({ space, heading: Heading, search = "" }: Spac
         />
       </div>
       <div className="flex flex-1 flex-col gap-1 p-4">
-        <Heading className="text-xl">
+        <Heading className="text-xl wrap-anywhere">
           {/* The whole card is the link */}
           <Link to={{ pathname: `/espacios/${space.id}`, search }} className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:-outline-offset-3 focus-visible:after:outline-ink">
             {space.name}

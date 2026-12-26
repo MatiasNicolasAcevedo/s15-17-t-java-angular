@@ -16,6 +16,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import tools.jackson.databind.ObjectMapper;
 
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -182,6 +183,9 @@ class WorkspaceTest {
         invalid("hourlyPrice", 0);
         invalid("hourlyPrice", 10.555);
         invalid("capacity", 0);
+        invalid("capacity", 2.5);
+        invalid("capacity", 99999999999L);
+        invalid("openDays", List.of("FERIADO"));
         invalid("openDays", List.of());
         invalid("openingTime", "08:10");
         invalid("closingTime", "08:30");
@@ -206,6 +210,88 @@ class WorkspaceTest {
         mvc.perform(get(urls.get(1))).andExpect(content().contentType("image/jpeg")).andExpect(content().bytes(second));
         upload("no es una imagen".getBytes()).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.detail").value("La imagen tiene que ser JPEG o PNG."));
+    }
+
+    @Test
+    void adminTakesOutImagesAndChoosesTheCover() throws Exception {
+        upload(Pictures.of("png"));
+        upload(Pictures.of("jpeg"));
+        List<String> urls = JsonPath.read(upload(Pictures.of("png")).andReturn().getResponse().getContentAsString(), "$.images");
+        reload();
+
+        arrange(List.of(urls.get(2), urls.get(0))).andExpect(status().isOk());
+        reload();
+
+        api.get("/workspaces/" + roble, null).andExpect(jsonPath("$.images", contains(urls.get(2), urls.get(0))));
+        mvc.perform(get(urls.get(1))).andExpect(status().isNotFound());
+        arrange(urls).andExpect(status().isBadRequest());
+        arrange(List.of(urls.get(0), urls.get(0))).andExpect(status().isBadRequest());
+        api.send(PUT, "/workspaces/" + roble + "/images", admin, "{\"images\":[null]}").andExpect(status().isBadRequest());
+
+        api.delete("/workspaces/" + roble, admin).andExpect(status().isNoContent());
+        reload();
+        mvc.perform(get(urls.get(0))).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void aWorkspaceHasUpToEightImages() throws Exception {
+        for (int i = 0; i < 8; i++) {
+            upload(Pictures.of("png")).andExpect(status().isOk());
+        }
+        upload(Pictures.of("png")).andExpect(status().isConflict());
+    }
+
+    @Test
+    void aHiddenWorkspaceIsNotOfferedAndKeepsItsReservations() throws Exception {
+        reserve("10:00", "11:00", 2);
+        api.delete("/workspaces/" + roble, admin).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("No se puede borrar un espacio que tiene reservas. Podés ocultarlo."));
+
+        hide(true).andExpect(status().isOk()).andExpect(jsonPath("$.hidden").value(true));
+        reload();
+
+        search(Map.of(), "Altillo Cedro", "Puerto 100% Pino");
+        api.get("/workspaces/cities", null).andExpect(jsonPath("$", contains("Rosario")));
+        api.get("/workspaces/" + roble, null).andExpect(status().isOk()).andExpect(jsonPath("$.hidden").value(true));
+        api.get("/workspaces/" + roble + "/availability?date=" + MONDAY, null).andExpect(jsonPath("$[6].freeSeats").value(0));
+        api.send(POST, "/reservations", vera, Map.of("workspaceId", roble, "startTime", MONDAY + "T14:00",
+                "endTime", MONDAY + "T15:00", "numberOfPeople", 1)).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Este espacio ya no recibe reservas."));
+        api.get("/reservations/mine", vera).andExpect(jsonPath("$[0].status").value("CONFIRMED"));
+
+        hide(false).andExpect(status().isOk());
+        reload();
+        search(Map.of("city", "Córdoba"), "Casa Roble");
+        api.send(PUT, "/admin/workspaces/" + roble + "/visibility", admin, "{}").andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void adminSeesHowEachWorkspaceIsThatDay() throws Exception {
+        reserve("09:30", "10:30", 1);
+        reserve("10:00", "11:30", 2);
+        hide(true);
+        // The hours that passed still count
+        clock.set(LocalDateTime.parse("2030-01-07T10:40"));
+        reload();
+
+        api.get("/admin/workspaces?date=" + MONDAY, admin).andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].name", contains("Altillo Cedro", "Casa Roble", "Puerto 100% Pino")))
+                .andExpect(jsonPath("$[0].deletable").value(true))
+                .andExpect(jsonPath("$[1].hidden").value(true))
+                .andExpect(jsonPath("$[1].deletable").value(false))
+                .andExpect(jsonPath("$[1].upcoming").value(1))
+                .andExpect(jsonPath("$[1].slots", hasSize(20)))
+                .andExpect(jsonPath("$[1].slots[0:6].takenSeats", contains(0, 0, 0, 1, 3, 2)));
+        api.get("/admin/workspaces?date=" + SUNDAY, admin).andExpect(jsonPath("$[1].slots", hasSize(0)));
+        api.get("/admin/workspaces?date=-5000-01-01", admin).andExpect(status().isBadRequest());
+    }
+
+    private ResultActions hide(boolean hidden) throws Exception {
+        return api.send(PUT, "/admin/workspaces/" + roble + "/visibility", admin, Map.of("hidden", hidden));
+    }
+
+    private ResultActions arrange(List<String> images) throws Exception {
+        return api.send(PUT, "/workspaces/" + roble + "/images", admin, Map.of("images", images));
     }
 
     private ResultActions upload(byte[] image) throws Exception {

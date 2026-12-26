@@ -12,6 +12,7 @@ import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 public interface ReservationRepository extends JpaRepository<ReservationEntity, Long> {
 
@@ -38,6 +39,18 @@ public interface ReservationRepository extends JpaRepository<ReservationEntity, 
             where r.workspace.id = :workspaceId and r.review.rating is not null
             order by r.review.createdAt desc, r.id desc""")
     List<ReservationEntity> findReviewed(long workspaceId, Limit limit);
+
+    /** Pairs of workspace and how many of its confirmed reservations have not ended. */
+    @Query("""
+            select new org.example.coworkproject.repository.ReservationRepository$Upcoming(r.workspace.id, count(r))
+            from ReservationEntity r where r.status = CONFIRMED and r.endTime > :now group by r.workspace.id""")
+    List<Upcoming> countUpcoming(LocalDateTime now);
+
+    record Upcoming(Long workspaceId, long reservations) {
+    }
+
+    @Query("select distinct r.workspace.id from ReservationEntity r")
+    Set<Long> findWorkspacesWithReservations();
 
     boolean existsByWorkspace(WorkspaceEntity workspace);
 

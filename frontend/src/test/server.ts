@@ -1,10 +1,11 @@
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import type { Reservation, Space } from "../types/Space";
+import type { User } from "../types/User";
 
 export const API = "http://api.test/v1/api";
 
-export const vera = { id_user: 7, email: "vera@example.com", fullName: "Vera Paz", profilePicture: null };
+export const vera: User = { id_user: 7, email: "vera@example.com", fullName: "Vera Paz", profilePicture: null, role: "USER" };
 
 export const roble: Space = {
   id: 1,
@@ -21,6 +22,7 @@ export const roble: Space = {
   images: ["/spaces/casa-roble-1.svg", "/spaces/casa-roble-2.svg"],
   rating: 4.5,
   reviews: 2,
+  hidden: false,
 };
 
 /** Booked by Vera for the only day that the tests use. */

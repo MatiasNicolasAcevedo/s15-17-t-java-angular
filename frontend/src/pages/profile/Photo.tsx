@@ -13,6 +13,7 @@ export default function Photo({ user, onChange }: { user: User; onChange: (user:
 
   const upload = async (photo: File) => {
     if (photo.size > MAX_MB * 1024 * 1024) return setProblem(`La foto no puede pesar más de ${MAX_MB} MB.`);
+    if (!photo.size) return setProblem("Ese archivo está vacío. Elegí otra foto.");
     setSending(true);
     setProblem(null);
     try {
@@ -24,17 +25,17 @@ export default function Photo({ user, onChange }: { user: User; onChange: (user:
   };
 
   return (
-    <section aria-label="Foto y cuenta" className="grid justify-items-start gap-4">
-      <div className="flex items-center gap-5">
+    <section aria-label="Foto y cuenta" className="grid grid-cols-[minmax(0,1fr)] content-start justify-items-start gap-4">
+      <div className="flex max-w-full items-center gap-5">
         {user.profilePicture ? (
-          <img src={pictureUrl(user.profilePicture)} alt="Tu foto" className="size-28 rounded-full bg-wood-200 object-cover" />
+          <img src={pictureUrl(user.profilePicture)} alt="Tu foto" className="size-28 shrink-0 rounded-full bg-wood-200 object-cover" />
         ) : (
-          <span aria-hidden="true" className="grid size-28 place-items-center rounded-full bg-forest-800 font-display text-4xl font-extrabold text-white">
+          <span aria-hidden="true" className="grid size-28 shrink-0 place-items-center rounded-full bg-forest-800 font-display text-4xl font-extrabold text-white">
             {initials(user.fullName)}
           </span>
         )}
         <div className="min-w-0">
-          <p className="font-display text-xl font-extrabold">{user.fullName}</p>
+          <p className="font-display text-xl font-extrabold break-words">{user.fullName}</p>
           <p className="break-words">{user.email}</p>
         </div>
       </div>

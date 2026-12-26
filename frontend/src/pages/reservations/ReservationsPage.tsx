@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { button } from "../../components/buttonStyles";
 import CancelReservation from "../../components/CancelReservation";
@@ -18,7 +18,7 @@ export default function ReservationsPage() {
   const [cancelled, setCancelled] = useState(false);
   const message = useRef<HTMLParagraphElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (cancelled && data) message.current?.focus();
   }, [cancelled, data]);
 

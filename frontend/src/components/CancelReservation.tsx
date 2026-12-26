@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { formatDay } from "../lib/format";
 import { ApiError } from "../services/http";
 import { cancelReservation } from "../services/reservations";
@@ -16,7 +16,7 @@ export default function CancelReservation({ reservation, onChange }: { reservati
   const wasAsking = useRef(false);
 
   // The button that was pressed goes away: the focus follows
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (asking) question.current?.focus();
     else if (wasAsking.current) opener.current?.focus();
     wasAsking.current = asking;
@@ -31,6 +31,8 @@ export default function CancelReservation({ reservation, onChange }: { reservati
     } catch (error) {
       setProblem(error instanceof ApiError ? error.message : "No pudimos cancelar. Probá de nuevo.");
       setSending(false);
+      // The pressed button was disabled meanwhile, and that loses the focus
+      question.current?.focus();
     }
   };
 

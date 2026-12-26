@@ -64,6 +64,7 @@ it("explains why it could not cancel", async () => {
 
   expect(await screen.findByRole("alert")).toHaveTextContent("ya empezó");
   expect(screen.getByRole("button", { name: "Sí, cancelar" })).toBeEnabled();
+  expect(screen.getByText(/¿Cancelás tu reserva/)).toHaveFocus();
 });
 
 it("cancels from the pass", async () => {

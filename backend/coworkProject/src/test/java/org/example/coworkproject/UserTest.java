@@ -60,6 +60,7 @@ class UserTest {
         String path = "/user/getUserById/" + vera.id();
 
         rename("Verónica Paz").andExpect(status().isOk()).andExpect(jsonPath("$.fullName").value("Verónica Paz"));
+        rename("   ").andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors.fullName").value("Ingresá tu nombre."));
         rename("<b>").andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors.fullName").isNotEmpty());
         api.get(path, admin).andExpect(jsonPath("$.fullName").value("Verónica Paz"))
                 .andExpect(jsonPath("$.password").doesNotExist());
@@ -83,6 +84,12 @@ class UserTest {
 
         mvc.perform(get(second)).andExpect(status().isOk());
         mvc.perform(get(first)).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void anEmptyFileIsNotAPhoto() throws Exception {
+        mvc.perform(multipart(PUT, "/v1/api/user/updateUser/" + vera.id()).file("profilePicture", new byte[0])
+                .header("Authorization", "Bearer " + vera.token())).andExpect(status().isBadRequest());
     }
 
     @Test

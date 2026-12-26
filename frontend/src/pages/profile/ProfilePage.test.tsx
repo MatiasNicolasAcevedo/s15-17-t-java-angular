@@ -40,6 +40,18 @@ it("shows next to the name what the server does not accept", async () => {
   await waitFor(() => expect(screen.getByLabelText("Nombre y apellido")).toHaveAccessibleDescription(/letras y espacios/));
 });
 
+it("does not accept a name of only spaces, and forgets that the last one was saved", async () => {
+  const name = screen.getByLabelText("Nombre y apellido");
+  server.use(http.put(`${API}/user/updateUser/7`, () => HttpResponse.json(vera)));
+  await userEvent.type(name, "{Enter}");
+  await screen.findByText("Nombre guardado.");
+  await userEvent.clear(name);
+  await userEvent.type(name, "   {Enter}");
+
+  await waitFor(() => expect(name).toHaveAccessibleDescription("Ingresá tu nombre."));
+  expect(screen.queryByText("Nombre guardado.")).not.toBeInTheDocument();
+});
+
 it("shows a wrong current password in its field, and then changes it", async () => {
   let body: unknown;
   server.use(

@@ -28,7 +28,7 @@ export default function NameForm({ user, onChange }: { user: User; onChange: (us
   };
 
   return (
-    <form noValidate aria-labelledby="name-title" onSubmit={(event) => void handleSubmit(submit)(event)} className="grid justify-items-start gap-5 *:w-full">
+    <form noValidate aria-labelledby="name-title" onSubmit={(event) => void handleSubmit(submit, () => setSaved(false))(event)} className="grid justify-items-start gap-5 *:w-full">
       <h2 id="name-title" className="text-2xl">
         Tu nombre
       </h2>

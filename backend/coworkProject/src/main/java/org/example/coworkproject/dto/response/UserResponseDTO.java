@@ -3,6 +3,7 @@ package org.example.coworkproject.dto.response;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
+import org.example.coworkproject.entity.Role;
 
 @Getter
 @Setter
@@ -13,4 +14,5 @@ public class UserResponseDTO {
     private String email;
     private String fullName;
     private String profilePicture;
+    private Role role;
 }

@@ -66,6 +66,9 @@ public class WorkspaceEntity {
     @Column(name = "url")
     private List<String> images = new ArrayList<>();
 
+    /** Not offered any more: nobody finds it or books it, and its reservations stay. */
+    private boolean hidden;
+
     /** Average of its reviews; null without any. */
     @Formula("(select avg(r.review_rating) from reservation_entity r where r.workspace_id = id)")
     private BigDecimal rating;

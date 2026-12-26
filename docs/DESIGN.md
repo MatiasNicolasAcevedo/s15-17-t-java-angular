@@ -11,6 +11,7 @@ Los valores están en `frontend/src/index.css` (`@theme`). El verde y la madera 
 | `forest-800`, `ink` | fondo de portada y pie; `ink` también es el color del texto |
 | `leaf` | **lugar libre** y la acción principal; siempre con texto `ink`, nunca como color de texto sobre blanco |
 | `wood-200`, `wood-400` | secciones cálidas y lugares ocupados |
+| `wood-700` | lugares tomados en el panel, donde se comparan muchos espacios |
 | `forest-700`, `forest-500` | íconos, bordes de controles y texto secundario |
 | `forest-200`, `forest-50` | bordes suaves, texto sobre verde y fondo al pasar el puntero |
 | `danger` | errores, siempre con texto que los explica |
@@ -26,13 +27,15 @@ Red Hat Display (títulos, peso 800) y Red Hat Text (el resto), servidas por la 
 | Pieza | Archivo en `frontend/src/components/` |
 |---|---|
 | Botones: uno `primary` por vista; `danger` para lo que no se deshace; el resto `secondary` | `buttonStyles.ts` |
-| Campo con etiqueta, ayuda y error | `Field.tsx` (`control` para `select` y otros) |
+| Campo con etiqueta, ayuda y error | `Field.tsx` (`FieldFrame` y `control` para `select` y otros) |
 | Error de una pantalla o formulario | `Notice.tsx` |
 | Tarjeta y grilla de espacios, con carga y error | `SpaceCard.tsx`, `SpaceGrid.tsx` |
 | Lugares libres por media hora, solo para mirar | `SeatStrip.tsx` |
 | La misma franja para elegir horario; dos listas hacen lo mismo con teclado | `../pages/space/SlotPicker.tsx` |
 | Foto de un espacio, con hueco si falta | `Picture.tsx` |
 | Cancelar, con pregunta en el mismo lugar | `CancelReservation.tsx` |
+| Ocupación de un día, espacio por espacio | `../pages/admin/DayBoard.tsx` |
+| Elegir fotos para subir | `PhotoPicker.tsx` |
 | Promedio y estrellas | `Rating.tsx` |
 | Pase de una reserva | `Pass.tsx` |
 | Página entera que carga o falló | `PageState.tsx` |

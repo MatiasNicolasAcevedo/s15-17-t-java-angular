@@ -1,19 +1,18 @@
 import { useState } from "react";
-import { button } from "../../components/buttonStyles";
 import Notice from "../../components/Notice";
+import PhotoPicker from "../../components/PhotoPicker";
+import { photoProblem } from "../../lib/photos";
 import { ApiError, pictureUrl } from "../../services/http";
 import { updateUser } from "../../services/users";
 import type { User } from "../../types/User";
-
-const MAX_MB = 5;
 
 export default function Photo({ user, onChange }: { user: User; onChange: (user: User) => void }) {
   const [problem, setProblem] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
 
   const upload = async (photo: File) => {
-    if (photo.size > MAX_MB * 1024 * 1024) return setProblem(`La foto no puede pesar más de ${MAX_MB} MB.`);
-    if (!photo.size) return setProblem("Ese archivo está vacío. Elegí otra foto.");
+    const refused = photoProblem(photo);
+    if (refused) return setProblem(refused);
     setSending(true);
     setProblem(null);
     try {
@@ -40,32 +39,12 @@ export default function Photo({ user, onChange }: { user: User; onChange: (user:
         </div>
       </div>
       {problem && <Notice>{problem}</Notice>}
-      <div>
-        <input
-          id="photo"
-          type="file"
-          accept="image/png,image/jpeg"
-          disabled={sending}
-          aria-describedby="photo-note"
-          className="peer sr-only"
-          onChange={(event) => {
-            const photo = event.target.files?.[0];
-            // So that choosing the same file again tries again
-            event.target.value = "";
-            if (photo) void upload(photo);
-          }}
-        />
-        {/* The browser writes its own button in its own language: ours stands for it */}
-        <label
-          htmlFor="photo"
-          className={`${button.secondary} cursor-pointer peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink`}
-        >
-          {user.profilePicture ? "Cambiar la foto" : "Agregar una foto"}
-        </label>
-        <p id="photo-note" role="status" className="mt-1.5 text-sm text-forest-500">
-          {sending ? "Guardando la foto…" : `JPEG o PNG, hasta ${MAX_MB} MB.`}
-        </p>
-      </div>
+      <PhotoPicker
+        id="photo"
+        label={user.profilePicture ? "Cambiar la foto" : "Agregar una foto"}
+        sending={sending}
+        onPick={([photo]) => void upload(photo)}
+      />
     </section>
   );
 }

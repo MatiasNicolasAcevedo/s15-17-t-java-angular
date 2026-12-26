@@ -3,7 +3,9 @@ package org.example.coworkproject.service.impl;
 import lombok.RequiredArgsConstructor;
 import org.example.coworkproject.dto.request.WorkspaceRequestDTO;
 import org.example.coworkproject.dto.request.WorkspaceSearch;
+import org.example.coworkproject.dto.response.AdminWorkspaceResponseDTO;
 import org.example.coworkproject.dto.response.PageResponseDTO;
+import org.example.coworkproject.dto.response.TakenSlotResponseDTO;
 import org.example.coworkproject.dto.response.WorkspaceResponseDTO;
 import org.example.coworkproject.entity.ReservationEntity;
 import org.example.coworkproject.entity.WorkspaceEntity;
@@ -22,12 +24,15 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -35,10 +40,13 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class WorkspaceServiceImpl implements WorkspaceService {
 
+    private static final int MAX_IMAGES = 8;
+
     private final WorkspaceRepository workspaces;
     private final ReservationRepository reservations;
     private final Availability availability;
     private final ImageHelper imageHelper;
+    private final Clock clock;
 
     /** Pages in memory, because free seats are not a column. Enough for hundreds of workspaces, not for thousands. */
     @Override
@@ -58,10 +66,32 @@ public class WorkspaceServiceImpl implements WorkspaceService {
         return new PageResponseDTO<>(items, search.page(), search.size(), found.size());
     }
 
-    private List<WorkspaceEntity> withRoom(List<WorkspaceEntity> found, LocalDate date, int people) {
-        Map<Long, List<ReservationEntity>> takingSeats = reservations
-                .findTakingSeats(found, date.atStartOfDay(), date.plusDays(1).atStartOfDay()).stream()
+    @Override
+    public List<AdminWorkspaceResponseDTO> findAllOn(LocalDate date) {
+        Availability.checkDate(date);
+        List<WorkspaceEntity> all = workspaces.findAll(Sort.by("name", "id"));
+        Map<Long, List<ReservationEntity>> takingSeats = takingSeats(all, date);
+        Map<Long, Long> upcoming = reservations.countUpcoming(LocalDateTime.now(clock)).stream()
+                .collect(Collectors.toMap(ReservationRepository.Upcoming::workspaceId, ReservationRepository.Upcoming::reservations));
+        Set<Long> withReservations = reservations.findWorkspacesWithReservations();
+        return all.stream().map(workspace -> {
+            List<TakenSlotResponseDTO> slots = Availability
+                    .openHours(workspace, date, takingSeats.getOrDefault(workspace.getId(), List.of())).stream()
+                    .map(slot -> new TakenSlotResponseDTO(slot.start().toLocalTime(), slot.end().toLocalTime(),
+                            workspace.getCapacity() - slot.freeSeats()))
+                    .toList();
+            return new AdminWorkspaceResponseDTO(WorkspaceResponseDTO.of(workspace), slots,
+                    upcoming.getOrDefault(workspace.getId(), 0L), !withReservations.contains(workspace.getId()));
+        }).toList();
+    }
+
+    private Map<Long, List<ReservationEntity>> takingSeats(List<WorkspaceEntity> found, LocalDate date) {
+        return reservations.findTakingSeats(found, date.atStartOfDay(), date.plusDays(1).atStartOfDay()).stream()
                 .collect(Collectors.groupingBy(reservation -> reservation.getWorkspace().getId()));
+    }
+
+    private List<WorkspaceEntity> withRoom(List<WorkspaceEntity> found, LocalDate date, int people) {
+        Map<Long, List<ReservationEntity>> takingSeats = takingSeats(found, date);
         return found.stream()
                 .filter(w -> availability.hasRoom(w, date, takingSeats.getOrDefault(w.getId(), List.of()), people))
                 .toList();
@@ -96,7 +126,10 @@ public class WorkspaceServiceImpl implements WorkspaceService {
     @Override
     @Transactional
     public WorkspaceResponseDTO addImages(long id, List<MultipartFile> images) throws IOException {
-        WorkspaceEntity workspace = find(id);
+        WorkspaceEntity workspace = findAndLock(id);
+        if (workspace.getImages().size() + images.size() > MAX_IMAGES) {
+            throw new ConflictException("Un espacio puede tener hasta " + MAX_IMAGES + " fotos. Quitá alguna antes.");
+        }
         List<String> urls = new ArrayList<>();
         for (MultipartFile image : images) {
             urls.add(imageHelper.save(image));
@@ -107,11 +140,33 @@ public class WorkspaceServiceImpl implements WorkspaceService {
 
     @Override
     @Transactional
-    public void delete(long id) {
-        WorkspaceEntity workspace = find(id);
-        if (reservations.existsByWorkspace(workspace)) {
-            throw new ConflictException("No se puede borrar un espacio que tiene reservas.");
+    public WorkspaceResponseDTO arrangeImages(long id, List<String> images) {
+        WorkspaceEntity workspace = findAndLock(id);
+        List<String> current = workspace.getImages();
+        if (!current.containsAll(images) || Set.copyOf(images).size() != images.size()) {
+            throw new InvalidFieldException("images", "Las fotos cambiaron mientras tanto. Volvé a cargar la página.");
         }
+        current.stream().filter(url -> !images.contains(url)).forEach(imageHelper::delete);
+        workspace.setImages(new ArrayList<>(images));
+        return WorkspaceResponseDTO.of(workspace);
+    }
+
+    @Override
+    @Transactional
+    public WorkspaceResponseDTO setHidden(long id, boolean hidden) {
+        WorkspaceEntity workspace = findAndLock(id);
+        workspace.setHidden(hidden);
+        return WorkspaceResponseDTO.of(workspace);
+    }
+
+    @Override
+    @Transactional
+    public void delete(long id) {
+        WorkspaceEntity workspace = findAndLock(id);
+        if (reservations.existsByWorkspace(workspace)) {
+            throw new ConflictException("No se puede borrar un espacio que tiene reservas. Podés ocultarlo.");
+        }
+        workspace.getImages().forEach(imageHelper::delete);
         workspaces.delete(workspace);
     }
 
@@ -142,6 +197,15 @@ public class WorkspaceServiceImpl implements WorkspaceService {
     }
 
     private WorkspaceEntity find(long id) {
-        return workspaces.findById(id).orElseThrow(() -> new ObjectNotFoundException("No encontramos ese espacio."));
+        return workspaces.findById(id).orElseThrow(this::notFound);
+    }
+
+    /** Waits for whoever is booking it or changing its pictures. */
+    private WorkspaceEntity findAndLock(long id) {
+        return workspaces.findAndLock(id).orElseThrow(this::notFound);
+    }
+
+    private ObjectNotFoundException notFound() {
+        return new ObjectNotFoundException("No encontramos ese espacio.");
     }
 }

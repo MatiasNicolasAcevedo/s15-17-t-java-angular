@@ -67,7 +67,13 @@ export default function SpacePage() {
         </div>
       </div>
 
-      <BookingPanel space={space} />
+      {space.hidden ? (
+        <p className="rounded-xl bg-wood-200 p-5 text-lg sm:p-6">
+          Este espacio ya no recibe reservas. Si ya tenías una, sigue en pie.
+        </p>
+      ) : (
+        <BookingPanel space={space} />
+      )}
       <Reviews space={space} />
     </main>
   );

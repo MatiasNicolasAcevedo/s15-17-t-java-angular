@@ -4,8 +4,7 @@
 
 ## En revisión
 
-- [T-025](tasks/T-025-my-bookings.md) · Mis reservas y perfil (PR 12)
-- [T-031](tasks/T-031-reviews.md) · Opiniones reales de quien ya fue (PR 13)
+- [T-026](tasks/T-026-admin-panel.md) · Panel de administración (PR 14)
 
 ## Iteración 1 · Base segura
 
@@ -15,9 +14,7 @@ Terminada.
 
 ## Iteración 2 · Recorrido completo
 
-| Tarea | Qué resuelve | Depende de |
-|---|---|---|
-| [T-026](tasks/T-026-admin-panel.md) | Panel de administración de espacios | T-024 |
+Terminada.
 
 **Punto sano para frenar:** el [recorrido de la demo](specs/demo-journey.md) se puede hacer entero en local.
 
@@ -47,6 +44,8 @@ Terminada.
 
 ## Hecho
 
+- [T-031](tasks/T-031-reviews.md) · Opiniones reales de quien ya fue (PR 13)
+- [T-025](tasks/T-025-my-bookings.md) · Mis reservas y perfil (PR 12)
 - [T-024](tasks/T-024-explore-and-book.md) · Explorar, ver un espacio y reservar (PR 11)
 - [T-023](tasks/T-023-design-system.md) · Diseño nuevo: base visual, inicio, ingreso y registro (PR 10)
 - [T-022](tasks/T-022-catalog-api.md) · API de espacios con búsqueda y datos de demo (PR 9)

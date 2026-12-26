@@ -65,6 +65,9 @@ public class ReservationServiceImpl implements ReservationService {
     public ReservationResponseDTO create(ReservationRequestDTO request, UserEntity user) {
         // From here until the end nobody else books this workspace, so the seats counted are still there when saving
         WorkspaceEntity workspace = workspaces.findAndLock(request.workspaceId()).orElseThrow(this::workspaceNotFound);
+        if (workspace.isHidden()) {
+            throw new ConflictException("Este espacio ya no recibe reservas.");
+        }
         LocalDateTime start = request.startTime();
         LocalDateTime end = request.endTime();
         LocalDateTime now = LocalDateTime.now(clock);

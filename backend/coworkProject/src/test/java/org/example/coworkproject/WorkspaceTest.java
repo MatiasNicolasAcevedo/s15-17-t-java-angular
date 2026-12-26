@@ -183,6 +183,9 @@ class WorkspaceTest {
         invalid("hourlyPrice", 0);
         invalid("hourlyPrice", 10.555);
         invalid("capacity", 0);
+        invalid("capacity", 2.5);
+        invalid("capacity", 99999999999L);
+        invalid("openDays", List.of("FERIADO"));
         invalid("openDays", List.of());
         invalid("openingTime", "08:10");
         invalid("closingTime", "08:30");

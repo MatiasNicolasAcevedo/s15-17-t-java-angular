@@ -73,6 +73,16 @@ it("saves the changes", async () => {
   expect(screen.getByRole("heading", { name: "Casa Nogal", level: 1 })).toBeInTheDocument();
 });
 
+it("puts in sight why it could not save", async () => {
+  server.use(http.put(`${API}/workspaces/1`, () => HttpResponse.error()));
+  await edit();
+  await userEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
+
+  const alert = await screen.findByRole("alert");
+  expect(alert).toHaveTextContent("No pudimos conectar con el servidor.");
+  expect(alert.parentElement).toHaveFocus();
+});
+
 it("hides a space, and says that its reservations stay", async () => {
   server.use(
     http.put(`${API}/admin/workspaces/1/visibility`, async ({ request }) =>
@@ -107,7 +117,7 @@ it("asks before deleting one that never had reservations", async () => {
   expect(await screen.findByRole("alert")).toHaveTextContent("tiene reservas");
   await userEvent.click(screen.getByRole("button", { name: "Sí, borrar" }));
 
-  expect(await screen.findByText("Borraste Casa Roble.")).toBeInTheDocument();
+  expect(await screen.findByText("Borraste Casa Roble.")).toHaveFocus();
 });
 
 it("changes the cover, takes out pictures and adds others", async () => {

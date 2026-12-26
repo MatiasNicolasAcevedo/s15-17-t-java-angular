@@ -12,7 +12,7 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y seguí
 
 | Qué | Estado | Detalle |
 |---|---|---|
-| `verify.sh` | ✅ | 2026-12-26: back 79 tests, 97,4 % de líneas; front 83 tests, 98,7 %, lint y build |
+| `verify.sh` | ✅ | 2026-12-26: back 80 tests, 97,4 % de líneas; front 87 tests, 98,7 %, lint y build |
 | Seguridad | ✅ | secreto fuera del código (T-001) y permisos por dueño y rol ([ADR 0002](adr/0002-authorization-model.md)); el deploy viejo sigue con el secreto público (T-011) |
 | Recorrido principal | ✅ | los 7 pasos del [recorrido](specs/demo-journey.md) funcionan en local |
 | Punta a punta | no existe | T-017 |

@@ -118,7 +118,7 @@ public class WorkspaceServiceImpl implements WorkspaceService {
     @Override
     @Transactional
     public WorkspaceResponseDTO update(long id, WorkspaceRequestDTO request) {
-        WorkspaceEntity workspace = find(id);
+        WorkspaceEntity workspace = findAndLock(id);
         fill(workspace, request);
         return WorkspaceResponseDTO.of(workspace);
     }
@@ -200,7 +200,7 @@ public class WorkspaceServiceImpl implements WorkspaceService {
         return workspaces.findById(id).orElseThrow(this::notFound);
     }
 
-    /** Waits for whoever is booking it or changing its pictures. */
+    /** To change it: whoever books or changes it at the same time waits, so nobody writes over the other. */
     private WorkspaceEntity findAndLock(long id) {
         return workspaces.findAndLock(id).orElseThrow(this::notFound);
     }

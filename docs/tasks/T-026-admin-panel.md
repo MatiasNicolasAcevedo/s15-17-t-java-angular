@@ -22,3 +22,4 @@ PR 14.
 - Fotos: hasta 8 por espacio. `PUT /workspaces/{id}/images` recibe las que quedan, en orden; la primera es la portada.
 - Las reglas del formulario viven solo en la API: lo que rechaza aparece junto a cada campo.
 - El menú del encabezado pasa a botón por debajo de 1024 px, porque con «Panel» ya no entraba a 768.
+- Un espacio puede cambiar de horario, días o lugares con reservas hechas: siguen en pie, el resumen las cuenta y la fila del espacio avisa si alguien quedó fuera de horario o hay más gente que lugares.

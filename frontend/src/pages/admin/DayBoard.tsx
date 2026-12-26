@@ -1,13 +1,13 @@
 import { Link } from "react-router";
-import { formatTime } from "../../lib/format";
-import { busiest, dayAxis, occupancy } from "../../lib/occupancy";
-import type { AdminSpace } from "../../types/Admin";
+import { formatTime, people, seats } from "../../lib/format";
+import { busiest, dayAxis, mismatch, occupancy } from "../../lib/occupancy";
+import type { AdminReservation, AdminSpace } from "../../types/Admin";
 
 const row = "sm:grid sm:grid-cols-[11rem_minmax(0,1fr)_4rem] sm:items-center sm:gap-x-5";
 const strip = "flex gap-px sm:gap-0.5";
 
 /** One strip for each space, all with the same hours: what is taken grows over what is free. */
-export default function DayBoard({ spaces }: { spaces: AdminSpace[] }) {
+export default function DayBoard({ spaces, reservations }: { spaces: AdminSpace[]; reservations: AdminReservation[] }) {
   const axis = dayAxis(spaces);
   return (
     <section aria-labelledby="board-title" className="mt-8">
@@ -33,20 +33,21 @@ export default function DayBoard({ spaces }: { spaces: AdminSpace[] }) {
       </div>
       <ul>
         {spaces.map((space) => (
-          <Row key={space.id} space={space} axis={axis} />
+          <Row key={space.id} space={space} reservations={reservations.filter(({ workspace }) => workspace.id === space.id)} axis={axis} />
         ))}
       </ul>
     </section>
   );
 }
 
-function Row({ space, axis }: { space: AdminSpace; axis: string[] }) {
+function Row({ space, reservations, axis }: { space: AdminSpace; reservations: AdminReservation[]; axis: string[] }) {
   const { id, name, slots, capacity, hidden } = space;
   const isOpen = slots.length > 0;
+  const { outside, crowded } = mismatch(space, reservations);
   return (
     <li className={`${row} border-t py-3`}>
       <div className="mb-1.5 flex items-baseline justify-between gap-3 sm:mb-0 sm:block">
-        <h3 className="min-w-0 text-base font-bold break-words">
+        <h3 className="min-w-0 text-base font-bold wrap-anywhere">
           <Link to={`/admin/espacios/${id}`} className="inline-block py-1 underline underline-offset-4">
             {name}
           </Link>
@@ -76,6 +77,12 @@ function Row({ space, axis }: { space: AdminSpace; axis: string[] }) {
         </>
       ) : (
         <p className="text-forest-500">No abre este día.</p>
+      )}
+      {(outside > 0 || crowded) && (
+        <p className="mt-2 font-medium text-danger sm:col-start-2">
+          {outside > 0 && (outside === 1 ? "Hay 1 reserva fuera de su horario. " : `Hay ${outside} reservas fuera de su horario. `)}
+          {crowded && `A las ${formatTime(crowded.time)} hay ${people(crowded.taken)} y ${seats(capacity)}.`}
+        </p>
       )}
     </li>
   );

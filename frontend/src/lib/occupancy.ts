@@ -1,4 +1,4 @@
-import type { AdminSpace } from "../types/Admin";
+import type { AdminReservation, AdminSpace } from "../types/Admin";
 
 type Slots = AdminSpace["slots"];
 
@@ -22,12 +22,28 @@ export const occupancy = ({ slots, capacity }: Pick<AdminSpace, "slots" | "capac
 
 export const busiest = (slots: Slots) => slots.reduce((a, b) => (b.takenSeats > a.takenSeats ? b : a));
 
-/** All the spaces together. */
-export function dayPeak(spaces: AdminSpace[]) {
-  const peak = { time: "", taken: 0 };
-  for (const time of dayAxis(spaces)) {
-    const taken = spaces.reduce((sum, { slots }) => sum + (slots.find(({ start }) => start.startsWith(time))?.takenSeats ?? 0), 0);
-    if (taken > peak.taken) Object.assign(peak, { time, taken });
+/** The moment with most people. Counted from the reservations, because a space may have changed its hours or seats after them. */
+export function peakOf(reservations: AdminReservation[]) {
+  const confirmed = reservations.filter(({ status }) => status === "CONFIRMED");
+  let peak: { time: string; taken: number } | null = null;
+  // The count only grows when someone arrives
+  for (const { startTime: moment } of confirmed) {
+    const there = confirmed.filter(({ startTime, endTime }) => startTime <= moment && moment < endTime);
+    const taken = there.reduce((sum, { numberOfPeople }) => sum + numberOfPeople, 0);
+    if (!peak || taken > peak.taken) peak = { time: moment.split("T")[1], taken };
   }
-  return peak.taken ? peak : null;
+  return peak;
+}
+
+/** What does not match between a space and who booked it before it changed. */
+export function mismatch({ slots, capacity }: Pick<AdminSpace, "slots" | "capacity">, reservations: AdminReservation[]) {
+  const confirmed = reservations.filter(({ status }) => status === "CONFIRMED");
+  const peak = peakOf(confirmed);
+  return {
+    outside: confirmed.filter(
+      ({ startTime, endTime }) =>
+        !slots.length || startTime.split("T")[1] < slots[0].start || endTime.split("T")[1] > slots[slots.length - 1].end,
+    ).length,
+    crowded: peak && peak.taken > capacity ? peak : null,
+  };
 }

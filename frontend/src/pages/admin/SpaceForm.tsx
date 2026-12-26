@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { button } from "../../components/buttonStyles";
 import Field, { control, FieldFrame } from "../../components/Field";
@@ -52,6 +52,12 @@ export default function SpaceForm({ space, action, onSave }: SpaceFormProps) {
     defaultValues: space ? { ...space, hourlyPrice: String(space.hourlyPrice), capacity: String(space.capacity) } : NEW,
   });
   const { errors, isSubmitting } = formState;
+  const explanation = useRef<HTMLDivElement>(null);
+
+  // The pressed button was disabled meanwhile, and that loses the focus
+  useLayoutEffect(() => {
+    if (problem) explanation.current?.focus();
+  }, [problem]);
 
   const submit = async (fields: Fields) => {
     setProblem(null);
@@ -83,7 +89,6 @@ export default function SpaceForm({ space, action, onSave }: SpaceFormProps) {
 
   return (
     <form noValidate onSubmit={(event) => void handleSubmit(submit)(event)} className="grid grid-cols-[minmax(0,1fr)] gap-6">
-      {problem && <Notice>{problem}</Notice>}
       <Field id="name" label="Nombre" maxLength={80} error={errors.name?.message} {...register("name")} />
       <div className="grid gap-6 sm:grid-cols-2">
         <Field id="city" label="Ciudad" maxLength={60} error={errors.city?.message} {...register("city")} />
@@ -147,6 +152,11 @@ export default function SpaceForm({ space, action, onSave }: SpaceFormProps) {
           })}
         </div>
       </fieldset>
+      {problem && (
+        <div ref={explanation} tabIndex={-1} className="outline-none">
+          <Notice>{problem}</Notice>
+        </div>
+      )}
       <button className={`${button.primary} justify-self-start`} disabled={isSubmitting}>
         {isSubmitting ? "Guardando…" : action}
       </button>

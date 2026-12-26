@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -15,6 +16,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+
+import tools.jackson.core.JacksonException;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -25,6 +28,7 @@ import java.util.Map;
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final String INVALID_DATA = "Revisá los datos ingresados.";
+    private static final String INVALID_VALUE = "Ese valor no es válido.";
 
     @ExceptionHandler(ObjectNotFoundException.class)
     ProblemDetail notFound(ObjectNotFoundException e) {
@@ -76,8 +80,20 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         Map<String, String> errors = new LinkedHashMap<>();
         e.getBindingResult().getFieldErrors().forEach(error -> errors.putIfAbsent(error.getField(),
                 // The default one names Java classes
-                error.isBindingFailure() ? "Ese valor no es válido." : error.getDefaultMessage()));
+                error.isBindingFailure() ? INVALID_VALUE : error.getDefaultMessage()));
         return ResponseEntity.status(status).headers(headers).body(invalidData(errors));
+    }
+
+    /** Says which field has something of another type, such as 2.5 seats. */
+    @Override
+    protected ResponseEntity<Object> handleHttpMessageNotReadable(
+            HttpMessageNotReadableException e, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        if (e.getCause() instanceof JacksonException mismatch && !mismatch.getPath().isEmpty()
+                && mismatch.getPath().getFirst().getPropertyName() != null) {
+            String field = mismatch.getPath().getFirst().getPropertyName();
+            return ResponseEntity.status(status).headers(headers).body(invalidData(Map.of(field, INVALID_VALUE)));
+        }
+        return super.handleHttpMessageNotReadable(e, headers, status, request);
     }
 
     /** The rest of Spring's own errors (unreadable JSON, unknown path, file too large) come in English. */

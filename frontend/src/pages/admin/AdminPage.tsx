@@ -1,16 +1,16 @@
-import { addDays, parseISO } from "date-fns";
-import { useState } from "react";
+import { addDays, isValid, parseISO } from "date-fns";
+import { useLayoutEffect, useRef, useState } from "react";
 import { LuChevronLeft, LuChevronRight, LuPlus } from "react-icons/lu";
 import { Link, useLocation, useSearchParams } from "react-router";
 import { button } from "../../components/buttonStyles";
 import { control } from "../../components/Field";
 import Notice from "../../components/Notice";
 import { formatDay, formatTime, people, spaceNow, toDay } from "../../lib/format";
-import { dayPeak } from "../../lib/occupancy";
+import { peakOf } from "../../lib/occupancy";
 import { useRequest } from "../../lib/useRequest";
 import { useTitle } from "../../lib/useTitle";
 import { fetchDayReservations, fetchDaySpaces } from "../../services/admin";
-import type { AdminReservation, AdminSpace } from "../../types/Admin";
+import type { AdminReservation } from "../../types/Admin";
 import DayBoard from "./DayBoard";
 import DayReservations from "./DayReservations";
 
@@ -20,7 +20,10 @@ export default function AdminPage() {
   const [params, setParams] = useSearchParams();
   const [today] = useState(() => toDay(spaceNow()));
   const deleted = (useLocation().state as { deleted?: string } | null)?.deleted;
-  const day = params.get("date") ?? today;
+  const asked = params.get("date");
+  const day = asked && isValid(parseISO(asked)) ? asked : today;
+  const deletedNotice = useRef<HTMLParagraphElement>(null);
+  useLayoutEffect(() => deletedNotice.current?.focus(), []);
   const { data, error, reload } = useRequest(day, (signal) =>
     Promise.all([fetchDaySpaces(day, signal), fetchDayReservations(day, signal)]),
   );
@@ -36,7 +39,7 @@ export default function AdminPage() {
         </Link>
       </div>
       {deleted && (
-        <p role="status" className="mt-5 max-w-xl rounded-lg bg-forest-50 p-4 font-medium">
+        <p ref={deletedNotice} tabIndex={-1} role="status" className="mt-5 max-w-xl rounded-lg bg-forest-50 p-4 font-medium outline-none">
           Borraste {deleted}.
         </p>
       )}
@@ -62,7 +65,7 @@ export default function AdminPage() {
       </div>
 
       <p aria-live="polite" className="mt-6 max-w-3xl text-lg sm:text-xl">
-        {data && summary(day, ...data)}
+        {data && summary(day, data[1])}
       </p>
       {error && (
         <div className="grid justify-items-start gap-4">
@@ -75,7 +78,7 @@ export default function AdminPage() {
       {!data && !error && <div aria-hidden="true" className="mt-6 h-96 animate-pulse rounded-lg bg-forest-50" />}
       {data && (
         <>
-          <DayBoard spaces={data[0]} />
+          <DayBoard spaces={data[0]} reservations={data[1]} />
           <DayReservations reservations={data[1]} />
         </>
       )}
@@ -83,11 +86,11 @@ export default function AdminPage() {
   );
 }
 
-function summary(day: string, spaces: AdminSpace[], reservations: AdminReservation[]) {
+function summary(day: string, reservations: AdminReservation[]) {
   const date = formatDay(day);
   const confirmed = reservations.filter(({ status }) => status === "CONFIRMED");
-  const peak = dayPeak(spaces);
-  if (!confirmed.length || !peak) return `El ${date} no hay reservas.`;
+  const peak = peakOf(confirmed);
+  if (!peak) return `El ${date} no hay reservas.`;
   const count = confirmed.length === 1 ? "1 reserva" : `${confirmed.length} reservas`;
   const guests = people(confirmed.reduce((sum, { numberOfPeople }) => sum + numberOfPeople, 0));
   return `El ${date} hay ${count} para ${guests}. El momento con más gente es a las ${formatTime(peak.time)}, con ${people(peak.taken)} a la vez.`;

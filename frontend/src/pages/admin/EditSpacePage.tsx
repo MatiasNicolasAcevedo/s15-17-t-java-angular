@@ -40,7 +40,7 @@ function Editor({ initial }: { initial: AdminSpace }) {
   return (
     <main className="gutter pt-5 pb-16">
       <BackToPanel />
-      <h1 className="mt-2 text-3xl break-words sm:text-5xl">{space.name}</h1>
+      <h1 className="mt-2 text-3xl wrap-anywhere sm:text-5xl">{space.name}</h1>
       <Link to={`/espacios/${space.id}`} className="mt-3 inline-block underline underline-offset-4">
         Ver cómo lo ve el público
       </Link>

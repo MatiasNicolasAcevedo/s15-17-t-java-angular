@@ -29,7 +29,7 @@ it("shows how the day is", async () => {
   // The cancelled one does not count
   expect(
     await screen.findByText(
-      "El lunes 28 de diciembre hay 1 reserva para 2 personas. El momento con más gente es a las 8:30, con 9 personas a la vez.",
+      "El lunes 28 de diciembre hay 1 reserva para 2 personas. El momento con más gente es a las 9:00, con 2 personas a la vez.",
     ),
   ).toBeInTheDocument();
   expect(
@@ -39,6 +39,23 @@ it("shows how the day is", async () => {
   expect(row.getByText("Oculto")).toBeInTheDocument();
   expect(row.getByText("No abre este día.")).toBeInTheDocument();
   expect(within(screen.getByRole("navigation", { name: "Principal" })).getByRole("link", { name: "Panel" })).toBeInTheDocument();
+});
+
+it("counts and marks who booked before the space changed", async () => {
+  serveAdmin([{ ...sauce, id: 1, hidden: false, capacity: 1 }], [arrival]);
+  open("/admin?date=2026-12-28");
+  await logIn();
+
+  expect(await screen.findByText(/^El lunes 28 de diciembre hay 1 reserva para 2 personas\./)).toBeInTheDocument();
+  expect(screen.getByText("Hay 1 reserva fuera de su horario. A las 9:00 hay 2 personas y 1 lugar.")).toBeInTheDocument();
+});
+
+it("shows today when the address has no real day", async () => {
+  serveAdmin([adminRoble]);
+  open("/admin?date=foo");
+  await logIn();
+  expect(await screen.findByText(/no hay reservas\.$/)).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Hoy" })).not.toBeInTheDocument();
 });
 
 it("finds a reservation without minding accents", async () => {

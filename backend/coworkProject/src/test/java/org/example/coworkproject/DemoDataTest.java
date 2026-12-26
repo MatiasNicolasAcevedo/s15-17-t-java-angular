@@ -5,6 +5,7 @@ import org.example.coworkproject.entity.ReservationEntity;
 import org.example.coworkproject.entity.ReservationStatus;
 import org.example.coworkproject.entity.Role;
 import org.example.coworkproject.entity.UserEntity;
+import org.example.coworkproject.entity.WorkspaceEntity;
 import org.example.coworkproject.repository.ReservationRepository;
 import org.example.coworkproject.repository.UserRepository;
 import org.example.coworkproject.repository.WorkspaceRepository;
@@ -93,6 +94,22 @@ class DemoDataTest {
             assertThat(r.getEndTime().toLocalTime()).isBeforeOrEqualTo(r.getWorkspace().getClosingTime());
             assertThat(peopleDuring(r)).isLessThanOrEqualTo(r.getWorkspace().getCapacity());
         });
+    }
+
+    @Test
+    void everyReviewComesFromSomeoneWhoWent() throws Exception {
+        load();
+        LocalDateTime now = LocalDateTime.now(clock);
+
+        var reviewed = reservations.findAll().stream().filter(r -> r.getReview() != null).toList();
+        assertThat(reviewed).allSatisfy(r -> {
+            assertThat(r.getEndTime()).isBefore(now);
+            assertThat(r.getReview().createdAt()).isBetween(r.getEndTime().atZone(clock.getZone()).toInstant(), clock.instant());
+        });
+        assertThat(reviewed).extracting(r -> r.getWorkspace().getId()).containsAll(
+                workspaces.findAll().stream().map(WorkspaceEntity::getId).toList());
+        // Vera writes hers during the demo
+        assertThat(reviewed).noneMatch(r -> r.getUser().getEmail().equals(DemoData.VERA));
     }
 
     /** The most people in the workspace at any half hour of that reservation. */

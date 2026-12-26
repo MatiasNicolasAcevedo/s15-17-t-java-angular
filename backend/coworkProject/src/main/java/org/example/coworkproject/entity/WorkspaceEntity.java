@@ -14,6 +14,8 @@ import jakarta.persistence.OrderColumn;
 import lombok.Getter;
 import lombok.Setter;
 
+import org.hibernate.annotations.Formula;
+
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
@@ -63,4 +65,11 @@ public class WorkspaceEntity {
     @OrderColumn(name = "position")
     @Column(name = "url")
     private List<String> images = new ArrayList<>();
+
+    /** Average of its reviews; null without any. */
+    @Formula("(select avg(r.review_rating) from reservation_entity r where r.workspace_id = id)")
+    private BigDecimal rating;
+
+    @Formula("(select count(r.review_rating) from reservation_entity r where r.workspace_id = id)")
+    private int reviews;
 }

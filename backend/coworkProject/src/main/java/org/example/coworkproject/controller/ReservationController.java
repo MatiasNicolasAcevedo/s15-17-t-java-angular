@@ -3,8 +3,10 @@ package org.example.coworkproject.controller;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.coworkproject.dto.request.ReservationRequestDTO;
+import org.example.coworkproject.dto.request.ReviewRequestDTO;
 import org.example.coworkproject.dto.response.AdminReservationResponseDTO;
 import org.example.coworkproject.dto.response.ReservationResponseDTO;
+import org.example.coworkproject.dto.response.ReviewResponseDTO;
 import org.example.coworkproject.dto.response.SlotResponseDTO;
 import org.example.coworkproject.entity.UserEntity;
 import org.example.coworkproject.service.ReservationService;
@@ -26,7 +28,7 @@ import java.util.List;
 
 import static org.springframework.format.annotation.DateTimeFormat.ISO.DATE;
 
-/** An administrator sees every reservation, but only who made one can cancel it. */
+/** An administrator sees every reservation, but only who made one can cancel or review it. */
 @RestController
 @RequestMapping("/v1/api")
 @RequiredArgsConstructor
@@ -54,6 +56,18 @@ public class ReservationController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void cancel(@PathVariable long id, @AuthenticationPrincipal UserEntity user) {
         reservationService.cancel(id, user);
+    }
+
+    @PostMapping("/reservations/{id}/review")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ReservationResponseDTO review(@PathVariable long id, @Valid @RequestBody ReviewRequestDTO request,
+                                         @AuthenticationPrincipal UserEntity user) {
+        return reservationService.review(id, request, user);
+    }
+
+    @GetMapping("/workspaces/{id}/reviews")
+    public List<ReviewResponseDTO> reviews(@PathVariable long id) {
+        return reservationService.reviews(id);
     }
 
     @GetMapping("/admin/reservations")

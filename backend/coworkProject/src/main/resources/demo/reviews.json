@@ -1,0 +1,16 @@
+[
+  {"workspace": "Casa Roble", "author": "bruno@woodwork.local", "rating": 5, "comment": "El patio con el limonero es ideal para llamadas cortas. Volví dos veces en la misma semana."},
+  {"workspace": "Casa Roble", "author": "lucia@woodwork.local", "rating": 4, "comment": "Mesas amplias y buen café. Cerca del mediodía se pone conversado abajo."},
+  {"workspace": "Taller Quebracho", "author": "tomas@woodwork.local", "rating": 5, "comment": "Desplegamos planos en dos bancos sin molestar a nadie."},
+  {"workspace": "Taller Quebracho", "author": "ines@woodwork.local", "rating": 4},
+  {"workspace": "Algarrobo", "author": "lucia@woodwork.local", "rating": 5, "comment": "Silencio de verdad. Terminé un informe que venía pateando hacía días."},
+  {"workspace": "Algarrobo", "author": "bruno@woodwork.local", "rating": 3, "comment": "Muy tranquilo, pero salir a la vereda por cada llamada cansa."},
+  {"workspace": "La Viruta", "author": "ines@woodwork.local", "rating": 4, "comment": "Hay lugar siempre y las cabinas salvan cuando tenés varias reuniones."},
+  {"workspace": "Sauce", "author": "tomas@woodwork.local", "rating": 5, "comment": "Trabajar mirando el río no tiene precio. Lleven abrigo para la galería."},
+  {"workspace": "Estación Nogal", "author": "bruno@woodwork.local", "rating": 4, "comment": "Las mesas son hermosas. Cuando llueve, el techo de chapa se escucha."},
+  {"workspace": "Altillo Cedro", "author": "lucia@woodwork.local", "rating": 5, "comment": "Chico y cálido. Fui a escribir y se me pasó la tarde."},
+  {"workspace": "Puerto Pino", "author": "ines@woodwork.local", "rating": 5, "comment": "El único abierto un domingo, y con esa vista."},
+  {"workspace": "Puerto Pino", "author": "tomas@woodwork.local", "rating": 4, "comment": "La terraza se llena temprano: conviene llegar a las nueve."},
+  {"workspace": "Patio Jacarandá", "author": "bruno@woodwork.local", "rating": 5},
+  {"workspace": "Biblioteca Lapacho", "author": "lucia@woodwork.local", "rating": 4, "comment": "Las lámparas verdes ayudan a concentrarse. Faltan enchufes en la mesa del fondo."}
+]

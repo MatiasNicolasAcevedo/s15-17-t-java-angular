@@ -2,6 +2,7 @@ import { LuArrowLeft, LuClock, LuMapPin, LuUsers } from "react-icons/lu";
 import { Link, useParams, useSearchParams } from "react-router";
 import PageState from "../../components/PageState";
 import Picture from "../../components/Picture";
+import Rating from "../../components/Rating";
 import { AMENITIES } from "../../lib/amenities";
 import { formatOpenDays, formatTime, seats } from "../../lib/format";
 import { useRequest } from "../../lib/useRequest";
@@ -9,6 +10,7 @@ import { useTitle } from "../../lib/useTitle";
 import { fetchSpace } from "../../services/spaces";
 import NotFoundPage from "../notFound/NotFoundPage";
 import BookingPanel from "./BookingPanel";
+import Reviews from "./Reviews";
 
 export default function SpacePage() {
   const { id = "" } = useParams();
@@ -39,6 +41,9 @@ export default function SpacePage() {
             <Icon aria-hidden="true" className="mt-1 shrink-0 text-forest-700" /> {text}
           </li>
         ))}
+        <li>
+          <Rating average={space.rating} count={space.reviews} />
+        </li>
       </ul>
 
       <div className="mb-8 grid items-start gap-6 lg:grid-cols-[3fr_2fr] lg:gap-10">
@@ -63,6 +68,7 @@ export default function SpacePage() {
       </div>
 
       <BookingPanel space={space} />
+      <Reviews space={space} />
     </main>
   );
 }

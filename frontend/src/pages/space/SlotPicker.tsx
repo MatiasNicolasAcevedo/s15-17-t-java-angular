@@ -31,7 +31,8 @@ export default function SlotPicker({ slots, capacity, people, range, onChange }:
 
   return (
     <div>
-      <div ref={strip} aria-hidden="true" className="flex overflow-x-auto pb-3">
+      {/* Chromium lets Tab reach whatever scrolls: this has nothing to offer there */}
+      <div ref={strip} tabIndex={-1} aria-hidden="true" className="flex overflow-x-auto pb-3">
         {slots.map((slot, i) => {
           const isFree = slot.freeSeats >= people;
           const isChosen = range !== null && i >= range.start && i < range.end;

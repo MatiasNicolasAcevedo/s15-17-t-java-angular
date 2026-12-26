@@ -5,6 +5,7 @@ import CancelReservation from "../../components/CancelReservation";
 import PageState from "../../components/PageState";
 import Pass from "../../components/Pass";
 import Picture from "../../components/Picture";
+import { Stars } from "../../components/Rating";
 import { formatDay, formatPrice, formatTime, people } from "../../lib/format";
 import { useRequest } from "../../lib/useRequest";
 import { useTitle } from "../../lib/useTitle";
@@ -73,7 +74,7 @@ function Group({ title, reservations }: { title: string; reservations: Reservati
     <section className="mt-10 max-w-4xl">
       <h2 className="mb-2 text-2xl">{title}</h2>
       <ul>
-        {reservations.map(({ id, code, workspace, startTime, endTime, numberOfPeople, total }) => {
+        {reservations.map(({ id, code, workspace, startTime, endTime, numberOfPeople, total, reviewable, review }) => {
           const [day, from] = startTime.split("T");
           return (
             <li key={id} className="relative flex items-center gap-4 border-b py-4 hover:bg-forest-50">
@@ -91,6 +92,8 @@ function Group({ title, reservations }: { title: string; reservations: Reservati
                 <p className="text-forest-500">
                   {people(numberOfPeople)}, {formatPrice(total)}
                 </p>
+                {reviewable && <p className="mt-1 font-semibold underline underline-offset-4">Contá cómo te fue</p>}
+                {review && <Stars rating={review.rating} />}
               </div>
               <span className="hidden font-display font-extrabold tracking-wider sm:block">{code}</span>
             </li>

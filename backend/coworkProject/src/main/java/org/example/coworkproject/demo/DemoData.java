@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.example.coworkproject.entity.Amenity;
 import org.example.coworkproject.entity.ReservationEntity;
 import org.example.coworkproject.entity.ReservationStatus;
+import org.example.coworkproject.entity.Review;
 import org.example.coworkproject.entity.Role;
 import org.example.coworkproject.entity.UserEntity;
 import org.example.coworkproject.entity.WorkspaceEntity;
@@ -88,6 +89,7 @@ public class DemoData implements ApplicationRunner {
                 addPeople(all, workspace, today.plusDays(day), others, random);
             }
         }
+        all.addAll(reviewed(catalog, others, random));
         reservations.saveAll(all);
         log.warn("Demo data loaded: {} and {} have a public password. Never use this profile with real data", VERA, ADMIN);
     }
@@ -101,6 +103,22 @@ public class DemoData implements ApplicationRunner {
                 reservation(vera, catalog.get(0), -12, "09:00", "12:30", 2, random),
                 reservation(vera, catalog.get(2), 6, "09:30", "12:00", 1, random),
                 cancelled);
+    }
+
+    /** Visits of the last weeks, by the other accounts of the demo, with what they thought. */
+    private List<ReservationEntity> reviewed(List<WorkspaceEntity> catalog, List<UserEntity> others, Random random) throws IOException {
+        List<ReservationEntity> visits = new ArrayList<>();
+        int daysAgo = 40;
+        for (DemoReview review : read("demo/reviews.json", DemoReview[].class)) {
+            WorkspaceEntity workspace = catalog.stream().filter(w -> w.getName().equals(review.workspace())).findFirst().orElseThrow();
+            UserEntity author = others.stream().filter(user -> user.getEmail().equals(review.author())).findFirst().orElseThrow();
+            // Never closer than ten days, so that moving to the next open day cannot reach today
+            ReservationEntity visit = reservation(author, workspace, -daysAgo, "10:00", "12:00", 1, random);
+            visit.setReview(new Review(review.rating(), review.comment(), visit.getEndTime().plusHours(20).atZone(clock.getZone()).toInstant()));
+            visits.add(visit);
+            daysAgo -= 2;
+        }
+        return visits;
     }
 
     /** On the first day it opens from `days` after today. */
@@ -139,9 +157,13 @@ public class DemoData implements ApplicationRunner {
     }
 
     private List<WorkspaceEntity> loadWorkspaces() throws IOException {
-        try (InputStream file = new ClassPathResource("demo/workspaces.json").getInputStream()) {
-            return workspaces.saveAll(List.of(json.readValue(file, DemoWorkspace[].class)).stream()
-                    .map(DemoWorkspace::toEntity).toList());
+        return workspaces.saveAll(read("demo/workspaces.json", DemoWorkspace[].class).stream()
+                .map(DemoWorkspace::toEntity).toList());
+    }
+
+    private <T> List<T> read(String path, Class<T[]> type) throws IOException {
+        try (InputStream file = new ClassPathResource(path).getInputStream()) {
+            return List.of(json.readValue(file, type));
         }
     }
 
@@ -155,6 +177,9 @@ public class DemoData implements ApplicationRunner {
         user.setPassword(passwordEncoder.encode(password));
         user.setRole(role);
         return users.save(user);
+    }
+
+    private record DemoReview(String workspace, String author, short rating, String comment) {
     }
 
     private record DemoWorkspace(String name, String city, String address, String description, BigDecimal hourlyPrice,

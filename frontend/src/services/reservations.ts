@@ -15,3 +15,6 @@ export const createReservation = (reservation: NewReservation) =>
 export const fetchMyReservations = (signal?: AbortSignal) => request<Reservation[]>("/reservations/mine", { signal });
 
 export const cancelReservation = (id: number) => request<null>(`/reservations/${id}`, { method: "DELETE" });
+
+export const reviewReservation = (id: number, rating: number, comment: string) =>
+  request<Reservation>(`/reservations/${id}/review`, { method: "POST", body: { rating, comment } });

@@ -30,7 +30,7 @@ export default function Reviews({ space }: { space: Space }) {
           </button>
         </div>
       )}
-      <ul className="mt-5 grid gap-x-10 gap-y-6 md:grid-cols-2">
+      <ul className="mt-5 grid grid-cols-1 gap-x-10 gap-y-6 md:grid-cols-2">
         {data?.map(({ id, author, rating, comment, createdAt }) => (
           <li key={id} className="border-t pt-4">
             <Stars rating={rating} />

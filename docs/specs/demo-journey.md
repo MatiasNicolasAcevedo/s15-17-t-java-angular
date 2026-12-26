@@ -30,7 +30,7 @@ La disponibilidad por lugares es la idea propia de la app: un espacio no está �
 
 - Todo funciona a 375 y 1280 px, con teclado, y cumple WCAG 2 AA en axe.
 - Cada lista tiene estado de carga, vacío y error, con una salida.
-- Nada finge ser real: el pago dice que es simulado; no hay puntajes al azar, opiniones inventadas ni botones sin función.
+- Nada finge ser real: el pago dice que es simulado; no hay puntajes al azar, opiniones inventadas ni botones sin función. Las opiniones de la demo son de cuentas ficticias, y la pantalla lo dice.
 - Textos en español rioplatense, claros y cortos.
 
 ## Fuera de alcance

@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import Picture from "./Picture";
 import { AMENITIES } from "../lib/amenities";
+import Rating from "./Rating";
 import { formatPrice, seats } from "../lib/format";
 import type { Space } from "../types/Space";
 
@@ -34,6 +35,9 @@ export default function SpaceCard({ space, heading: Heading, search = "" }: Spac
         </Heading>
         <p className="text-forest-500">
           {space.city}, {seats(space.capacity)}
+        </p>
+        <p className="text-sm">
+          <Rating average={space.rating} count={space.reviews} />
         </p>
         <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm">
           {space.amenities.slice(0, SHOWN).map((amenity) => {
@@ -70,6 +74,7 @@ export function SpaceCardSkeleton() {
         <div className="h-4 w-1/2 rounded bg-forest-50" />
         <div className="h-4 w-3/4 rounded bg-forest-50" />
         <div className="h-4 w-1/3 rounded bg-forest-50" />
+        <div className="h-4 w-1/2 rounded bg-forest-50" />
         <div className="h-7 w-3/5 rounded bg-forest-50" />
       </div>
     </div>

@@ -19,6 +19,8 @@ export const roble: Space = {
   closingTime: "10:00:00",
   amenities: ["WIFI", "COFFEE", "PATIO", "BIKE_RACK"],
   images: ["/spaces/casa-roble-1.svg", "/spaces/casa-roble-2.svg"],
+  rating: 4.5,
+  reviews: 2,
 };
 
 /** Booked by Vera for the only day that the tests use. */
@@ -34,6 +36,8 @@ export const booking: Reservation = {
   status: "CONFIRMED",
   createdAt: "2026-12-25T18:30:00Z",
   cancellable: true,
+  reviewable: false,
+  review: null,
 };
 
 export const page = (items: Space[]) => ({ items, page: 0, size: 50, total: items.length });
@@ -43,6 +47,12 @@ export const server = setupServer(
   http.get(`${API}/user/getUserById/7`, () => HttpResponse.json(vera)),
   http.get(`${API}/workspaces`, () => HttpResponse.json(page([roble]))),
   http.get(`${API}/workspaces/cities`, () => HttpResponse.json(["Córdoba", "Rosario"])),
+  http.get(`${API}/workspaces/1/reviews`, () =>
+    HttpResponse.json([
+      { id: 9, author: "Lucía F.", rating: 5, comment: "Muy tranquilo.", createdAt: "2026-12-11T01:30:00Z" },
+      { id: 8, author: "Bruno S.", rating: 4, comment: null, createdAt: "2026-12-01T15:00:00Z" },
+    ]),
+  ),
   http.get(`${API}/workspaces/1`, () => HttpResponse.json(roble)),
   http.post(`${API}/reservations`, () => HttpResponse.json(booking, { status: 201 })),
   http.get(`${API}/reservations/mine`, () => HttpResponse.json([booking])),

@@ -1,6 +1,7 @@
 package org.example.coworkproject.entity;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -55,6 +56,10 @@ public class ReservationEntity {
     private ReservationStatus status;
     private Instant createdAt;
 
+    /** Null until the person writes one. */
+    @Embedded
+    private Review review;
+
     public ReservationEntity(String code, WorkspaceEntity workspace, UserEntity user,
                              LocalDateTime startTime, LocalDateTime endTime, int numberOfPeople, Instant createdAt) {
         this.code = code;
@@ -70,5 +75,10 @@ public class ReservationEntity {
                 .divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP);
         this.status = ReservationStatus.CONFIRMED;
         this.createdAt = createdAt;
+    }
+
+    /** Who was there says what they thought, once. */
+    public boolean isReviewable(LocalDateTime now) {
+        return status == ReservationStatus.CONFIRMED && !now.isBefore(endTime) && review == null;
     }
 }

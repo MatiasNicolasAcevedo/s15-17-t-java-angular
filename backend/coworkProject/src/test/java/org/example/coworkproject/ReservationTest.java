@@ -214,6 +214,68 @@ class ReservationTest {
     }
 
     @Test
+    void onlyWhoWentSaysWhatTheyThoughtAndOnce() throws Exception {
+        int id = id(book(vera, "10:00", "12:00", 1));
+        var five = Map.of("rating", 5, "comment", "  Muy tranquilo.  ");
+        String review = "/reservations/" + id + "/review";
+
+        // Before it ends, not even its owner
+        clock.set(LocalDateTime.parse(MONDAY + "T11:59"));
+        api.send(POST, review, vera, five).andExpect(status().isConflict());
+        api.get("/reservations/mine", vera).andExpect(jsonPath("$[0].reviewable").value(false));
+
+        clock.set(LocalDateTime.parse(MONDAY + "T12:00"));
+        api.get("/reservations/mine", vera).andExpect(jsonPath("$[0].reviewable").value(true));
+        api.send(POST, review, null, five).andExpect(status().isUnauthorized());
+        api.send(POST, review, bruno, five).andExpect(status().isForbidden());
+        api.send(POST, "/reservations/999999/review", vera, five).andExpect(status().isNotFound());
+        for (Object wrong : List.of(Map.of("rating", 0), Map.of("rating", 6), Map.of("rating", 4.5), Map.of("comment", "sin puntaje"),
+                Map.of("rating", 5, "comment", "x".repeat(501)), Map.of("rating", 5, "comment", "con\0nulo"))) {
+            api.send(POST, review, vera, wrong).andExpect(status().isBadRequest());
+        }
+        api.send(POST, review, vera, five).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.reviewable").value(false))
+                .andExpect(jsonPath("$.review.rating").value(5))
+                .andExpect(jsonPath("$.review.comment").value("Muy tranquilo."));
+        api.send(POST, review, vera, Map.of("rating", 1)).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Ya opinaste sobre esta reserva."));
+    }
+
+    @Test
+    void aCancelledReservationHasNoReview() throws Exception {
+        int id = id(book(vera, "10:00", "12:00", 1));
+        api.delete("/reservations/" + id, vera).andExpect(status().isNoContent());
+        clock.set(LocalDateTime.parse(MONDAY + "T13:00"));
+
+        api.send(POST, "/reservations/" + id + "/review", vera, Map.of("rating", 5)).andExpect(status().isConflict());
+    }
+
+    @Test
+    void reviewsArePublicWithTheirAverage() throws Exception {
+        String path = "/workspaces/" + workspace.getId();
+        api.get(path, null).andExpect(jsonPath("$.rating").isEmpty()).andExpect(jsonPath("$.reviews").value(0));
+        int first = id(book(vera, "10:00", "11:00", 1));
+        int second = id(book(bruno, "10:00", "11:00", 1));
+        int third = id(book(bruno, "11:00", "12:00", 1));
+        clock.set(LocalDateTime.parse(MONDAY + "T13:00"));
+        api.send(POST, "/reservations/" + first + "/review", vera, Map.of("rating", 5, "comment", "Muy tranquilo."));
+        clock.set(LocalDateTime.parse(MONDAY + "T14:00"));
+        api.send(POST, "/reservations/" + second + "/review", bruno, Map.of("rating", 4, "comment", " "));
+        api.send(POST, "/reservations/" + third + "/review", bruno, Map.of("rating", 4));
+        entities.flush();
+        entities.clear();
+
+        api.get(path, null).andExpect(jsonPath("$.rating").value(4.3)).andExpect(jsonPath("$.reviews").value(3));
+        api.get("/workspaces", null).andExpect(jsonPath("$.items[0].rating").value(4.3));
+        api.get(path + "/reviews", null).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(3)))
+                .andExpect(jsonPath("$[0].comment").isEmpty())
+                .andExpect(jsonPath("$[2].author").value("Vera P."))
+                .andExpect(jsonPath("$[2].comment").value("Muy tranquilo."))
+                .andExpect(jsonPath("$[2].email").doesNotExist());
+        api.get("/workspaces/999999/reviews", null).andExpect(status().isNotFound());
+    }
+
+    @Test
     void aNewPriceDoesNotChangeOldReservations() throws Exception {
         // 8
         book(vera, "10:00", "11:00", 1);

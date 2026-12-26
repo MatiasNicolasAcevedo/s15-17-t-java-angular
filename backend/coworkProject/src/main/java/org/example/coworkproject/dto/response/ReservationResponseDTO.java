@@ -11,7 +11,14 @@ import java.time.LocalDateTime;
 public record ReservationResponseDTO(Long id, String code, Workspace workspace, LocalDateTime startTime,
                                      LocalDateTime endTime, int numberOfPeople, BigDecimal hourlyPrice,
                                      BigDecimal total, ReservationStatus status, Instant createdAt,
-                                     boolean cancellable) {
+                                     boolean cancellable, boolean reviewable, Review review) {
+
+    public record Review(int rating, String comment) {
+
+        static Review of(org.example.coworkproject.entity.Review review) {
+            return review == null ? null : new Review(review.rating(), review.comment());
+        }
+    }
 
     public record Workspace(Long id, String name, String city, String address, String image) {
 
@@ -26,6 +33,7 @@ public record ReservationResponseDTO(Long id, String code, Workspace workspace, 
                 Workspace.of(reservation.getWorkspace()), reservation.getStartTime(), reservation.getEndTime(),
                 reservation.getNumberOfPeople(), reservation.getHourlyPrice(), reservation.getTotal(),
                 reservation.getStatus(), reservation.getCreatedAt(),
-                reservation.getStatus() == ReservationStatus.CONFIRMED && now.isBefore(reservation.getStartTime()));
+                reservation.getStatus() == ReservationStatus.CONFIRMED && now.isBefore(reservation.getStartTime()),
+                reservation.isReviewable(now), Review.of(reservation.getReview()));
     }
 }

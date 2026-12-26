@@ -5,6 +5,8 @@ import type { Space, WeekDay } from "../types/Space";
 /** The API takes reservations up to this many days ahead. */
 export const MAX_DAYS_AHEAD = 90;
 
+const SPACE_ZONE = "America/Argentina/Cordoba";
+
 const pesos = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 2, minimumFractionDigits: 0 });
 
 export const formatPrice = (amount: number) => pesos.format(amount);
@@ -15,6 +17,10 @@ export const toDay = (date: Date) => format(date, "yyyy-MM-dd");
 /** «lunes 28 de diciembre» */
 export const formatDay = (day: string) => format(parseISO(day), "EEEE d 'de' MMMM", { locale: es });
 
+/** An instant of the API as «28 de diciembre de 2026», in the time of the spaces. */
+export const formatInstant = (instant: string) =>
+  new Date(instant).toLocaleDateString("es-AR", { timeZone: SPACE_ZONE, day: "numeric", month: "long", year: "numeric" });
+
 /** «08:00:00» as «8:00» */
 export const formatTime = (time: string) => time.slice(0, 5).replace(/^0/, "");
 
@@ -23,7 +29,9 @@ export const seats = (count: number) => (count === 1 ? "1 lugar" : `${count} lug
 export const people = (count: number) => (count === 1 ? "1 persona" : `${count} personas`);
 
 /** Now in the city of the spaces, wherever the browser is. Good to read its day and time, not as an instant. */
-export const spaceNow = () => new Date(new Date().toLocaleString("en-US", { timeZone: "America/Argentina/Cordoba" }));
+export const spaceNow = () => new Date(new Date().toLocaleString("en-US", { timeZone: SPACE_ZONE }));
+
+export const reviewCount = (count: number) => (count === 1 ? "1 opinión" : `${count} opiniones`);
 
 const WEEK: WeekDay[] = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
 

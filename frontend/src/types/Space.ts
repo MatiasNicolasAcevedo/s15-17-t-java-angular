@@ -19,6 +19,9 @@ export interface Space {
   amenities: Amenity[];
   /** The first one is the cover. */
   images: string[];
+  /** Average from 1 to 5; null without reviews. */
+  rating: number | null;
+  reviews: number;
 }
 
 export interface Slot {
@@ -48,4 +51,16 @@ export interface Reservation {
   status: "CONFIRMED" | "CANCELLED";
   createdAt: string;
   cancellable: boolean;
+  /** It ended and has no review yet. */
+  reviewable: boolean;
+  review: { rating: number; comment: string | null } | null;
+}
+
+export interface Review {
+  id: number;
+  /** First name and an initial. */
+  author: string;
+  rating: number;
+  comment: string | null;
+  createdAt: string;
 }

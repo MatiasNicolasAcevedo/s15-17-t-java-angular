@@ -2,11 +2,14 @@ package org.example.coworkproject.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.example.coworkproject.dto.request.ReservationRequestDTO;
+import org.example.coworkproject.dto.request.ReviewRequestDTO;
 import org.example.coworkproject.dto.response.AdminReservationResponseDTO;
 import org.example.coworkproject.dto.response.ReservationResponseDTO;
+import org.example.coworkproject.dto.response.ReviewResponseDTO;
 import org.example.coworkproject.dto.response.SlotResponseDTO;
 import org.example.coworkproject.entity.ReservationEntity;
 import org.example.coworkproject.entity.ReservationStatus;
+import org.example.coworkproject.entity.Review;
 import org.example.coworkproject.entity.UserEntity;
 import org.example.coworkproject.entity.WorkspaceEntity;
 import org.example.coworkproject.exception.ConflictException;
@@ -19,9 +22,11 @@ import org.example.coworkproject.service.Availability;
 import org.example.coworkproject.service.ReservationCode;
 import org.example.coworkproject.service.ReservationService;
 import org.example.coworkproject.service.SeatMap;
+import org.springframework.data.domain.Limit;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.security.SecureRandom;
 import java.time.Clock;
@@ -35,6 +40,8 @@ import java.util.List;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class ReservationServiceImpl implements ReservationService {
+
+    private static final int LATEST_REVIEWS = 20;
 
     private final ReservationRepository reservations;
     private final WorkspaceRepository workspaces;
@@ -83,11 +90,7 @@ public class ReservationServiceImpl implements ReservationService {
     @Override
     @Transactional
     public void cancel(long reservationId, UserEntity user) {
-        ReservationEntity reservation = reservations.findById(reservationId)
-                .orElseThrow(() -> new ObjectNotFoundException("No encontramos esa reserva."));
-        if (reservation.getUser().getId() != user.getId()) {
-            throw new AccessDeniedException("Not the owner of the reservation");
-        }
+        ReservationEntity reservation = findOwn(reservationId, user);
         if (reservation.getStatus() == ReservationStatus.CANCELLED) {
             return;
         }
@@ -95,6 +98,40 @@ public class ReservationServiceImpl implements ReservationService {
             throw new ConflictException("La reserva ya empezó y no se puede cancelar.");
         }
         reservation.setStatus(ReservationStatus.CANCELLED);
+    }
+
+    @Override
+    @Transactional
+    public ReservationResponseDTO review(long reservationId, ReviewRequestDTO request, UserEntity user) {
+        ReservationEntity reservation = findOwn(reservationId, user);
+        LocalDateTime now = LocalDateTime.now(clock);
+        if (reservation.getReview() != null) {
+            throw new ConflictException("Ya opinaste sobre esta reserva.");
+        }
+        if (!reservation.isReviewable(now)) {
+            throw new ConflictException("Se puede opinar cuando la reserva termina, si no la cancelaste.");
+        }
+        String comment = StringUtils.hasText(request.comment()) ? request.comment().strip() : null;
+        reservation.setReview(new Review(request.rating(), comment, clock.instant()));
+        return ReservationResponseDTO.of(reservation, now);
+    }
+
+    @Override
+    public List<ReviewResponseDTO> reviews(long workspaceId) {
+        if (!workspaces.existsById(workspaceId)) {
+            throw workspaceNotFound();
+        }
+        return reservations.findReviewed(workspaceId, Limit.of(LATEST_REVIEWS)).stream().map(ReviewResponseDTO::of).toList();
+    }
+
+    /** Locked: whoever sends the same thing twice at once waits and gets the answer of the second time. */
+    private ReservationEntity findOwn(long reservationId, UserEntity user) {
+        ReservationEntity reservation = reservations.findAndLock(reservationId)
+                .orElseThrow(() -> new ObjectNotFoundException("No encontramos esa reserva."));
+        if (reservation.getUser().getId() != user.getId()) {
+            throw new AccessDeniedException("Not the owner of the reservation");
+        }
+        return reservation;
     }
 
     @Override

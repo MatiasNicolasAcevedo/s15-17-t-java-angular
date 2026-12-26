@@ -1,6 +1,6 @@
 # T-024 · Explorar, ver un espacio y reservar
 
-- Estado: En revisión · Depende de: T-022, T-023
+- Estado: Hecha · Depende de: T-022, T-023
 
 - Las horas van en hora local del espacio, sin zona: `toISOString()` manda `Z` y la API la rechaza.
 

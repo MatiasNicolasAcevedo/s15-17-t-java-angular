@@ -136,6 +136,8 @@ Prefijo `/v1/api`. Públicos: `/auth/*`, `GET /workspaces/**`, `/render/health`,
 | `GET /workspaces/{id}` | `/espacios/:id` y `/espacios/:id/reservar` |
 | `POST /workspaces`, `PUT` y `DELETE /workspaces/{id}`, `POST /workspaces/{id}/images` (`ADMIN`) | ninguna todavía (T-026) |
 | `GET /workspaces/{id}/availability?date=` (público), `POST /reservations`, `GET /reservations/mine`, `DELETE /reservations/{id}` | franja en `/espacios/:id`, confirmación en `/espacios/:id/reservar` y `/reservas` y `/reservas/:code`. Reglas: [spec](specs/reservations.md) |
+| `POST /reservations/{id}/review` | pase de una reserva terminada, `/reservas/:code` |
+| `GET /workspaces/{id}/reviews` (público) | `/espacios/:id`; las 20 más recientes |
 | `GET /admin/reservations?date=` | ninguna todavía (T-026) |
 | `GET /render/health` | health checks (compose, dev.sh) |
 

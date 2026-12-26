@@ -33,6 +33,7 @@ Red Hat Display (títulos, peso 800) y Red Hat Text (el resto), servidas por la 
 | La misma franja para elegir horario; dos listas hacen lo mismo con teclado | `../pages/space/SlotPicker.tsx` |
 | Foto de un espacio, con hueco si falta | `Picture.tsx` |
 | Cancelar, con pregunta en el mismo lugar | `CancelReservation.tsx` |
+| Promedio y estrellas | `Rating.tsx` |
 | Pase de una reserva | `Pass.tsx` |
 | Página entera que carga o falló | `PageState.tsx` |
 | Ancho y márgenes de cada franja | clase `gutter` |
@@ -50,4 +51,4 @@ Red Hat Display (títulos, peso 800) y Red Hat Text (el resto), servidas por la 
 - Cada lista tiene estado de carga, vacío y error, con una salida.
 - Se respeta `prefers-reduced-motion`.
 - Textos cortos, en voseo. El botón dice lo que hace: «Buscar lugar», no «Enviar».
-- Nada inventado que parezca real: ni opiniones, ni cifras, ni marcas.
+- Nada inventado que parezca real: ni opiniones, ni cifras, ni marcas. Las opiniones del perfil `demo` son de cuentas ficticias y la pantalla lo dice.

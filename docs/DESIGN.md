@@ -29,7 +29,10 @@ Red Hat Display (títulos, peso 800) y Red Hat Text (el resto), servidas por la 
 | Campo con etiqueta, ayuda y error | `Field.tsx` (`control` para `select` y otros) |
 | Error de una pantalla o formulario | `Notice.tsx` |
 | Tarjeta y grilla de espacios, con carga y error | `SpaceCard.tsx`, `SpaceGrid.tsx` |
-| Lugares libres por media hora | `SeatStrip.tsx` |
+| Lugares libres por media hora, solo para mirar | `SeatStrip.tsx` |
+| La misma franja para elegir horario; dos listas hacen lo mismo con teclado | `../pages/space/SlotPicker.tsx` |
+| Pase de una reserva | `Pass.tsx` |
+| Página entera que carga o falló | `PageState.tsx` |
 | Ancho y márgenes de cada franja | clase `gutter` |
 
 Íconos: Lucide, desde `react-icons/lu`. Los de cada servicio, en `src/lib/amenities.ts`.

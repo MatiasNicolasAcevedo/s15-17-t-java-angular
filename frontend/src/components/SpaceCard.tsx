@@ -5,7 +5,14 @@ import type { Space } from "../types/Space";
 
 const SHOWN = 3;
 
-export default function SpaceCard({ space, heading: Heading }: { space: Space; heading: "h2" | "h3" }) {
+interface SpaceCardProps {
+  space: Space;
+  heading: "h2" | "h3";
+  /** What was asked for in the search, so that the space opens on that day. */
+  search?: string;
+}
+
+export default function SpaceCard({ space, heading: Heading, search = "" }: SpaceCardProps) {
   const rest = space.amenities.length - SHOWN;
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-xl border bg-white">
@@ -20,7 +27,7 @@ export default function SpaceCard({ space, heading: Heading }: { space: Space; h
       <div className="flex flex-1 flex-col gap-1 p-4">
         <Heading className="text-xl">
           {/* The whole card is the link */}
-          <Link to={`/reservation/${space.id}`} className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:-outline-offset-3 focus-visible:after:outline-ink">
+          <Link to={{ pathname: `/espacios/${space.id}`, search }} className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:-outline-offset-3 focus-visible:after:outline-ink">
             {space.name}
           </Link>
         </Heading>
@@ -52,6 +59,7 @@ export default function SpaceCard({ space, heading: Heading }: { space: Space; h
   );
 }
 
+/** As tall as a card: going back to the results lands on the same place. */
 export function SpaceCardSkeleton() {
   return (
     <div aria-hidden="true" className="animate-pulse overflow-hidden rounded-xl border">
@@ -60,6 +68,8 @@ export function SpaceCardSkeleton() {
         <div className="h-5 w-2/3 rounded bg-forest-50" />
         <div className="h-4 w-1/2 rounded bg-forest-50" />
         <div className="h-4 w-3/4 rounded bg-forest-50" />
+        <div className="h-4 w-1/3 rounded bg-forest-50" />
+        <div className="h-7 w-3/5 rounded bg-forest-50" />
       </div>
     </div>
   );

@@ -1,10 +1,10 @@
 # Estado del proyecto
 
-_Actualizado: 2026-12-25 · diseño nuevo (T-023)_
+_Actualizado: 2026-12-25 · explorar y reservar (T-024)_
 
 ## Próximo paso exacto
 
-Primera tarea de [BACKLOG](BACKLOG.md) sin PR: [T-024](tasks/T-024-explore-and-book.md), explorar, ver un espacio y reservar. Piezas y reglas visuales: [DESIGN](DESIGN.md).
+Primera tarea de [BACKLOG](BACKLOG.md) sin PR: [T-025](tasks/T-025-my-bookings.md), mis reservas y perfil. Piezas y reglas visuales: [DESIGN](DESIGN.md).
 
 Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y seguí con la primera tarea del Backlog».
 
@@ -12,9 +12,9 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y seguí
 
 | Qué | Estado | Detalle |
 |---|---|---|
-| `verify.sh` | ✅ | 2026-12-25: back 66 tests, 96,1 % de líneas; front 26 tests, 87,7 %, lint y build |
+| `verify.sh` | ✅ | 2026-12-25: back 67 tests, 95,9 % de líneas; front 51 tests, 98,6 %, lint y build |
 | Seguridad | ✅ | secreto fuera del código (T-001) y permisos por dueño y rol ([ADR 0002](adr/0002-authorization-model.md)); el deploy viejo sigue con el secreto público (T-011) |
-| Recorrido principal | ❌ | las API de reservas y de espacios están listas (T-021 y T-022); la app todavía no la usa y el historial es aleatorio (T-024 y T-025) |
+| Recorrido principal | 🟡 | buscar, elegir horario, reservar y ver el pase funcionan (T-024); faltan mis reservas (T-025) y el panel (T-026) |
 | Punta a punta | no existe | T-017 |
 | CI en GitHub | solo título de PR | sin minutos de Actions: el control es local y se pega en cada PR ([CONTRIBUTING](../CONTRIBUTING.md) §4) |
 | Dependencias | ✅ | npm: 0 avisos (T-013); Spring Boot 4.2 y Java 21 (T-020) |

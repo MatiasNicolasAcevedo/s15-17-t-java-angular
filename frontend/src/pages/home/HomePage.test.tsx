@@ -33,7 +33,7 @@ it("takes the search to the results, and the API gets it", async () => {
 
   expect(await screen.findByRole("heading", { level: 1, name: "1 espacio" })).toBeInTheDocument();
   expect(window.location.pathname + window.location.search).toBe("/espacios?city=C%C3%B3rdoba&people=3");
-  expect(asked.at(-1)).toBe("?city=C%C3%B3rdoba&people=3&size=50");
+  expect(asked.at(-1)).toBe("?city=C%C3%B3rdoba&people=3");
   await waitFor(() => expect(screen.getByLabelText("Ciudad")).toHaveValue("Córdoba"));
   expect(screen.getByLabelText("Personas")).toHaveValue(3);
 });

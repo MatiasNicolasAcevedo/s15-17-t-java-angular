@@ -1,6 +1,6 @@
 # T-023 · Diseño nuevo: base visual, inicio, ingreso y registro
 
-- Estado: En revisión · Depende de: T-013
+- Estado: Hecha · Depende de: T-013
 
 ## Por qué
 La interfaz actual son bloques de color con texto genérico. Es lo primero que ve quien abre el portfolio.

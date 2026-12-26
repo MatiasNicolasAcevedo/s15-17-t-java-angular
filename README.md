@@ -32,7 +32,7 @@ Conecta a trabajadores independientes, emprendedores y pequeñas empresas con es
 
 | Parte | Tecnologías |
 |---|---|
-| Back (`backend/coworkProject/`) | Java 21, Spring Boot 4.2.1 (Web, Data JPA, Security, Validation), JWT (jjwt 0.13.0), MapStruct, Lombok, springdoc-openapi, Cloudinary, PostgreSQL |
+| Back (`backend/coworkProject/`) | Java 21, Spring Boot 4.2.1 (Web, Data JPA, Security, Validation), JWT (jjwt 0.13.0), MapStruct, Lombok, springdoc-openapi, PostgreSQL |
 | Front (`frontend/`) | React 19, TypeScript 6, Vite 8, React Router 8, Tailwind 4, React Hook Form, Vitest |
 | Infra | Docker Compose (Postgres 18), deploy original en Render (back) y Netlify/Vercel (front) |
 
@@ -57,7 +57,7 @@ Cada parte tiene un archivo de ejemplo commiteado. **Los valores sirven tal cual
 
 | Archivo de ejemplo | Copiar a | Quién lo lee | Qué contiene |
 |---|---|---|---|
-| `backend/coworkProject/src/main/resources/env.properties.example` | `backend/coworkProject/src/main/resources/env.properties` | Spring (`spring.config.import`, desde el **classpath**) | DB, Cloudinary, secreto JWT, CORS |
+| `backend/coworkProject/src/main/resources/env.properties.example` | `backend/coworkProject/src/main/resources/env.properties` | Spring (`spring.config.import`, desde el **classpath**) | DB, secreto JWT, CORS |
 | `frontend/.env.example` | `frontend/.env` | Vite (`VITE_*`) | URL de la API |
 
 Desde la raíz del repo:
@@ -70,7 +70,7 @@ cp backend/coworkProject/src/main/resources/env.properties.example backend/cowor
 cp frontend/.env.example frontend/.env
 ```
 
-En producción se definen como variables de entorno del proveedor: `DB_URL`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `CLOUDINARY_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `JWT_SECRET`, `CORS_ALLOWED_ORIGINS` y, en el build del front, `VITE_API_URL` y `VITE_DEMO_ACCOUNTS`. Detalle de cada una: [docs/SETUP.md](docs/SETUP.md#variables).
+En producción se definen como variables de entorno del proveedor: `DB_URL`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, `CORS_ALLOWED_ORIGINS` y, en el build del front, `VITE_API_URL` y `VITE_DEMO_ACCOUNTS`. Detalle de cada una: [docs/SETUP.md](docs/SETUP.md#variables).
 
 ### Opción A · Todo en contenedores (la más simple)
 

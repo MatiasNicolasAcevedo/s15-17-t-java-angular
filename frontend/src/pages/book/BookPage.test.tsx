@@ -2,16 +2,11 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { beforeEach, expect, it } from "vitest";
+import { logIn } from "../../test/logIn";
 import { open } from "../../test/open";
 import { API, server } from "../../test/server";
 
 const address = "/espacios/1/reservar?date=2026-12-28&people=2&from=09:00&to=10:00";
-
-const enter = async () => {
-  await userEvent.type(await screen.findByLabelText("Email"), "vera@example.com");
-  await userEvent.type(screen.getByLabelText("Contraseña"), "Clave123!");
-  await userEvent.click(screen.getByRole("button", { name: "Ingresar" }));
-};
 
 beforeEach(() => localStorage.clear());
 
@@ -24,7 +19,7 @@ it("asks to log in, comes back with the same choice and books it", async () => {
     }),
   );
   open(address);
-  await enter();
+  await logIn();
 
   expect(await screen.findByRole("heading", { name: "Revisá tu reserva" })).toBeInTheDocument();
   expect(screen.getByText("lunes 28 de diciembre")).toBeInTheDocument();
@@ -60,7 +55,7 @@ it("goes back to a fresh strip when someone else took the seats", async () => {
     }),
   );
   open(address);
-  await enter();
+  await logIn();
   await userEvent.click(await screen.findByRole("button", { name: "Confirmar reserva" }));
 
   expect((await screen.findByText(problem)).parentElement).toHaveFocus();
@@ -76,7 +71,7 @@ it("goes back to a fresh strip when someone else took the seats", async () => {
 it("stays on the page when the connection fails", async () => {
   server.use(http.post(`${API}/reservations`, () => HttpResponse.error()));
   open(address);
-  await enter();
+  await logIn();
   await userEvent.click(await screen.findByRole("button", { name: "Confirmar reserva" }));
 
   expect(await screen.findByRole("alert")).toHaveTextContent("No pudimos conectar con el servidor");
@@ -85,12 +80,12 @@ it("stays on the page when the connection fails", async () => {
 
 it("sends an address without a valid time to the space", async () => {
   open("/espacios/1/reservar?date=2026-99-99&from=09:00&to=10:00");
-  await enter();
+  await logIn();
   expect(await screen.findByRole("heading", { name: "Elegí tu horario" })).toBeInTheDocument();
 });
 
 it("does not show a pass that is not yours", async () => {
   open("/reservas/OTRO99");
-  await enter();
+  await logIn();
   expect(await screen.findByRole("heading", { name: "Acá no hay ninguna mesa" })).toBeInTheDocument();
 });

@@ -25,12 +25,14 @@ Red Hat Display (títulos, peso 800) y Red Hat Text (el resto), servidas por la 
 
 | Pieza | Archivo en `frontend/src/components/` |
 |---|---|
-| Botones: uno `primary` por vista; el resto `secondary` | `buttonStyles.ts` |
+| Botones: uno `primary` por vista; `danger` para lo que no se deshace; el resto `secondary` | `buttonStyles.ts` |
 | Campo con etiqueta, ayuda y error | `Field.tsx` (`control` para `select` y otros) |
 | Error de una pantalla o formulario | `Notice.tsx` |
 | Tarjeta y grilla de espacios, con carga y error | `SpaceCard.tsx`, `SpaceGrid.tsx` |
 | Lugares libres por media hora, solo para mirar | `SeatStrip.tsx` |
 | La misma franja para elegir horario; dos listas hacen lo mismo con teclado | `../pages/space/SlotPicker.tsx` |
+| Foto de un espacio, con hueco si falta | `Picture.tsx` |
+| Cancelar, con pregunta en el mismo lugar | `CancelReservation.tsx` |
 | Pase de una reserva | `Pass.tsx` |
 | Página entera que carga o falló | `PageState.tsx` |
 | Ancho y márgenes de cada franja | clase `gutter` |

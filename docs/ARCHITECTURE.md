@@ -1,6 +1,6 @@
 # Arquitectura
 
-Actualizado el 2026-12-25 (T-022). Rutas de código relativas a `backend/coworkProject/src/main/java/org/example/coworkproject/` y `frontend/src/`.
+Actualizado el 2026-12-25 (T-025). Rutas de código relativas a `backend/coworkProject/src/main/java/org/example/coworkproject/` y `frontend/src/`.
 
 ## Componentes (local)
 
@@ -12,11 +12,9 @@ flowchart LR
     server["server · Spring Boot :8080<br/>(profile app)"]
     db[("db · postgres:18-alpine :5432<br/>volumen db-data")]
   end
-  cloud[(Cloudinary)]
   user --> client
   user -- "fetch, VITE_API_URL" --> server
   server --> db
-  server -- "subida de imágenes" --> cloud
 ```
 
 En desarrollo (`scripts/dev.sh`): solo `db` en contenedor; back con `./mvnw spring-boot:run` y front con `vite` (hot reload).
@@ -130,13 +128,14 @@ Prefijo `/v1/api`. Públicos: `/auth/*`, `GET /workspaces/**`, `/render/health`,
 | `POST /auth/register` | `/register` (`pages/register`) |
 | `POST /auth/login` | `/login` (`pages/login`) |
 | `GET /user/getUserById/{id}` | todas (carga de usuario en `AuthProvider`) |
-| `PUT /user/updateUser/{id}` (multipart) | `/editProfile/:id` — ⚠️ el front manda JSON |
-| `PUT /user/changeUserPassword/{id}`, `DELETE /user/deleteUser/{id}`, `GET /user/listOfUsers` | ninguna |
+| `PUT /user/updateUser/{id}` (multipart), `PUT /user/changeUserPassword/{id}` | `/perfil` |
+| `GET /images/{id}` (público) | fotos subidas de perfiles y espacios; se guardan en la base |
+| `DELETE /user/deleteUser/{id}`, `GET /user/listOfUsers` | ninguna |
 | `GET /workspaces?city=&q=&amenities=&maxPrice=&date=&people=&page=&size=` | `/` y `/espacios`; cada filtro queda en la dirección |
 | `GET /workspaces/cities` | `/` y `/espacios` |
 | `GET /workspaces/{id}` | `/espacios/:id` y `/espacios/:id/reservar` |
 | `POST /workspaces`, `PUT` y `DELETE /workspaces/{id}`, `POST /workspaces/{id}/images` (`ADMIN`) | ninguna todavía (T-026) |
-| `GET /workspaces/{id}/availability?date=` (público), `POST /reservations`, `GET /reservations/mine`, `DELETE /reservations/{id}` | franja en `/espacios/:id`, confirmación en `/espacios/:id/reservar` y pase en `/reservas/:code`; cancelar llega con T-025. Reglas: [spec](specs/reservations.md) |
+| `GET /workspaces/{id}/availability?date=` (público), `POST /reservations`, `GET /reservations/mine`, `DELETE /reservations/{id}` | franja en `/espacios/:id`, confirmación en `/espacios/:id/reservar` y `/reservas` y `/reservas/:code`. Reglas: [spec](specs/reservations.md) |
 | `GET /admin/reservations?date=` | ninguna todavía (T-026) |
 | `GET /render/health` | health checks (compose, dev.sh) |
 

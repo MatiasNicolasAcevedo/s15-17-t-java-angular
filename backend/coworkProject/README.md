@@ -44,7 +44,7 @@ src/main/java/org/example/coworkproject/
   dto/request|response  DTOs con Bean Validation
   entity/               entidades JPA (User, Workspace, Reservation) y servicios (Amenity)
   exception/            excepciones propias y formato de los errores
-  helper/               Cloudinary (imágenes)
+  helper/               imágenes subidas (se guardan en la base)
   mapper/               MapStruct
   repository/           Spring Data JPA
   service/ + impl/      lógica de negocio

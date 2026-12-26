@@ -13,7 +13,7 @@ import org.example.coworkproject.repository.UserRepository;
 import org.example.coworkproject.service.UserService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -54,10 +54,14 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional(rollbackFor = IOException.class)
     public UserResponseDTO updateUser(Long id_user, String fullName, MultipartFile profilePicture) throws IOException {
         UserEntity user = find(id_user);
-        if (StringUtils.hasText(fullName)) {
+        if (fullName != null) {
             String name = fullName.strip();
+            if (name.isEmpty()) {
+                throw new InvalidFieldException("fullName", "Ingresá tu nombre.");
+            }
             if (name.length() > MAX_NAME) {
                 throw new InvalidFieldException("fullName", "El nombre no puede tener más de 50 caracteres.");
             }
@@ -66,16 +70,20 @@ public class UserServiceImpl implements UserService {
             }
             user.setFullName(name);
         }
-        if (profilePicture != null && !profilePicture.isEmpty()) {
+        if (profilePicture != null) {
+            String previous = user.getProfilePicture();
             user.setProfilePicture(imageHelper.save(profilePicture));
+            imageHelper.delete(previous);
         }
         return userMapper.userToUserResponseDTO(userRepository.save(user));
     }
 
     @Override
+    @Transactional
     public UserResponseDTO deleteUser(Long id_user) {
         UserEntity user = find(id_user);
         userRepository.delete(user);
+        imageHelper.delete(user.getProfilePicture());
         return userMapper.userToUserResponseDTO(user);
     }
 

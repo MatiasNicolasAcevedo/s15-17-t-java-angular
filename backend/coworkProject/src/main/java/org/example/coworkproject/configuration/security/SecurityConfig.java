@@ -2,6 +2,7 @@ package org.example.coworkproject.configuration.security;
 
 import jakarta.servlet.DispatcherType;
 import lombok.RequiredArgsConstructor;
+import org.example.coworkproject.helper.ImageHelper;
 import org.example.coworkproject.configuration.security.jwt.JwtFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -39,7 +40,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/v1/api/auth/*", "/v1/api/render/*", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, CATALOG).permitAll()
+                        .requestMatchers(HttpMethod.GET, CATALOG, ImageHelper.PATH + "/*").permitAll()
                         .requestMatchers(CATALOG).hasRole("ADMIN")
                         .requestMatchers("/v1/api/user/listOfUsers", "/v1/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())

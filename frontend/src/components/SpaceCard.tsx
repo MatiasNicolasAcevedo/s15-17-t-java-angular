@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import Picture from "./Picture";
 import { AMENITIES } from "../lib/amenities";
 import { formatPrice, seats } from "../lib/format";
 import type { Space } from "../types/Space";
@@ -17,11 +18,11 @@ export default function SpaceCard({ space, heading: Heading, search = "" }: Spac
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-xl border bg-white">
       <div className="aspect-4/3 overflow-hidden bg-wood-200">
-        <img
-          src={space.images[0]}
+        <Picture
+          path={space.images[0]}
           alt=""
           loading="lazy"
-          className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+          className="size-full transition-transform duration-300 group-hover:scale-105"
         />
       </div>
       <div className="flex flex-1 flex-col gap-1 p-4">

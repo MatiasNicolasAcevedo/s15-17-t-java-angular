@@ -1,5 +1,5 @@
 import { addDays } from "date-fns";
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
 import { button } from "../../components/buttonStyles";
 import { control } from "../../components/Field";
@@ -22,7 +22,7 @@ export default function BookingPanel({ space }: { space: Space }) {
   const explanation = useRef<HTMLDivElement>(null);
 
   // Coming back from a refused booking, the reason must be in sight. Reloading does not repeat it
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!refused) return;
     explanation.current?.scrollIntoView();
     explanation.current?.focus({ preventScroll: true });

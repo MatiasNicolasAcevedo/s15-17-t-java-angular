@@ -2,23 +2,19 @@ package org.example.coworkproject;
 
 import com.jayway.jsonpath.JsonPath;
 import jakarta.persistence.EntityManager;
-import org.example.coworkproject.helper.CloudinaryHelper;
 import org.example.coworkproject.repository.UserRepository;
 import org.example.coworkproject.support.ApiClient;
 import org.example.coworkproject.support.ApiClient.Account;
 import org.example.coworkproject.support.IntegrationTest;
+import org.example.coworkproject.support.Pictures;
 import org.example.coworkproject.support.TestClock;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import tools.jackson.databind.ObjectMapper;
 
-import javax.imageio.ImageIO;
-import java.awt.image.BufferedImage;
-import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -28,12 +24,12 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doReturn;
 import static org.springframework.http.HttpMethod.POST;
 import static org.springframework.http.HttpMethod.PUT;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -54,8 +50,6 @@ class WorkspaceTest {
     private EntityManager entities;
     @Autowired
     private TestClock clock;
-    @MockitoBean
-    private CloudinaryHelper storage;
 
     private ApiClient api;
     private Account admin;
@@ -196,11 +190,20 @@ class WorkspaceTest {
 
     @Test
     void adminAddsImagesInOrder() throws Exception {
-        doReturn(Map.of("secure_url", "https://img.example/1.png")).when(storage).upload(any());
-        var out = new ByteArrayOutputStream();
-        ImageIO.write(new BufferedImage(2, 2, BufferedImage.TYPE_INT_RGB), "png", out);
+        byte[] cover = Pictures.of("png");
+        byte[] second = Pictures.of("jpeg");
 
-        upload(out.toByteArray()).andExpect(status().isOk()).andExpect(jsonPath("$.images", contains("https://img.example/1.png")));
+        upload(cover).andExpect(status().isOk());
+        List<String> urls = JsonPath.read(upload(second).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(), "$.images");
+        reload();
+
+        assertThat(urls).hasSize(2);
+        mvc.perform(get(urls.get(0))).andExpect(status().isOk()).andExpect(content().contentType("image/png"))
+                .andExpect(content().bytes(cover))
+                .andExpect(header().string("Cache-Control", "max-age=31536000, public, immutable"))
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"));
+        mvc.perform(get(urls.get(1))).andExpect(content().contentType("image/jpeg")).andExpect(content().bytes(second));
         upload("no es una imagen".getBytes()).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.detail").value("La imagen tiene que ser JPEG o PNG."));
     }

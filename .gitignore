@@ -44,3 +44,9 @@ env.properties
 ### Harness ###
 .verify-logs/
 .dev-logs/
+
+### Punta a punta ###
+e2e/.app/
+e2e/node_modules/
+e2e/test-results/
+e2e/playwright-report/

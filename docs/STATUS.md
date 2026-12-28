@@ -12,11 +12,11 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y seguí
 
 | Qué | Estado | Detalle |
 |---|---|---|
-| `verify.sh` | ✅ | 2026-12-26: back 80 tests, 97,4 % de líneas; front 126 tests, 98,8 %, lint y build |
+| `verify.sh` | ✅ | 2026-12-26: back 80 tests, 97,4 % de líneas; front 127 tests, 98,8 %, lint y build |
 | Seguridad | ✅ | secreto fuera del código (T-001) y permisos por dueño y rol ([ADR 0002](adr/0002-authorization-model.md)); el deploy viejo sigue con el secreto público (T-011) |
 | Recorrido principal | ✅ | los 7 pasos del [recorrido](specs/demo-journey.md) funcionan en local |
-| Punta a punta | ✅ | 2026-12-28: `e2e.sh`, 8 de 8 en Chromium, Firefox y WebKit, a 1280 y 375 px, con axe en cada pantalla. Safari real y lector de pantalla, sin probar |
-| Demo online | ✅ sin publicar | 2026-12-28: `e2e.sh --demo`, 12 de 12 en Chromium, Firefox y WebKit. Falta el repositorio ([detalle](DEMO.md)) |
+| Punta a punta | ✅ | 2026-12-28: `e2e.sh`, 10 de 10 en Chromium (las 8 anteriores, también en Firefox y WebKit), a 1280 y 375 px, con axe en cada pantalla. Safari real y lector de pantalla, sin probar |
+| Demo online | ✅ sin publicar | 2026-12-28: `e2e.sh --demo`, 14 de 14 en Chromium, Firefox y WebKit. Falta el repositorio ([detalle](DEMO.md)) |
 | Contenedores | ✅ | 2026-12-28: imágenes construidas y e2e 8 de 8 contra compose; `docker-compose.prod.yml`, copia, restauración y vuelta atrás, probados en local. Sin probar en un hosting |
 | CI en GitHub | título de PR; `Verify`, a mano | sin minutos de Actions: el control es local y se pega en cada PR ([CONTRIBUTING](../CONTRIBUTING.md) §4) |
 | Dependencias | ✅ | npm: 0 avisos (T-013); Spring Boot 4.2 y Java 21 (T-020) |

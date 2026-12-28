@@ -31,6 +31,7 @@ Resultado esperado: `Local: http://localhost:5173/`; la home de WoodWork carga. 
 | Dev con hot reload | `npm run dev` |
 | Lint (0 warnings permitidos) | `npm run lint` |
 | Build (typecheck + bundle) | `npm run build` → `dist/` |
+| Demo online: desarrollo · build | `npm run dev:demo` · `npm run build:demo` → `dist-demo/` |
 | Previsualizar build | `npm run preview` |
 | Tests · uno solo · con cobertura | `npm test` · `npx vitest run src/App.test.tsx` · `npm run test:coverage` |
 | Gate | `../scripts/verify.sh --client` |
@@ -48,6 +49,7 @@ src/
   components/        piezas compartidas (docs/DESIGN.md)
   auth/              sesión: AuthProvider, useAuth y rutas protegidas
   services/          llamadas a la API
+  demo/              API simulada de la demo online; no entra en el build normal
   lib/               datos remotos, fechas, precios y servicios de cada espacio
   test/              API simulada y ayudas para los tests
   types/             tipos compartidos

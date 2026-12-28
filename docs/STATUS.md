@@ -1,10 +1,10 @@
 # Estado del proyecto
 
-_Actualizado: 2026-12-28 · contenedores y guía de deploy (T-027)_
+_Actualizado: 2026-12-28 · demo online (T-028)_
 
 ## Próximo paso exacto
 
-Primera tarea de [BACKLOG](BACKLOG.md) sin PR: [T-028](tasks/T-028-online-demo.md), demo online. Piezas y reglas visuales: [DESIGN](DESIGN.md).
+Primera tarea de [BACKLOG](BACKLOG.md) sin PR: [T-029](tasks/T-029-readme-release.md), README y versión. Piezas y reglas visuales: [DESIGN](DESIGN.md).
 
 Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y seguí con la primera tarea del Backlog».
 
@@ -12,10 +12,11 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y seguí
 
 | Qué | Estado | Detalle |
 |---|---|---|
-| `verify.sh` | ✅ | 2026-12-26: back 80 tests, 97,4 % de líneas; front 89 tests, 98,7 %, lint y build |
+| `verify.sh` | ✅ | 2026-12-26: back 80 tests, 97,4 % de líneas; front 126 tests, 98,8 %, lint y build |
 | Seguridad | ✅ | secreto fuera del código (T-001) y permisos por dueño y rol ([ADR 0002](adr/0002-authorization-model.md)); el deploy viejo sigue con el secreto público (T-011) |
 | Recorrido principal | ✅ | los 7 pasos del [recorrido](specs/demo-journey.md) funcionan en local |
 | Punta a punta | ✅ | 2026-12-28: `e2e.sh`, 8 de 8 en Chromium, Firefox y WebKit, a 1280 y 375 px, con axe en cada pantalla. Safari real y lector de pantalla, sin probar |
+| Demo online | ✅ sin publicar | 2026-12-28: `e2e.sh --demo`, 12 de 12 en Chromium, Firefox y WebKit. Falta el repositorio ([detalle](DEMO.md)) |
 | Contenedores | ✅ | 2026-12-28: imágenes construidas y e2e 8 de 8 contra compose; `docker-compose.prod.yml`, copia, restauración y vuelta atrás, probados en local. Sin probar en un hosting |
 | CI en GitHub | título de PR; `Verify`, a mano | sin minutos de Actions: el control es local y se pega en cada PR ([CONTRIBUTING](../CONTRIBUTING.md) §4) |
 | Dependencias | ✅ | npm: 0 avisos (T-013); Spring Boot 4.2 y Java 21 (T-020) |
@@ -43,4 +44,4 @@ Detalle: [auditoría de cierre](audits/2026-12-25-closeout.md).
 - Licencia: MIT recomendada; hace falta el acuerdo del equipo original (T-029).
 - Deploy viejo (`woodwork.onrender.com`): apagarlo, o cambiarle el secreto si sigue activo ([T-011](tasks/T-011-rotate-production-jwt-secret.md)). El secreto actual es público.
 - Proteger `main` ([T-010](tasks/T-010-protect-main.md)).
-- Dónde publicar la demo online (T-028): este repositorio es un fork, y en Clonair Pages no se pudo activar en el fork y se usó uno aparte.
+- Dónde publicar la demo online: un repositorio compartido con las demos de EcoPay y Aware Gaming. Falta que lo cree ([detalle](DEMO.md)).

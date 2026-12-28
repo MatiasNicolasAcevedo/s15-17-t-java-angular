@@ -23,7 +23,7 @@ function App() {
   return (
     <AuthProvider>
       {/* Without transitions, a checkbox or list tied to the address changes at once */}
-      <Router useTransitions={false}>
+      <Router basename={import.meta.env.BASE_URL} useTransitions={false}>
         <ScrollToPlace />
         <Header />
         <Routes>

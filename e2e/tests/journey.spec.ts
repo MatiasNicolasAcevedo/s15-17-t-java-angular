@@ -11,7 +11,7 @@ test("Vera finds a place for three, and the administrator sees her reservation",
   let space = "";
 
   await test.step("1. searches from the home page", async () => {
-    await page.goto("/");
+    await page.goto("./");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tu lugar para trabajar, por hora");
     await checkScreen(page);
     await page.getByLabel("Ciudad").selectOption("Córdoba");
@@ -116,7 +116,7 @@ test("Vera finds a place for three, and the administrator sees her reservation",
 
   await test.step("Vera changes her mind and cancels", async () => {
     await goTo(page, "Cerrar sesión");
-    await page.goto(`/reservas/${code}`);
+    await page.goto(`./reservas/${code}`);
     await enterAs(page, "Vera");
     await page.getByRole("button", { name: "Cancelar esta reserva" }).click();
     await checkScreen(page);

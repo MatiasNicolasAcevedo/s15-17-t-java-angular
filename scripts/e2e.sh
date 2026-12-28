@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
 # Pruebas de punta a punta: compila back y front, los levanta con una base nueva y los datos de demo, y corre Playwright.
 # Usa puertos y base propios: no toca los datos de desarrollo y borra los suyos al terminar.
-# Uso: ./scripts/e2e.sh [--keep] [opciones de Playwright]
+# Uso: ./scripts/e2e.sh [--keep | --demo] [opciones de Playwright]
 #      E2E_BROWSER=firefox|webkit ./scripts/e2e.sh   otro navegador (por defecto, chromium)
 #      --keep   solo levanta la app, hasta Ctrl+C, para correr pruebas aparte con `npx playwright test` desde e2e/
+#      --demo   la demo online: los mismos recorridos contra el front solo, sin Docker ni back
 # Reporte en e2e/playwright-report/; logs en .verify-logs/e2e-*.log.
 set -uo pipefail
 
-KEEP=0
+KEEP=0 DEMO=0
 case "${1:-}" in
   --keep) KEEP=1; shift ;;
-  -h|--help) sed -n 2,7p "$0"; exit 0 ;;
+  --demo) DEMO=1; shift ;;
+  -h|--help) sed -n 2,8p "$0"; exit 0 ;;
 esac
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -22,6 +24,25 @@ export DB_PORT=5433
 API="http://localhost:$SERVER_PORT/v1/api"
 compose() { docker compose -p woodwork-e2e -f "$ROOT/docker-compose.yml" "$@"; }
 fail() { echo "e2e: ❌ $1 (log: .verify-logs/$2)"; tail -8 "$LOGS/$2"; exit 1; }
+
+install_e2e() {
+  (cd "$E2E_DIR" && npm ci --no-audit --no-fund && npm run typecheck) >"$LOGS/e2e-install.log" 2>&1 || fail "e2e/" e2e-install.log
+  # Con PLAYWRIGHT_BROWSERS_PATH definido, el entorno ya trae el navegador
+  if [ -z "${PLAYWRIGHT_BROWSERS_PATH:-}" ]; then
+    (cd "$E2E_DIR" && npx playwright install "${E2E_BROWSER:-chromium}") >>"$LOGS/e2e-install.log" 2>&1 || fail "navegador" e2e-install.log
+  fi
+}
+build_client() { # argumentos de npm
+  (cd "$ROOT/frontend" && { [ -d node_modules ] || npm ci --no-audit --no-fund; } && npm run "$@") \
+    >"$LOGS/e2e-client-build.log" 2>&1 || fail "front" e2e-client-build.log
+}
+
+if [ $DEMO -eq 1 ]; then
+  echo "e2e: instalando y compilando la demo..."
+  install_e2e
+  build_client build:demo
+  cd "$E2E_DIR" && exec npm run test:demo -- "$@"
+fi
 
 docker info >/dev/null 2>&1 || { echo "e2e: ❌ Docker no responde"; exit 1; }
 # Sin esto, las pruebas podrían correr contra lo que quedó de otra corrida
@@ -52,15 +73,9 @@ wait_for() { # dirección, log
 }
 
 echo "e2e: instalando y compilando..."
-(cd "$E2E_DIR" && npm ci --no-audit --no-fund && npm run typecheck) >"$LOGS/e2e-install.log" 2>&1 || fail "e2e/" e2e-install.log
-# Con PLAYWRIGHT_BROWSERS_PATH definido, el entorno ya trae el navegador
-if [ -z "${PLAYWRIGHT_BROWSERS_PATH:-}" ]; then
-  (cd "$E2E_DIR" && npx playwright install "${E2E_BROWSER:-chromium}") >>"$LOGS/e2e-install.log" 2>&1 || fail "navegador" e2e-install.log
-fi
+install_e2e
 (cd "$SERVER_DIR" && sh ./mvnw -B -q package -DskipTests) >"$LOGS/e2e-server-build.log" 2>&1 || fail "back" e2e-server-build.log
-(cd "$ROOT/frontend" && { [ -d node_modules ] || npm ci --no-audit --no-fund; } \
-  && VITE_API_URL="$API" VITE_DEMO_ACCOUNTS=true npm run build -- --outDir "$E2E_DIR/.app" --emptyOutDir) \
-  >"$LOGS/e2e-client-build.log" 2>&1 || fail "front" e2e-client-build.log
+VITE_API_URL="$API" VITE_DEMO_ACCOUNTS=true build_client build -- --outDir "$E2E_DIR/.app" --emptyOutDir
 
 echo "e2e: levantando base, back y front..."
 compose down -v >/dev/null 2>&1

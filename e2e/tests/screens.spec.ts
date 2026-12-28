@@ -58,5 +58,7 @@ test("the administrator adds a space, hides it and deletes it", async ({ page })
   await checkScreen(page);
   await page.getByRole("button", { name: "Sí, borrar" }).click();
   await expect(page.getByText("Borraste Galpón Ceibo.")).toBeVisible();
+  // Once the list is there
+  await expect(page.getByRole("link", { name: "Casa Roble" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Galpón Ceibo" })).toHaveCount(0);
 });

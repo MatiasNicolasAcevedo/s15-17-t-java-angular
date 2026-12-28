@@ -131,7 +131,7 @@ export class Film {
   async scene(id: string, narration: string, act: () => Promise<void> = async () => {}) {
     const from = this.seconds;
     const voice = this.voiceSeconds(id) ?? narration.length / LETTERS_PER_SECOND;
-    const parts = narration ? split(narration, this.shape.isPhone ? 62 : 84) : [];
+    const parts = narration ? split(narration, this.shape.isPhone ? 66 : 84) : [];
     const letters = parts.reduce((sum, part) => sum + part.length, 0);
     let at = from + LEAD;
     for (const text of parts) {
@@ -221,6 +221,8 @@ export class Film {
     }, part);
     if (Math.abs(to - from) < 2) return;
     await this.animate(seconds, async (t) => {
+      // A finger does not stay on the screen
+      if (this.shape.isPhone) this.look.pointer = Math.max(0, this.look.pointer - 0.15);
       await this.app.evaluate((top) => scrollTo({ top, behavior: "instant" }), from + (to - from) * t);
       this.painted = "";
     });
@@ -323,10 +325,10 @@ export class Film {
       #ring { position: absolute; width: 56px; height: 56px; margin: -28px; border-radius: 50%; border: 4px solid #16281f }
       #subtitle { position: absolute; left: ${isPhone ? 70 : 160}px; right: ${isPhone ? 70 : 160}px; ${isPhone ? `top: 40px; height: ${top - 60}px` : `top: ${top + height}px; bottom: 0`};
         display: grid; place-items: center; text-align: center; text-wrap: balance; font-weight: 600; line-height: 1.25; font-size: ${isPhone ? 52 : 44}px }
-      #card { position: absolute; inset: 0; background: #1f3a2d; color: white; padding: ${isPhone ? "360px 80px 0" : "150px 160px 0"} }
+      #card { position: absolute; inset: 0; background: #1f3a2d; color: white; padding: ${isPhone ? "360px 80px 0" : "110px 160px 0"} }
       #card .mark { width: ${isPhone ? 104 : 88}px; height: ${isPhone ? 88 : 74}px } #card .word { width: ${isPhone ? 400 : 338}px; height: ${isPhone ? 47 : 40}px }
       #card div { display: flex; align-items: center; gap: 28px }
-      #card h1 { font: 800 ${isPhone ? 122 : 124}px/1.05 Display; letter-spacing: -.02em; margin-top: ${isPhone ? 90 : 60}px; text-wrap: balance; white-space: pre-line }
+      #card h1 { font: 800 ${isPhone ? 122 : 116}px/1.05 Display; letter-spacing: -.02em; margin-top: ${isPhone ? 90 : 60}px; text-wrap: balance; white-space: pre-line }
       #card p { margin-top: 36px; font-size: ${isPhone ? 46 : 42}px; line-height: 1.35; color: #c3d1c4; text-wrap: balance; white-space: pre-line }
       #card img { position: absolute; left: 0; bottom: 0; width: 100%; height: ${isPhone ? 470 : 330}px; object-fit: cover }
     </style>

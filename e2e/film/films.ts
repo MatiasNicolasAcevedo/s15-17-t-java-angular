@@ -58,7 +58,7 @@ export async function tour(film: Film) {
     await film.scrollTo(heading("Lo que dicen quienes fueron"), 0.25, 1.2);
     await film.hold(1.5);
   });
-  await film.scene("05-franja", "Y acá está la idea central. Cada barra es media hora, y el número dice cuántos lugares quedan.", async () => {
+  await film.scene("05-franja", "Esta es la idea central. Cada barra es media hora. El número dice cuántos lugares quedan.", async () => {
     await film.scrollTo(heading("Elegí tu horario"), 0.16);
     if (!isPhone) await film.zoom(bars.nth(4), 1.45);
   });
@@ -75,7 +75,7 @@ export async function tour(film: Film) {
     await film.hold(1.6);
     await film.point(button("Confirmar reserva"));
   });
-  await film.scene("08-pase", "Listo: recibe un pase con su código, la dirección y el horario.", async () => {
+  await film.scene("08-pase", "Listo. Recibe un pase con código, dirección y horario.", async () => {
     await film.press(button("Confirmar reserva"), heading("Listo, tu lugar está reservado"));
     code = new URL(app.url()).pathname.split("/").pop()!;
     await film.scrollTo(heading("Listo, tu lugar está reservado"), 0.18);
@@ -84,7 +84,7 @@ export async function tour(film: Film) {
   await film.scene("09-mis-reservas", "En Mis reservas ve las próximas y puede cancelarlas. De las que ya pasaron, deja su opinión.", async () => {
     await menu("Mis reservas");
     await film.settle(heading("Ya fuiste"));
-    await film.hold(1);
+    await film.hold(1.8);
     const review = app.getByRole("listitem").filter({ hasText: "Contá cómo te fue" }).first().getByRole("link");
     await film.press(review, button("Publicar opinión"));
     await film.press(app.getByText("5 de 5, excelente").locator("xpath=.."));
@@ -93,12 +93,12 @@ export async function tour(film: Film) {
   });
   await film.scene("10-panel", "Quien administra ve la ocupación de cada espacio en el día.", async () => {
     await menu("Cerrar sesión");
-    await film.press(button("Entrar como administración").or(app.getByRole("link", { name: "Ingresar" })).first(), button("Entrar como administración"));
-    if (await button("Entrar como administración").isVisible()) await film.press(button("Entrar como administración"));
+    await film.press(button("Entrar como administración"), heading(/^\d+ espacios$/));
     await menu("Panel");
     await film.settle(heading("Ocupación por espacio"));
     await film.fill(app.getByLabel("Día", { exact: true }), day);
     await film.scrollTo(heading("Ocupación por espacio"), 0.2);
+    await film.hold(2.5);
   });
   await film.scene("11-gestion", "Encuentra la reserva de Vera por su nombre o por su código. También agrega, edita y oculta espacios.", async () => {
     await film.type(app.getByLabel("Buscar por persona, código o espacio"), code.toLowerCase());
@@ -109,7 +109,7 @@ export async function tour(film: Film) {
     await film.scrollTo(button("Guardar cambios"), 0.8, 1.4);
   });
   await film.scene("12-por-dentro", "Las reglas las cuida el servidor. Si dos personas piden el último lugar a la vez, lo recibe una sola.", async () => {
-    await film.card("Si dos personas piden el último lugar, lo recibe una sola", "Java 21, Spring Boot 4 y PostgreSQL.\nReact 19 y TypeScript. Probado de punta a punta.");
+    await film.card("Si dos personas piden el último lugar, lo recibe una sola", "Java, Spring Boot, PostgreSQL, React y TypeScript.");
   });
   await film.scene("13-cierre", "Empezó como proyecto de equipo en No Country, en 2024. El código está en GitHub.", async () => {
     await film.card("Código y documentación en GitHub", "Proyecto de equipo de No Country (2024),\nretomado y terminado en 2026.");
@@ -156,6 +156,7 @@ export async function trailer(film: Film) {
   await film.settle(app.getByRole("link", { name: "Panel" }).or(button("Abrir menú")));
   await film.cut("/admin", heading("Ocupación por espacio"));
   await app.getByLabel("Día", { exact: true }).fill(day);
+  await app.getByLabel("Día", { exact: true }).blur();
   await film.settle(app.getByText(/^El jueves .+ hay \d+ reservas? para/));
   await film.hold(0.9);
   await film.scene("t5-panel", "Quien administra ve la ocupación de todo el día.", async () => {

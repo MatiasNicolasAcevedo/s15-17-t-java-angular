@@ -16,6 +16,18 @@ test("the public pages are accessible and fit", async ({ page }) => {
   }
 });
 
+test("someone new signs up with the first click", async ({ page }, { project }) => {
+  await page.goto("./register");
+  await page.getByLabel("Nombre y apellido").fill("Ana Paz");
+  await page.getByLabel("Email").fill(`ana-${project.name}@example.com`);
+  // Key by key and in order, like a person: a message that comes or goes moves the button
+  await page.getByLabel("Contraseña", { exact: true }).pressSequentially("Secreta1!");
+  await page.getByLabel("Repetí la contraseña").pressSequentially("Secreta1!");
+  await expect(page.getByText("Repetí la contraseña.")).toHaveCount(0);
+  await page.getByRole("button", { name: "Crear cuenta" }).click();
+  await expect(page).toHaveURL(/\/espacios$/);
+});
+
 test("a normal account has a profile and no panel", async ({ page }) => {
   await page.goto("./perfil");
   await enterAs(page, "Vera");

@@ -24,8 +24,8 @@ export default function RegisterPage() {
   const { register: createAccount } = useAuth();
   const { state } = useLocation();
   const [problem, setProblem] = useState<string | null>(null);
-  const { register, handleSubmit, getValues, setError, formState } = useForm<RegisterFields>({ mode: "onTouched" });
-  const { errors, isSubmitting } = formState;
+  const { register, handleSubmit, getValues, setError, trigger, formState } = useForm<RegisterFields>({ mode: "onTouched" });
+  const { errors, isSubmitting, touchedFields } = formState;
 
   const submit = async ({ email, password, fullName }: RegisterFields) => {
     setProblem(null);
@@ -70,8 +70,10 @@ export default function RegisterPage() {
           error={errors.password?.message}
           {...register("password", {
             ...newPasswordRules,
-            // Changing it after repeating it must say that they no longer match
-            deps: "confirmPassword",
+            // Changing it after repeating it must say that they no longer match, but not before repeating it
+            onChange: () => {
+              if (touchedFields.confirmPassword) void trigger("confirmPassword");
+            },
           })}
         />
         <Field

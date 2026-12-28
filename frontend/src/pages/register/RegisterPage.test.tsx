@@ -43,6 +43,16 @@ it("says which fields are missing", async () => {
   expect(screen.getByLabelText("Repetí la contraseña")).toHaveAccessibleDescription("Repetí la contraseña.");
 });
 
+it("does not complain about the second password before its turn", async () => {
+  open("/register");
+  await userEvent.type(screen.getByLabelText("Contraseña"), PASSWORD);
+  await userEvent.tab();
+
+  expect(await screen.findByLabelText("Repetí la contraseña")).toHaveFocus();
+  await userEvent.type(screen.getByLabelText("Repetí la contraseña"), "S");
+  expect(screen.getByLabelText("Repetí la contraseña")).toBeValid();
+});
+
 it("warns when the password changes after repeating it", async () => {
   open("/register");
   await fill();

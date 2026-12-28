@@ -1,9 +1,10 @@
 # Backlog
 
-Única cola del proyecto. Se toma de arriba hacia abajo; las 👤 son del dueño y no frenan al resto. Próximo ID libre: **T-032**.
+Única cola del proyecto. Se toma de arriba hacia abajo; las 👤 son del dueño y no frenan al resto. Próximo ID libre: **T-033**.
 
 ## En revisión
 
+- [T-032](tasks/T-032-lost-click.md) · El primer clic en «Crear cuenta» se perdía (PR 18)
 - [T-028](tasks/T-028-online-demo.md) · Demo online (PR 17)
 - [T-027](tasks/T-027-production-containers.md) · Contenedores de producción y guía de deploy (PR 16)
 - [T-017](tasks/T-017-e2e-smoke-tests.md) · Punta a punta y accesibilidad (PR 15)

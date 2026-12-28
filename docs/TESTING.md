@@ -64,7 +64,7 @@ Medir la base, fijar el umbral en ese valor **redondeado hacia abajo** y **no ba
 - `journey.spec.ts` hace el [recorrido de la demo](specs/demo-journey.md) y `screens.spec.ts` el resto de las pantallas. Todo pasa por la interfaz, sin llamar a la API: las mismas pruebas corren contra la demo online.
 - `./scripts/e2e.sh --demo` corre esos recorridos y los de `e2e/demo/` contra la [demo online](demo-repo/README.md), servida como GitHub Pages: en una carpeta, sin back y sin Docker.
 - Cada pantalla pasa por `checkScreen`: axe sin fallas y nada más ancho que la ventana.
-- Repetir sin recompilar: `./scripts/e2e.sh --keep` y, en otra terminal, `npx playwright test` desde `e2e/`. Las pruebas crean datos: contra la misma base, el recorrido puede encontrar ocupado el horario.
+- Escribir o depurar una prueba: `./scripts/e2e.sh --keep` levanta la app sin correr nada; en otra terminal, `npx playwright test tests/screens.spec.ts` desde `e2e/`. **Cada corrida completa necesita una base nueva**: el recorrido gasta las dos visitas de Vera que esperan opinión, una por tamaño. Para repetirlo, cortá y volvé a levantar.
 - Fallas: captura y trace en `e2e/test-results/`; reporte con `npm run report`. No hay reintentos: una prueba inestable se arregla.
 - Otro navegador: `E2E_BROWSER=firefox` o `webkit`. WebKit es el motor de Safari, no Safari: antes de afirmar algo sobre un iPhone, probalo ahí.
 - La nube no puede bajar Firefox ni WebKit, pero la imagen oficial los trae. Con la app levantada por `--keep`, desde la raíz: `docker run --rm --init --ipc=host --network host -e E2E_BROWSER=webkit -v "$PWD:/w" -w /w/e2e mcr.microsoft.com/playwright:v1.63.0-noble npx playwright test`.

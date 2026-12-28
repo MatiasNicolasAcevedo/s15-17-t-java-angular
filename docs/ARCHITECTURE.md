@@ -8,16 +8,16 @@ Actualizado el 2026-12-25 (T-025). Rutas de código relativas a `backend/coworkP
 flowchart LR
   user([Navegador])
   subgraph compose[docker-compose.yml]
-    client["client · nginx :5173→80<br/>build de Vite (profile app)"]
+    client["client · nginx :5173→8080<br/>build de Vite (profile app)"]
     server["server · Spring Boot :8080<br/>(profile app)"]
-    db[("db · postgres:18-alpine :5432<br/>volumen db-data")]
+    db[("db · PostgreSQL 18 :5432<br/>volumen db-data")]
   end
   user --> client
-  user -- "fetch, VITE_API_URL" --> server
+  client -- "/v1/api" --> server
   server --> db
 ```
 
-En desarrollo (`scripts/dev.sh`): solo `db` en contenedor; back con `./mvnw spring-boot:run` y front con `vite` (hot reload).
+En desarrollo (`scripts/dev.sh`): solo `db` en contenedor; back con `./mvnw spring-boot:run` y front con `vite` (hot reload), que llama al back directo por `VITE_API_URL`. En producción son las mismas imágenes: [DEPLOY](DEPLOY.md).
 
 ## Flujo de una request
 

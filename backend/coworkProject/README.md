@@ -30,9 +30,9 @@ Resultado esperado: `src/main/resources/env.properties` existe (está en `.gitig
 | Un solo test | `./mvnw test -Dtest=CoworkProjectApplicationTests` |
 | Un método | `./mvnw test -Dtest='AuthFlowTest#metodo'` |
 | Jar | `./mvnw -B clean package -DskipTests` → `target/coworkProject-0.0.1-SNAPSHOT.jar` |
-| Imagen local | desde la raíz: `docker compose --profile app build server` (usa `Dockerfile.dev`) |
+| Imagen | desde la raíz: `docker compose --profile app build server` |
 
-`Dockerfile` (sin `.dev`) es el de producción original (Render); no se usa en local.
+El `Dockerfile` es el mismo para local y producción: [docs/DEPLOY.md](../../docs/DEPLOY.md).
 
 ## Estructura
 

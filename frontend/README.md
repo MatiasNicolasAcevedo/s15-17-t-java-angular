@@ -34,9 +34,9 @@ Resultado esperado: `Local: http://localhost:5173/`; la home de WoodWork carga. 
 | Previsualizar build | `npm run preview` |
 | Tests · uno solo · con cobertura | `npm test` · `npx vitest run src/App.test.tsx` · `npm run test:coverage` |
 | Gate | `../scripts/verify.sh --client` |
-| Imagen local | desde la raíz: `docker compose --profile app build client` (usa `Dockerfile.dev` + `nginx.dev.conf`) |
+| Imagen | desde la raíz: `docker compose --profile app build client` |
 
-`netlify.toml` y `vercel.json` son la configuración de deploy original (SPA fallback).
+El `Dockerfile` es el mismo para local y producción; nginx se configura en `nginx.conf.template`: [docs/DEPLOY.md](../docs/DEPLOY.md).
 
 ## Estructura
 
@@ -45,7 +45,6 @@ src/
   App.tsx            rutas
   main.tsx           punto de entrada
   pages/             una carpeta por pantalla, con su test
-  views/             interfaz vieja: detalle, pago y perfil, hasta T-024 y T-025
   components/        piezas compartidas (docs/DESIGN.md)
   auth/              sesión: AuthProvider, useAuth y rutas protegidas
   services/          llamadas a la API

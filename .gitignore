@@ -38,8 +38,12 @@ env.properties
 ### Configuración local real (los .example sí se commitean) ###
 .env
 .env.local
+.env.prod
 !.env.example
 **/src/main/resources/env.properties
+
+### Copias de la base (docs/DEPLOY.md) ###
+*.dump
 
 ### Harness ###
 .verify-logs/

@@ -1,5 +1,5 @@
 import { http, HttpResponse } from "msw";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { API, server } from "../test/server";
 import { ApiError, onSessionExpired, request } from "./http";
 import { session } from "./session";
@@ -69,5 +69,24 @@ describe("request", () => {
 
     expect(expired).not.toHaveBeenCalled();
     stop();
+  });
+});
+
+describe("pictureUrl", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  it.each([
+    ["https://api.example.com/v1/api", "https://api.example.com/v1/api/images/3"],
+    ["/v1/api", `${location.origin}/v1/api/images/3`],
+  ])("finds an uploaded picture when the API is at %s", async (api, expected) => {
+    vi.stubEnv("VITE_API_URL", api);
+    vi.resetModules();
+    const { pictureUrl } = await import("./http");
+
+    expect(pictureUrl("/v1/api/images/3")).toBe(expected);
+    expect(pictureUrl("/spaces/ceibo.svg")).toBe("/spaces/ceibo.svg");
   });
 });

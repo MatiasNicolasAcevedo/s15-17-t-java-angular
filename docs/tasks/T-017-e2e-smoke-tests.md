@@ -1,6 +1,6 @@
 # T-017 · Punta a punta y accesibilidad
 
-- Estado: En revisión (PR 15) · Depende de: T-026, T-031
+- Estado: Hecha (PR 15) · Depende de: T-026, T-031
 
 ## Incluye
 - Playwright a 375 y 1280 px con el recorrido completo contra el back real, y axe en cada pantalla.

@@ -1,42 +1,104 @@
 <div align="center">
-  <img src="frontend/src/assets/logo.png" width="200" alt="Logo de WoodWork">
 
 # WoodWork
 
-Plataforma para encontrar, reservar y gestionar espacios de coworking.
+**Un lugar para trabajar, por hora.** Buscás un coworking, ves cuántos lugares quedan en cada media hora y reservás.
 
-![Licencia: pendiente](https://img.shields.io/badge/licencia-pendiente-lightgrey) ![Java 21](https://img.shields.io/badge/Java-21-orange) ![Spring Boot 4.2](https://img.shields.io/badge/Spring%20Boot-4.2-6DB33F) ![React 19](https://img.shields.io/badge/React-19-61DAFB)
+![Java 21](https://img.shields.io/badge/Java-21-orange) ![Spring Boot 4.2](https://img.shields.io/badge/Spring%20Boot-4.2-6DB33F) ![React 19](https://img.shields.io/badge/React-19-61DAFB) ![TypeScript 6](https://img.shields.io/badge/TypeScript-6-3178C6) ![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-4169E1)
 
-<img src="https://github.com/MatiasNicolasAcevedo/s15-17-t-java-angular/assets/109118183/7069f6a9-6222-4fe9-b1d0-1bd526d29416" alt="Captura de la home de WoodWork" width="680">
+<img src="docs/images/inicio.webp" alt="Inicio de WoodWork: el buscador y una mesa larga con personas trabajando y sillas libres" width="820">
 
-[🎬 Video demo](https://youtu.be/Ez0-VTziXIk) · [🎨 Diseño en Figma](https://www.figma.com/design/V6jOW9y46O1DyyN7e4nGNK/WoodWork?node-id=32-63&t=gq9Hx6rSl6M7aesD-1) · [📋 Estado](docs/STATUS.md) · [🗺️ Roadmap](docs/ROADMAP.md)
+[Probarlo](#probarlo) · [Capturas](#capturas) · [Decisiones técnicas](#decisiones-técnicas) · [Levantarlo en local](#levantar-el-proyecto-en-local) · [Quién hizo qué](#quién-hizo-qué)
 </div>
 
-> Proyecto de equipo de la simulación laboral de [No Country](https://www.nocountry.tech) (cohorte s15-17, 2024), retomado para terminarlo y modernizarlo. El nombre del repo dice "angular" pero el front es **React**.
+## Qué es
 
-## Qué resuelve
+Una app web para reservar espacios de coworking, para celular y escritorio. Su idea central: un espacio no está «libre» u «ocupado», tiene **lugares** libres en cada media hora. La pantalla lo muestra como una franja de barras y el servidor lo controla al reservar.
 
-Conecta a trabajadores independientes, emprendedores y pequeñas empresas con espacios de coworking: buscarlos, ver sus servicios y reservarlos por hora.
+Empezó en 2024 como proyecto de equipo de la simulación laboral de [No Country](https://www.nocountry.tech) (cohorte s15-17) y se retomó en 2026 para terminarlo. El nombre del repo dice «angular», pero el front es **React**.
 
-| Feature | Estado |
+| Quien visita | Quien tiene cuenta | Quien administra |
+|---|---|---|
+| busca por ciudad, día, personas, precio y servicios | reserva, recibe un pase con código y cancela | ve la ocupación de cada espacio en el día |
+| ve cada espacio, su disponibilidad y las opiniones | opina sobre los espacios a los que ya fue | busca reservas por persona, código o espacio |
+| comparte una búsqueda: queda en la dirección | edita sus datos y su contraseña | agrega, edita, oculta y borra espacios, con fotos |
+
+## Probarlo
+
+Con Git y Docker:
+
+```bash
+git clone https://github.com/MatiasNicolasAcevedo/s15-17-t-java-angular.git
+cd s15-17-t-java-angular
+docker compose --profile app up -d --build --wait
+```
+
+Abrí http://localhost:5173 y seguí a Vera, que el jueves necesita un lugar para ella y dos colegas:
+
+1. En el inicio, elegí Córdoba, el próximo jueves y 3 personas.
+2. Filtrá por «Zona de silencio» y «Patio o terraza», y entrá a Casa Roble.
+3. Elegí un horario en la franja y tocá «Continuar».
+4. Tocá «Entrar como Vera»: volvés al mismo punto. Confirmá y recibís el pase.
+5. En «Mis reservas», cancelá una u opiná sobre una visita pasada.
+6. Cerrá la sesión, tocá «Entrar como administración», elegí ese jueves en el Panel y buscá la reserva de Vera.
+
+También hay una **demo que corre entera en el navegador**, sin back ni base. Con Node 24 y lo anterior apagado (`docker compose --profile app down -v`), porque usa el mismo puerto: `cd frontend && npm ci && npm run dev:demo`, y abrí http://localhost:5173/demo/. Más detalle en [DEMO](docs/DEMO.md).
+
+## Capturas
+
+De la app con sus datos de demo.
+
+**Elegir horario.** El número es la cantidad de lugares libres en esa media hora.
+
+<img src="docs/images/horario.webp" alt="Franja horaria de Casa Roble con los lugares libres por media hora, de 10:00 a 12:30 elegido, y el total" width="820">
+
+**Buscar**
+
+<img src="docs/images/explorar.webp" alt="Cuatro espacios con lugar el jueves en Córdoba, con filtros de precio y servicios" width="820">
+
+**Mis reservas**
+
+<img src="docs/images/reservas.webp" alt="Mis reservas: el pase de la próxima, con su código, y las visitas pasadas" width="820">
+
+**Panel de administración**
+
+<img src="docs/images/panel.webp" alt="Panel con la ocupación de cada espacio por media hora" width="820">
+
+**En el celular**
+
+<img src="docs/images/celular.webp" alt="Búsqueda, horario, reservas y panel en un celular" width="820">
+
+## Decisiones técnicas
+
+| Decisión | Dónde verla |
 |---|---|
-| Registro y login con JWT, contraseñas con BCrypt | ✅ |
-| Listado y detalle de espacios, con sus servicios | ✅ |
-| Diseño responsive (mobile y desktop) | ✅ |
-| Reserva por horas con validación de capacidad y horario | 🚧 lista en la API; falta en la app |
-| Perfil con historial de reservas | 🚧 |
-| Búsqueda por ciudad, servicios, precio y lugares libres | 🚧 lista en la API; falta en la app |
-| Valoraciones, recordatorios, gestión de espacios, contacto | 📝 planificado ([roadmap](docs/ROADMAP.md)) |
+| **Dos personas no pueden quedarse con el último lugar.** Reservar bloquea la fila del espacio antes de contar; un test manda ocho pedidos a la vez y solo uno se confirma. | [reglas](docs/specs/reservations.md) · [`ReservationServiceImpl`](backend/coworkProject/src/main/java/org/example/coworkproject/service/impl/ReservationServiceImpl.java) · [test](backend/coworkProject/src/test/java/org/example/coworkproject/ReservationTest.java) |
+| **La capacidad se cuenta por media hora**, no sumando todas las reservas que tocan el horario: así no se rechazan reservas que entran. | [`SeatMap`](backend/coworkProject/src/main/java/org/example/coworkproject/service/SeatMap.java) |
+| **Los permisos los decide la API**, por dueño y por rol. La app solo esconde lo que no corresponde. | [ADR 0002](docs/adr/0002-authorization-model.md) · [test](backend/coworkProject/src/test/java/org/example/coworkproject/OwnershipTest.java) |
+| **Los tests del back usan PostgreSQL**, la misma base que la app, en un contenedor que se crea y se borra solo. | [ADR 0001](docs/adr/0001-testcontainers-postgres.md) |
+| **El esquema de la base cambia solo con migraciones** de Flyway. | [ADR 0003](docs/adr/0003-flyway-migrations.md) |
+| **El recorrido entero se prueba en un navegador**, a 1280 y 375 px, y axe revisa la accesibilidad de cada pantalla. | [recorridos](e2e/tests) |
+| **La demo del navegador pasa los mismos recorridos** que la app con su back. | [DEMO](docs/DEMO.md) · [API simulada](frontend/src/demo) |
+| **Contenedores sin root, listos para ir detrás de un proxy con HTTPS**, con copia de la base y vuelta atrás probadas en local. | [DEPLOY](docs/DEPLOY.md) |
+
+Componentes, modelo de datos y endpoints: [ARCHITECTURE](docs/ARCHITECTURE.md). Colores, tipografía y piezas: [DESIGN](docs/DESIGN.md).
+
+## Qué está simulado
+
+- **El pago.** Los lugares, los precios y las cancelaciones los controla la API, pero no se cobra nada ni se piden datos de tarjeta. La app lo dice antes de confirmar.
+- **Los espacios, las cuentas y las opiniones de la demo.** Son ficticios, y las imágenes son ilustraciones hechas para este proyecto.
+- **La API, solo en la demo del navegador.** Los datos quedan en ese navegador.
+
+Lo que falta está en el [backlog](docs/BACKLOG.md).
 
 ## Stack
 
 | Parte | Tecnologías |
 |---|---|
-| Back (`backend/coworkProject/`) | Java 21, Spring Boot 4.2.1 (Web, Data JPA, Security, Validation), JWT (jjwt 0.13.0), MapStruct, Lombok, springdoc-openapi, PostgreSQL |
-| Front (`frontend/`) | React 19, TypeScript 6, Vite 8, React Router 8, Tailwind 4, React Hook Form, Vitest |
-| Infra | Docker Compose (PostgreSQL 18), nginx; imágenes sin root para local y producción |
-
-Arquitectura, modelo de datos y endpoints: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+| Back (`backend/coworkProject/`) | Java 21, Spring Boot 4.2, Spring Security con JWT, Spring Data JPA, Flyway, MapStruct, springdoc |
+| Front (`frontend/`) | React 19, TypeScript 6, Vite 8, React Router 8, Tailwind 4, React Hook Form |
+| Pruebas | JUnit y Testcontainers, Vitest y MSW, Playwright y axe |
+| Infraestructura | PostgreSQL 18, Docker Compose, nginx |
 
 ## Levantar el proyecto en local
 
@@ -46,8 +108,8 @@ Arquitectura, modelo de datos y endpoints: [docs/ARCHITECTURE.md](docs/ARCHITECT
 |---|---|---|---|
 | Git | cualquiera | `git --version` | [git-scm.com](https://git-scm.com) |
 | Docker + Compose v2 | Docker 24+ | `docker compose version` | [Docker Desktop](https://docs.docker.com/get-docker/) |
-| JDK (solo opción B) | 21 (Temurin) | `java -version` | [SDKMAN](https://sdkman.io): `sdk env install` en la raíz (lee `.sdkmanrc`) ⚠️ no verificado en la sesión |
-| Node.js (solo opción B) | 24 LTS | `node -v` | [nvm](https://github.com/nvm-sh/nvm): `nvm install` en la raíz (lee `.nvmrc`) ⚠️ no verificado en la sesión |
+| JDK (solo opción B) | 21 (Temurin) | `java -version` | [SDKMAN](https://sdkman.io): `sdk env install` en la raíz (lee `.sdkmanrc`) (sin probar) |
+| Node.js (solo opción B) | 24 LTS | `node -v` | [nvm](https://github.com/nvm-sh/nvm): `nvm install` en la raíz (lee `.nvmrc`) (sin probar) |
 
 Maven no hace falta: se usa el wrapper (`./mvnw`).
 
@@ -116,7 +178,7 @@ docker compose --profile app down -v
    ```
    Resultado esperado: `ls` muestra `backend/ frontend/ docs/ scripts/ docker-compose.yml`.
 
-2. **Fijar versiones de Java y Node** (raíz). ⚠️ no verificado en la sesión (SDKMAN/nvm no instalados en el entorno).
+2. **Fijar versiones de Java y Node** (raíz). Con SDKMAN y nvm; este paso quedó sin probar.
    ```bash
    sdk env install
    ```
@@ -183,33 +245,20 @@ docker compose --profile app down -v
 | `failed to bind host port ... 5173` / `8080` / `5432: address already in use` | Otro proceso usa el puerto (un `npm run dev` o un Postgres local) | Cortalo, o cambiá el puerto ([SETUP](docs/SETUP.md#puertos)) |
 | `./mvnw: Permission denied` | Clon viejo sin bit de ejecución | `chmod +x backend/coworkProject/mvnw` |
 
-Verificado el 2026-10-10 en Linux con Java 21.0.12, Node 22.22.0 (local) y 24 (imagen), Docker 29.8.2 / Compose v5.6.0.
+Las dos opciones se siguieron el 2026-12-28 desde un clon limpio, en Linux, con Java 21 y Node 22 (opción B) o 24 (imagen). macOS y Windows, sin probar.
 
 ## Tests y calidad
 
-`./scripts/verify.sh` es el gate único (build + lint + tests de ambas partes; `--server` / `--client` para una sola). Los tests del back usan un PostgreSQL descartable y necesitan Docker corriendo; los del front corren con la API simulada. `./scripts/e2e.sh` hace el recorrido completo en un navegador, a tamaño de celular y de escritorio. Estrategia: [docs/TESTING.md](docs/TESTING.md).
+| Comando | Qué hace |
+|---|---|
+| `./scripts/verify.sh` | build, lint y tests de las dos partes (`--server` o `--client`, una sola). Los del back necesitan Docker corriendo |
+| `./scripts/e2e.sh` | el recorrido completo en un navegador, a tamaño de celular y de escritorio (`--demo`, contra la demo) |
 
-## Cómo se trabaja
+Resultados y fechas en [STATUS](docs/STATUS.md); estrategia en [TESTING](docs/TESTING.md). El repo está preparado para trabajar con agentes: [AGENTS](AGENTS.md) y [CONTRIBUTING](CONTRIBUTING.md).
 
-Una rama y un PR por tarea, con revisión en otra sesión: [CONTRIBUTING.md](CONTRIBUTING.md). El repo está preparado para trabajar con agentes: [AGENTS.md](AGENTS.md).
+## Quién hizo qué
 
-## Estado y roadmap
-
-[docs/STATUS.md](docs/STATUS.md) (dónde estamos y qué sigue) · [docs/BACKLOG.md](docs/BACKLOG.md) · [docs/ROADMAP.md](docs/ROADMAP.md)
-
-## Capturas
-
-<div align="center">
-  <img src="https://github.com/MatiasNicolasAcevedo/s15-17-t-java-angular/assets/109118183/70c16da9-c6cd-4d50-8e24-d54501135f22" alt="Captura de WoodWork 1" width="680">
-  <img src="https://github.com/MatiasNicolasAcevedo/s15-17-t-java-angular/assets/109118183/f2464d30-ed9d-4552-99fa-11e74be19eb3" alt="Captura de WoodWork 2" width="680">
-  <img src="https://github.com/MatiasNicolasAcevedo/s15-17-t-java-angular/assets/109118183/c0ba06bb-6266-4fb4-ba7f-a4a54a84d1cb" alt="Captura de WoodWork 3" width="680">
-  <img src="https://github.com/MatiasNicolasAcevedo/s15-17-t-java-angular/assets/109118183/5c327c19-b473-4f76-8fb8-77d303ce8d99" alt="Captura de WoodWork 4" width="680">
-  <img src="https://github.com/MatiasNicolasAcevedo/s15-17-t-java-angular/assets/109118183/bfa8ae37-b664-4729-b863-d19f88bfde85" alt="Captura de WoodWork 5" width="680">
-</div>
-
-Swagger y diagrama originales: [Swagger](https://github.com/MatiasNicolasAcevedo/s15-17-t-java-angular/assets/109118183/38fcc09d-aecb-46db-bfae-4be6226f17ca) · [Diagrama](https://github.com/MatiasNicolasAcevedo/s15-17-t-java-angular/assets/109118183/0cc3030c-3547-4a19-8deb-eb8a6fb91dac)
-
-## Equipo original
+**2024 · El equipo.** Doce personas hicieron la primera versión: la idea, el diseño, la marca, el modelo, la API y las pantallas. Quedan su [video](https://youtu.be/Ez0-VTziXIk) y su [diseño en Figma](https://www.figma.com/design/V6jOW9y46O1DyyN7e4nGNK/WoodWork?node-id=32-63&t=gq9Hx6rSl6M7aesD-1).
 
 | Nombre | Rol | Link |
 |---|---|---|
@@ -223,8 +272,11 @@ Swagger y diagrama originales: [Swagger](https://github.com/MatiasNicolasAcevedo
 | Efrén Morales | Backend | [GitHub](https://github.com/fr3nm0) |
 | Fabián Carabajal | Backend | [LinkedIn](https://www.linkedin.com/in/fabian1501/) |
 | Franco Lacourt | Backend | [GitHub](https://github.com/FrancoLacourt) |
+| Juan Pacheco | Backend | [LinkedIn](https://www.linkedin.com/in/juan-daniel-pacheco-perez-8ba292183/) |
 | Santiago Figliuolo | Backend | [GitHub](https://github.com/SantiagoFigli) |
 
-## Licencia y autor
+**2026 · La retoma.** Matías Nicolás Acevedo retomó el proyecto con agentes de IA, sobre todo Claude. Matías fijó el objetivo; los agentes tomaron las decisiones técnicas y de diseño que están en [STATUS](docs/STATUS.md) y escribieron casi todo el código, los tests y la documentación de esta etapa. Otro agente revisó cada [PR](https://github.com/MatiasNicolasAcevedo/s15-17-t-java-angular/pulls?q=is%3Apr+is%3Aclosed) en una sesión nueva. Se conservó la marca y se rehízo la interfaz; las reservas reales, las opiniones, el panel, los tests y los contenedores son de esta etapa. Qué se encontró al empezar: [auditoría](docs/audits/2026-12-25-closeout.md). Qué cambió: [CHANGELOG](CHANGELOG.md).
 
-Licencia: pendiente de definir (ver Backlog). Mantenido por [Matías Nicolás Acevedo](https://github.com/MatiasNicolasAcevedo) sobre el trabajo del equipo original.
+## Licencia
+
+Todavía no tiene: el código es de todo el equipo y falta su acuerdo. Hasta entonces se puede leer, no reutilizar.

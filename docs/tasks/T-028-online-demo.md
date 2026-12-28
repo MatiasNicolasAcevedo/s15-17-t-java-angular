@@ -1,6 +1,6 @@
 # T-028 · Demo online
 
-- Estado: En revisión (PR 17) · Depende de: T-017
+- Estado: Hecha (PR 17) · Depende de: T-017
 
 ## Incluye
 - Compilación de demo del front con la API simulada en el navegador, con las mismas reglas que el back, y botón para reiniciar los datos.

@@ -1,6 +1,6 @@
 # T-026 · Panel de administración
 
-- Estado: En revisión · Depende de: T-024
+- Estado: Hecha · Depende de: T-024
 
 Paso 7 del [recorrido](../specs/demo-journey.md): ocupación y reservas del día, alta, edición, fotos y baja de espacios.
 

@@ -25,9 +25,11 @@ Empezó en 2024 como proyecto de equipo de la simulación laboral de [No Country
 
 ## Probarlo
 
-Con Git y Docker, desde la raíz del repo:
+Con Git y Docker:
 
 ```bash
+git clone https://github.com/MatiasNicolasAcevedo/s15-17-t-java-angular.git
+cd s15-17-t-java-angular
 docker compose --profile app up -d --build --wait
 ```
 
@@ -38,9 +40,9 @@ Abrí http://localhost:5173 y seguí a Vera, que el jueves necesita un lugar par
 3. Elegí un horario en la franja y tocá «Continuar».
 4. Tocá «Entrar como Vera»: volvés al mismo punto. Confirmá y recibís el pase.
 5. En «Mis reservas», cancelá una u opiná sobre una visita pasada.
-6. Cerrá la sesión, tocá «Entrar como administración» y buscá la reserva de Vera en el Panel.
+6. Cerrá la sesión, tocá «Entrar como administración», elegí ese jueves en el Panel y buscá la reserva de Vera.
 
-También hay una **demo que corre entera en el navegador**, sin back ni base: `cd frontend && npm ci && npm run dev:demo`, y abrí http://localhost:5173/demo/. Más detalle en [DEMO](docs/DEMO.md).
+También hay una **demo que corre entera en el navegador**, sin back ni base. Con Node 24 y lo anterior apagado (`docker compose --profile app down -v`), porque usa el mismo puerto: `cd frontend && npm ci && npm run dev:demo`, y abrí http://localhost:5173/demo/. Más detalle en [DEMO](docs/DEMO.md).
 
 ## Capturas
 
@@ -70,14 +72,14 @@ De la app con sus datos de demo.
 
 | Decisión | Dónde verla |
 |---|---|
-| **Dos personas no pueden quedarse con el último lugar.** Reservar bloquea la fila del espacio antes de contar; un test manda dos pedidos a la vez y solo uno se confirma. | [reglas](docs/specs/reservations.md) · [`ReservationServiceImpl`](backend/coworkProject/src/main/java/org/example/coworkproject/service/impl/ReservationServiceImpl.java) · [test](backend/coworkProject/src/test/java/org/example/coworkproject/ReservationTest.java) |
+| **Dos personas no pueden quedarse con el último lugar.** Reservar bloquea la fila del espacio antes de contar; un test manda ocho pedidos a la vez y solo uno se confirma. | [reglas](docs/specs/reservations.md) · [`ReservationServiceImpl`](backend/coworkProject/src/main/java/org/example/coworkproject/service/impl/ReservationServiceImpl.java) · [test](backend/coworkProject/src/test/java/org/example/coworkproject/ReservationTest.java) |
 | **La capacidad se cuenta por media hora**, no sumando todas las reservas que tocan el horario: así no se rechazan reservas que entran. | [`SeatMap`](backend/coworkProject/src/main/java/org/example/coworkproject/service/SeatMap.java) |
 | **Los permisos los decide la API**, por dueño y por rol. La app solo esconde lo que no corresponde. | [ADR 0002](docs/adr/0002-authorization-model.md) · [test](backend/coworkProject/src/test/java/org/example/coworkproject/OwnershipTest.java) |
 | **Los tests del back usan PostgreSQL**, la misma base que la app, en un contenedor que se crea y se borra solo. | [ADR 0001](docs/adr/0001-testcontainers-postgres.md) |
 | **El esquema de la base cambia solo con migraciones** de Flyway. | [ADR 0003](docs/adr/0003-flyway-migrations.md) |
 | **El recorrido entero se prueba en un navegador**, a 1280 y 375 px, y axe revisa la accesibilidad de cada pantalla. | [recorridos](e2e/tests) |
 | **La demo del navegador pasa los mismos recorridos** que la app con su back. | [DEMO](docs/DEMO.md) · [API simulada](frontend/src/demo) |
-| **Contenedores sin root, HTTPS y vuelta atrás probada** para un servidor propio. | [DEPLOY](docs/DEPLOY.md) |
+| **Contenedores sin root, listos para ir detrás de un proxy con HTTPS**, con copia de la base y vuelta atrás probadas en local. | [DEPLOY](docs/DEPLOY.md) |
 
 Componentes, modelo de datos y endpoints: [ARCHITECTURE](docs/ARCHITECTURE.md). Colores, tipografía y piezas: [DESIGN](docs/DESIGN.md).
 
@@ -96,7 +98,7 @@ Lo que falta está en el [backlog](docs/BACKLOG.md).
 | Back (`backend/coworkProject/`) | Java 21, Spring Boot 4.2, Spring Security con JWT, Spring Data JPA, Flyway, MapStruct, springdoc |
 | Front (`frontend/`) | React 19, TypeScript 6, Vite 8, React Router 8, Tailwind 4, React Hook Form |
 | Pruebas | JUnit y Testcontainers, Vitest y MSW, Playwright y axe |
-| Infraestructura | PostgreSQL 18, Docker Compose, nginx, Caddy en producción |
+| Infraestructura | PostgreSQL 18, Docker Compose, nginx |
 
 ## Levantar el proyecto en local
 
@@ -256,7 +258,7 @@ Resultados y fechas en [STATUS](docs/STATUS.md); estrategia en [TESTING](docs/TE
 
 ## Quién hizo qué
 
-**2024 · El equipo.** Once personas hicieron la primera versión: la idea, el diseño, la marca, el modelo, la API y las pantallas. Quedan su [video](https://youtu.be/Ez0-VTziXIk) y su [diseño en Figma](https://www.figma.com/design/V6jOW9y46O1DyyN7e4nGNK/WoodWork?node-id=32-63&t=gq9Hx6rSl6M7aesD-1).
+**2024 · El equipo.** Doce personas hicieron la primera versión: la idea, el diseño, la marca, el modelo, la API y las pantallas. Quedan su [video](https://youtu.be/Ez0-VTziXIk) y su [diseño en Figma](https://www.figma.com/design/V6jOW9y46O1DyyN7e4nGNK/WoodWork?node-id=32-63&t=gq9Hx6rSl6M7aesD-1).
 
 | Nombre | Rol | Link |
 |---|---|---|
@@ -270,6 +272,7 @@ Resultados y fechas en [STATUS](docs/STATUS.md); estrategia en [TESTING](docs/TE
 | Efrén Morales | Backend | [GitHub](https://github.com/fr3nm0) |
 | Fabián Carabajal | Backend | [LinkedIn](https://www.linkedin.com/in/fabian1501/) |
 | Franco Lacourt | Backend | [GitHub](https://github.com/FrancoLacourt) |
+| Juan Pacheco | Backend | [LinkedIn](https://www.linkedin.com/in/juan-daniel-pacheco-perez-8ba292183/) |
 | Santiago Figliuolo | Backend | [GitHub](https://github.com/SantiagoFigli) |
 
 **2026 · La retoma.** Matías Nicolás Acevedo retomó el proyecto con agentes de IA, sobre todo Claude. Matías fijó el objetivo; los agentes tomaron las decisiones técnicas y de diseño que están en [STATUS](docs/STATUS.md) y escribieron casi todo el código, los tests y la documentación de esta etapa. Otro agente revisó cada [PR](https://github.com/MatiasNicolasAcevedo/s15-17-t-java-angular/pulls?q=is%3Apr+is%3Aclosed) en una sesión nueva. Se conservó la marca y se rehízo la interfaz; las reservas reales, las opiniones, el panel, los tests y los contenedores son de esta etapa. Qué se encontró al empezar: [auditoría](docs/audits/2026-12-25-closeout.md). Qué cambió: [CHANGELOG](CHANGELOG.md).

@@ -78,6 +78,11 @@ Poné un `TAG` nuevo en `.env.prod` en cada versión (por ejemplo, el commit): a
    docker compose --env-file .env.prod -f docker-compose.prod.yml exec -T db \
      pg_dump -U woodwork -Fc woodwork > copia.dump
    ```
+   Comprobá que se lee; tiene que listar las tablas:
+   ```bash
+   docker compose --env-file .env.prod -f docker-compose.prod.yml exec -T db pg_restore --list < copia.dump
+   ```
+   Tiene datos de personas: guardala fuera del servidor y no la subas al repositorio (git ignora `*.dump`).
 2. `git pull`, `TAG` nuevo y el mismo comando del paso 3.
 
 ## Volver atrás
@@ -90,8 +95,13 @@ Poné un `TAG` nuevo en `.env.prod` en cada versión (por ejemplo, el commit): a
   ```bash
   docker compose --env-file .env.prod -f docker-compose.prod.yml stop server
   docker compose --env-file .env.prod -f docker-compose.prod.yml exec -T db \
-    pg_restore -U woodwork -d woodwork --clean --if-exists --single-transaction < copia.dump
+    dropdb -U woodwork --maintenance-db=postgres --force woodwork
+  docker compose --env-file .env.prod -f docker-compose.prod.yml exec -T db \
+    createdb -U woodwork --maintenance-db=postgres woodwork
+  docker compose --env-file .env.prod -f docker-compose.prod.yml exec -T db \
+    pg_restore -U woodwork -d woodwork --single-transaction < copia.dump
   ```
+  Se borra la base entera porque restaurar encima deja las tablas de la versión nueva, y la próxima actualización no arranca.
   Después, el comando de arriba con el `TAG` anterior.
 
 ## Qué falta para un uso real

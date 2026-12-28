@@ -12,7 +12,7 @@ frontend/                SPA ("client"), React + Vite  → su AGENTS.md
 e2e/                     pruebas de punta a punta (Playwright)
 scripts/                 verify.sh (control de calidad) · dev.sh (entorno local) · e2e.sh
 docker-compose.yml       db (siempre) · server y client (profile app); docker-compose.prod.yml, en un servidor
-docs/                    STATUS · BACKLOG · DESIGN · DEPLOY · tasks/ · specs/ · agents/ · adr/ · audits/
+docs/                    STATUS · BACKLOG · DESIGN · DEPLOY · DEMO · tasks/ · specs/ · agents/ · adr/ · audits/
 ```
 
 ## 2. Stack (versiones reales)

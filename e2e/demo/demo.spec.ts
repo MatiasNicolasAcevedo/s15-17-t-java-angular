@@ -19,8 +19,11 @@ test("nothing leaves the browser, and starting again brings everything back", as
   await page.reload();
   await expect(none(page)).toBeVisible();
 
+  // The address, and this storage, are shared with the demos of other projects
+  await page.evaluate(() => localStorage.setItem("token", "from another site"));
   await page.getByRole("button", { name: "Empezar de cero" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tu lugar para trabajar, por hora");
+  expect(await page.evaluate(() => localStorage.getItem("token"))).toBe("from another site");
   await checkScreen(page);
   await goTo(page, "Ingresar");
   await enterAs(page, "Vera");

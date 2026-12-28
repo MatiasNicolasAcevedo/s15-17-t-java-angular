@@ -1,5 +1,6 @@
-const TOKEN = "token";
-const USER_ID = "idUser";
+// With the name of the app: the online demo shares its address, and this storage, with other sites
+const TOKEN = "woodwork-token";
+const USER_ID = "woodwork-user";
 
 export interface StoredSession {
   token: string;

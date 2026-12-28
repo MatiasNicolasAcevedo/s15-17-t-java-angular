@@ -42,6 +42,9 @@ env.properties
 !.env.example
 **/src/main/resources/env.properties
 
+### Copias de la base (docs/DEPLOY.md) ###
+*.dump
+
 ### Harness ###
 .verify-logs/
 .dev-logs/

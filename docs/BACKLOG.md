@@ -4,10 +4,9 @@
 
 ## En revisión
 
+- [T-029](tasks/T-029-readme-release.md) · README con capturas nuevas y notas de versión (PR 19)
 - [T-032](tasks/T-032-lost-click.md) · El primer clic en «Crear cuenta» se perdía (PR 18)
 - [T-028](tasks/T-028-online-demo.md) · Demo online (PR 17)
-- [T-027](tasks/T-027-production-containers.md) · Contenedores de producción y guía de deploy (PR 16)
-- [T-017](tasks/T-017-e2e-smoke-tests.md) · Punta a punta y accesibilidad (PR 15)
 
 ## Iteración 1 · Base segura
 
@@ -25,11 +24,12 @@ Terminada.
 
 | Tarea | Qué resuelve | Depende de |
 |---|---|---|
-| [T-029](tasks/T-029-readme-release.md) | README con capturas nuevas, licencia y notas de versión | T-028 |
 | [T-030](tasks/T-030-trailer.md) | Tráiler y recorrido con voz | T-028 |
 
 ## Del dueño
 
+- 👤 Licencia MIT: falta el acuerdo del equipo de 2024
+- 👤 Publicar `v1.0.0`: [notas y pasos](releases/v1.0.0.md)
 - 👤 Crear el repositorio de las demos y activar Pages: [DEMO](DEMO.md)
 - 👤 [T-010](tasks/T-010-protect-main.md) · Proteger `main`
 - 👤 [T-011](tasks/T-011-rotate-production-jwt-secret.md) · Apagar el deploy viejo o cambiarle el secreto
@@ -45,6 +45,8 @@ Terminada.
 
 ## Hecho
 
+- [T-027](tasks/T-027-production-containers.md) · Contenedores de producción y guía de deploy (PR 16)
+- [T-017](tasks/T-017-e2e-smoke-tests.md) · Punta a punta y accesibilidad (PR 15)
 - [T-026](tasks/T-026-admin-panel.md) · Panel de administración (PR 14)
 - [T-031](tasks/T-031-reviews.md) · Opiniones reales de quien ya fue (PR 13)
 - [T-025](tasks/T-025-my-bookings.md) · Mis reservas y perfil (PR 12)

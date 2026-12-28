@@ -1,10 +1,10 @@
 # Estado del proyecto
 
-_Actualizado: 2026-12-28 · demo online (T-028)_
+_Actualizado: 2026-12-28 · README y notas de versión (T-029)_
 
 ## Próximo paso exacto
 
-Primera tarea de [BACKLOG](BACKLOG.md) sin PR: [T-029](tasks/T-029-readme-release.md), README y versión. Piezas y reglas visuales: [DESIGN](DESIGN.md).
+Primera tarea de [BACKLOG](BACKLOG.md) sin PR: [T-030](tasks/T-030-trailer.md), tráiler y recorrido con voz. Piezas y reglas visuales: [DESIGN](DESIGN.md).
 
 Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y seguí con la primera tarea del Backlog».
 
@@ -42,6 +42,7 @@ Detalle: [auditoría de cierre](audits/2026-12-25-closeout.md).
 ## Pendiente del dueño (no frena la cola)
 
 - Licencia: MIT recomendada; hace falta el acuerdo del equipo original (T-029).
+- Publicar `v1.0.0`: [notas y pasos](releases/v1.0.0.md).
 - Deploy viejo (`woodwork.onrender.com`): apagarlo, o cambiarle el secreto si sigue activo ([T-011](tasks/T-011-rotate-production-jwt-secret.md)). El secreto actual es público.
 - Proteger `main` ([T-010](tasks/T-010-protect-main.md)).
 - Dónde publicar la demo online: un repositorio compartido con las demos de EcoPay y Aware Gaming. Falta que lo cree ([detalle](DEMO.md)).

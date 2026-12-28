@@ -5,8 +5,6 @@
 ## En revisión
 
 - [T-029](tasks/T-029-readme-release.md) · README con capturas nuevas y notas de versión (PR 19)
-- [T-032](tasks/T-032-lost-click.md) · El primer clic en «Crear cuenta» se perdía (PR 18)
-- [T-028](tasks/T-028-online-demo.md) · Demo online (PR 17)
 
 ## Iteración 1 · Base segura
 
@@ -42,9 +40,13 @@ Terminada.
 - Volver a pedir las ciudades del buscador si la primera vez fallaron
 - Quitar los metadatos de las fotos subidas: pueden incluir la ubicación
 - Recordatorios por correo
+- Demo online: avisar que falta lugar si otra demo llenó el almacenamiento del navegador
+- Demo online: renovar los datos a los 5 días y no a los 7, para que Vera siempre tenga una próxima reserva
 
 ## Hecho
 
+- [T-032](tasks/T-032-lost-click.md) · El primer clic en «Crear cuenta» se perdía (PR 18)
+- [T-028](tasks/T-028-online-demo.md) · Demo online (PR 17)
 - [T-027](tasks/T-027-production-containers.md) · Contenedores de producción y guía de deploy (PR 16)
 - [T-017](tasks/T-017-e2e-smoke-tests.md) · Punta a punta y accesibilidad (PR 15)
 - [T-026](tasks/T-026-admin-panel.md) · Panel de administración (PR 14)

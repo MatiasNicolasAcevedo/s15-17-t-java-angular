@@ -15,7 +15,7 @@ Va a ser `1.0.0`, la primera versión publicada: [borrador de las notas](docs/re
 - Datos de demo con fechas relativas al día, dos cuentas e ilustraciones propias.
 - Demo que corre entera en el navegador, con la API simulada.
 - Tests del back contra PostgreSQL, del front, y de punta a punta con control de accesibilidad.
-- Imágenes de producción sin root, `docker-compose.prod.yml` con HTTPS y [guía de deploy](docs/DEPLOY.md) con copia y vuelta atrás.
+- Imágenes de producción sin root, `docker-compose.prod.yml` listo para ir detrás de un proxy con HTTPS, y [guía de deploy](docs/DEPLOY.md) con copia y vuelta atrás.
 
 ### Cambiado
 - Interfaz nueva para celular y escritorio, sobre la misma marca.
@@ -27,7 +27,6 @@ Va a ser `1.0.0`, la primera versión publicada: [borrador de las notas](docs/re
 - La capacidad sumaba reservas que no coincidían entre sí, y dos personas a la vez podían pasarse del límite.
 - Se podía reservar para cero personas o para un número negativo.
 - El registro rechazaba nombres con acentos o ñ.
-- El primer clic en «Crear cuenta» se perdía.
 
 ### Eliminado
 - El pago con datos de tarjeta, el formulario de contacto, «recuperar contraseña», los puntajes al azar y las opiniones inventadas: no hacían nada real.

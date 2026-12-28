@@ -34,7 +34,7 @@ Conecta a trabajadores independientes, emprendedores y pequeñas empresas con es
 |---|---|
 | Back (`backend/coworkProject/`) | Java 21, Spring Boot 4.2.1 (Web, Data JPA, Security, Validation), JWT (jjwt 0.13.0), MapStruct, Lombok, springdoc-openapi, PostgreSQL |
 | Front (`frontend/`) | React 19, TypeScript 6, Vite 8, React Router 8, Tailwind 4, React Hook Form, Vitest |
-| Infra | Docker Compose (Postgres 18), deploy original en Render (back) y Netlify/Vercel (front) |
+| Infra | Docker Compose (PostgreSQL 18), nginx; imágenes sin root para local y producción |
 
 Arquitectura, modelo de datos y endpoints: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -70,7 +70,7 @@ cp backend/coworkProject/src/main/resources/env.properties.example backend/cowor
 cp frontend/.env.example frontend/.env
 ```
 
-En producción se definen como variables de entorno del proveedor: `DB_URL`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, `CORS_ALLOWED_ORIGINS` y, en el build del front, `VITE_API_URL` y `VITE_DEMO_ACCOUNTS`. Detalle de cada una: [docs/SETUP.md](docs/SETUP.md#variables).
+Detalle de cada variable: [docs/SETUP.md](docs/SETUP.md#variables). Para un servidor: [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ### Opción A · Todo en contenedores (la más simple)
 
@@ -80,7 +80,7 @@ Solo necesitás Git y Docker. Desde la raíz del repo (con los `.example` ya cop
 docker compose --profile app up -d --build --wait
 ```
 
-Resultado esperado: `Container woodwork-db-1 Healthy`, `Container woodwork-server-1 Healthy`, `Container woodwork-client-1 ...`. La primera vez tarda unos minutos (descarga dependencias).
+Resultado esperado: `Container woodwork-db-1 Healthy`, `Container woodwork-server-1 Healthy`, `Container woodwork-client-1 Healthy`. La primera vez tarda unos minutos (descarga dependencias).
 
 | Qué | URL |
 |---|---|

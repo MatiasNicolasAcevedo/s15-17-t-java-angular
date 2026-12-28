@@ -17,8 +17,12 @@ Back: `backend/coworkProject/src/main/resources/env.properties` (copia de `.exam
 | `SWAGGER_ENABLED` | documentación en `/swagger-ui` | `true` | no (default `false`) | no definirla |
 | `SHOW_SQL` | consultas SQL en el log | `false` | no (default `false`) | no definirla |
 | `SPRING_PROFILES_ACTIVE` | con `demo` carga espacios, reservas y cuentas de demo, con contraseñas públicas | `demo` en `dev.sh` y compose; no va en `env.properties` | no | **no definirla con datos reales**; solo en un sitio que sea una demo |
-| `VITE_API_URL` | base de la API para el front | `http://localhost:8080/v1/api` | no (default: el valor local) | Netlify/Vercel → build env |
+| `VITE_API_URL` | base de la API para el front | `http://localhost:8080/v1/api` (en compose: `/v1/api`) | no (default: el valor local) | nada: la imagen usa `/v1/api` |
 | `VITE_DEMO_ACCOUNTS` | con `true`, el ingreso muestra las cuentas de demo y su contraseña | `true` | no (default: no las muestra) | solo en una demo |
+| `PORT` | puerto del back o del front en su contenedor | `8080` | no (default `8080`) | la pone el hosting |
+| `API_HOST` | adónde manda nginx los pedidos de `/v1/api` | `server:8080` en compose | no (default `server:8080`) | variable de entorno |
+
+`docker-compose.prod.yml` toma las suyas de `.env.prod` (copia de `.env.prod.example`): [DEPLOY](DEPLOY.md).
 
 Al agregar o renombrar una variable: actualizá el `.example`, esta tabla, el README y `docker-compose.yml` en el mismo PR ([CONTRIBUTING](../CONTRIBUTING.md#configuración)).
 
@@ -56,4 +60,4 @@ Ajustes del entorno, que **no** se commitean:
 | `docker` no responde | iniciar `dockerd` en segundo plano |
 | Docker Hub da 429 | `dockerd --registry-mirror=https://mirror.gcr.io` |
 | Maven da 429 | `export MVNW_REPOURL=https://maven-central.storage.googleapis.com/maven2` y un mirror de `central` a esa dirección en `~/.m2/settings.xml` |
-| `docker build` con `PKIX path building failed` | agregar el certificado del proxy en una copia descartable, sin desactivar TLS; o usar `./scripts/dev.sh` |
+| `docker build` con `PKIX path building failed` | usar `./scripts/dev.sh`; para probar las imágenes, copiar el repo a una carpeta descartable, agregar ahí el certificado del proxy a la etapa `build` y construir con `--network host`, sin desactivar TLS |

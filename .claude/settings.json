@@ -32,6 +32,7 @@
       "Bash(git push origin main:*)",
       "Bash(git push origin HEAD:main:*)",
       "Read(./backend/coworkProject/src/main/resources/env.properties)",
+      "Read(./.env.prod)",
       "Read(./frontend/.env)",
       "Read(./frontend/.env.local)"
     ]

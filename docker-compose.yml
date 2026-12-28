@@ -1,14 +1,13 @@
-# Stack local de WoodWork.
+# WoodWork en local. En un servidor: docker-compose.prod.yml y docs/DEPLOY.md
 #   Solo la base (desarrollo):      docker compose up -d --wait
-#   Todo en contenedores:           docker compose --profile app up -d --build
+#   Todo en contenedores:           docker compose --profile app up -d --build --wait
 #   Apagar y borrar datos:          docker compose --profile app down -v
 # Credenciales SOLO para local, iguales a backend/coworkProject/src/main/resources/env.properties.example.
-# (backend/coworkProject/compose.yaml es el archivo viejo de Spring Boot Docker Compose; no se usa.)
 name: woodwork
 
 services:
   db:
-    image: postgres:18-alpine
+    image: postgres:18.7-alpine3.25
     environment:
       POSTGRES_DB: woodwork
       POSTGRES_USER: woodwork
@@ -26,9 +25,7 @@ services:
   server:
     profiles: [app]
     image: woodwork-server:dev
-    build:
-      context: ./backend/coworkProject
-      dockerfile: Dockerfile.dev
+    build: ./backend/coworkProject
     env_file:
       - path: ./backend/coworkProject/src/main/resources/env.properties.example
       - path: ./backend/coworkProject/src/main/resources/env.properties
@@ -42,24 +39,16 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/v1/api/render/health || exit 1"]
-      interval: 5s
-      timeout: 3s
-      retries: 30
-      start_period: 10s
 
   client:
     profiles: [app]
     image: woodwork-client:dev
     build:
       context: ./frontend
-      dockerfile: Dockerfile.dev
       args:
-        VITE_API_URL: http://localhost:8080/v1/api
         VITE_DEMO_ACCOUNTS: "true"
     ports:
-      - "5173:80"
+      - "5173:8080"
     depends_on:
       server:
         condition: service_healthy

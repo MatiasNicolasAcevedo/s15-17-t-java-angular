@@ -11,8 +11,8 @@ backend/coworkProject/   API ("server"), Spring Boot   → su AGENTS.md
 frontend/                SPA ("client"), React + Vite  → su AGENTS.md
 e2e/                     pruebas de punta a punta (Playwright)
 scripts/                 verify.sh (control de calidad) · dev.sh (entorno local) · e2e.sh
-docker-compose.yml       db (siempre) · server y client (profile app)
-docs/                    STATUS · BACKLOG · DESIGN · tasks/ · specs/ · agents/ · adr/ · audits/
+docker-compose.yml       db (siempre) · server y client (profile app); docker-compose.prod.yml, en un servidor
+docs/                    STATUS · BACKLOG · DESIGN · DEPLOY · tasks/ · specs/ · agents/ · adr/ · audits/
 ```
 
 ## 2. Stack (versiones reales)
@@ -44,6 +44,7 @@ Java 21 · Spring Boot 4.2.1 · Spring Security + jjwt 0.13.0 · Spring Data JPA
 - **Regla:** todo archivo con valores por entorno tiene su `.example` commiteado; el real está en `.gitignore`. Nunca leas ni commitees los reales.
 - Back: `backend/coworkProject/src/main/resources/env.properties.example` → `env.properties` en la misma carpeta (se lee del **classpath**).
 - Front: `frontend/.env.example` → `frontend/.env`.
+- Servidor: `.env.prod.example` → `.env.prod` ([DEPLOY](docs/DEPLOY.md)).
 - Al agregar o renombrar una variable, en el mismo PR: `.example`, `docker-compose.yml`, `docs/SETUP.md` y README.
 
 ## 6. Convenciones del código

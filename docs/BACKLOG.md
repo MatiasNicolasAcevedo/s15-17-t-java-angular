@@ -4,7 +4,7 @@
 
 ## En revisión
 
-- [T-033](tasks/T-033-logout.md) · Cerrar sesión no arrastra la página anterior (PR 20)
+- [T-030](tasks/T-030-trailer.md) · Tráiler y recorrido con subtítulos (PR 21)
 
 ## Iteración 1 · Base segura
 
@@ -20,13 +20,12 @@ Terminada.
 
 ## Iteración 3 · Portfolio (`v1.0.0`)
 
-| Tarea | Qué resuelve | Depende de |
-|---|---|---|
-| [T-030](tasks/T-030-trailer.md) | Tráiler y recorrido con voz | T-028 |
+Todas las tareas están hechas o en revisión. Para publicar la versión faltan solo los pasos del dueño.
 
 ## Del dueño
 
 - 👤 Licencia MIT: falta el acuerdo del equipo de 2024
+- 👤 Dar acceso a ElevenLabs, o elegir otra voz, para narrar el recorrido: [VIDEO](VIDEO.md)
 - 👤 Publicar `v1.0.0`: [notas y pasos](releases/v1.0.0.md)
 - 👤 Crear el repositorio de las demos y activar Pages: [DEMO](DEMO.md)
 - 👤 [T-010](tasks/T-010-protect-main.md) · Proteger `main`
@@ -40,11 +39,14 @@ Terminada.
 - Volver a pedir las ciudades del buscador si la primera vez fallaron
 - Quitar los metadatos de las fotos subidas: pueden incluir la ubicación
 - Recordatorios por correo
+- Con «Atrás» después de cerrar sesión, la cuenta siguiente todavía puede caer en el pase de la anterior, sin ver sus datos
+- Probar que, si la sesión vence, al ingresar se vuelve a la misma página
 - Demo online: avisar que falta lugar si otra demo llenó el almacenamiento del navegador
 - Demo online: renovar los datos a los 5 días y no a los 7, para que Vera siempre tenga una próxima reserva
 
 ## Hecho
 
+- [T-033](tasks/T-033-logout.md) · Cerrar sesión no arrastra la página anterior (PR 20)
 - [T-029](tasks/T-029-readme-release.md) · README con capturas nuevas y notas de versión (PR 19)
 - [T-032](tasks/T-032-lost-click.md) · El primer clic en «Crear cuenta» se perdía (PR 18)
 - [T-028](tasks/T-028-online-demo.md) · Demo online (PR 17)

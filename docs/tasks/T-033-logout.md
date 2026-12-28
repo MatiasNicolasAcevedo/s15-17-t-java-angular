@@ -1,6 +1,6 @@
 # T-033 · Cerrar sesión no arrastra la página anterior
 
-- Estado: En revisión (PR 20) · Depende de: T-029
+- Estado: Hecha (PR 20) · Depende de: T-029
 
 ## Por qué
 Si Vera cerraba sesión desde un pase, la app guardaba esa dirección para volver. Quien ingresaba después, por ejemplo la administración, caía ahí y veía «Acá no hay ninguna mesa». Apareció al filmar el recorrido (T-030).

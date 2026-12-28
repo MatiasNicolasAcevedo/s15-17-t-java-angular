@@ -3,7 +3,7 @@
 # Usa puertos y base propios: no toca los datos de desarrollo y borra los suyos al terminar.
 # Uso: ./scripts/e2e.sh [--keep | --demo] [opciones de Playwright]
 #      E2E_BROWSER=firefox|webkit ./scripts/e2e.sh   otro navegador (por defecto, chromium)
-#      --keep   deja la app levantada hasta Ctrl+C, para repetir pruebas con `npx playwright test` desde e2e/
+#      --keep   solo levanta la app, hasta Ctrl+C, para correr pruebas aparte con `npx playwright test` desde e2e/
 #      --demo   la demo online: los mismos recorridos contra el front solo, sin Docker ni back
 # Reporte en e2e/playwright-report/; logs en .verify-logs/e2e-*.log.
 set -uo pipefail
@@ -90,10 +90,9 @@ wait_for "$API/render/health" e2e-server.log
 PIDS+=("$!")
 wait_for "http://localhost:$CLIENT_PORT" e2e-client.log
 
-cd "$E2E_DIR" && npx playwright test "$@"
-rc=$?
 if [ $KEEP -eq 1 ]; then
-  echo "e2e: la app sigue en http://localhost:$CLIENT_PORT. Ctrl+C para cortar."
+  echo "e2e: la app está en http://localhost:$CLIENT_PORT. Ctrl+C para cortar."
   wait
+  exit
 fi
-exit $rc
+cd "$E2E_DIR" && npx playwright test "$@"

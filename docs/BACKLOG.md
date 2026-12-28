@@ -30,7 +30,7 @@ Terminada.
 
 ## Del dueño
 
-- 👤 Crear el repositorio de la demo y activar Pages: [pasos 1 y 2](demo-repo/README.md)
+- 👤 Crear el repositorio de las demos y activar Pages: [DEMO](DEMO.md)
 - 👤 [T-010](tasks/T-010-protect-main.md) · Proteger `main`
 - 👤 [T-011](tasks/T-011-rotate-production-jwt-secret.md) · Apagar el deploy viejo o cambiarle el secreto
 

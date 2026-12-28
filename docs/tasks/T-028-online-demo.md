@@ -18,4 +18,6 @@
 - Los recorridos de `e2e/tests/` pasan sin cambios de lógica; solo ahora piden direcciones relativas, porque el sitio está en una carpeta.
 - Se compararon 129 pedidos iguales contra el back real y la demo, con estado y cuerpo. De ahí salieron dos arreglos (orden de los servicios y opiniones sin comentario). Quedan 17 diferencias, en pedidos mal formados que la app no hace: el código o el texto del error no es idéntico.
 - La contraseña de una cuenta nueva se guarda en el navegador resumida con sal (SHA-256), no legible.
-- Pendiente: publicarla. El repositorio y Pages son del dueño ([pasos](../demo-repo/README.md)).
+- Va a compartir sitio con otras demos, así que lo que guarda en el navegador lleva el nombre de la app y «Empezar de cero» borra solo eso.
+- Pasó los 12 recorridos dentro de `/portfolio-demos/woodwork/`, en Chromium y WebKit, con un servidor que imita a GitHub Pages.
+- Pendiente: publicarla. El repositorio y Pages son del dueño ([DEMO](../DEMO.md)).

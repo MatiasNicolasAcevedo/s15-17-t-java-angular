@@ -1,0 +1,19 @@
+{
+  "name": "woodwork-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "typecheck": "tsc",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.63.0",
+    "@types/node": "^24.19.5",
+    "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "playwright-core": "1.63.0"
+  }
+}

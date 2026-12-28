@@ -1,10 +1,10 @@
 # Estado del proyecto
 
-_Actualizado: 2026-12-26 · panel de administración (T-026)_
+_Actualizado: 2026-12-28 · pruebas de punta a punta (T-017)_
 
 ## Próximo paso exacto
 
-Primera tarea de [BACKLOG](BACKLOG.md) sin PR: [T-017](tasks/T-017-e2e-smoke-tests.md), pruebas de punta a punta. Piezas y reglas visuales: [DESIGN](DESIGN.md).
+Primera tarea de [BACKLOG](BACKLOG.md) sin PR: [T-027](tasks/T-027-production-containers.md), contenedores de producción y guía de deploy. Piezas y reglas visuales: [DESIGN](DESIGN.md).
 
 Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y seguí con la primera tarea del Backlog».
 
@@ -15,7 +15,7 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y seguí
 | `verify.sh` | ✅ | 2026-12-26: back 80 tests, 97,4 % de líneas; front 87 tests, 98,7 %, lint y build |
 | Seguridad | ✅ | secreto fuera del código (T-001) y permisos por dueño y rol ([ADR 0002](adr/0002-authorization-model.md)); el deploy viejo sigue con el secreto público (T-011) |
 | Recorrido principal | ✅ | los 7 pasos del [recorrido](specs/demo-journey.md) funcionan en local |
-| Punta a punta | no existe | T-017 |
+| Punta a punta | ✅ | 2026-12-28: `e2e.sh`, 8 de 8 en Chromium, Firefox y WebKit, a 1280 y 375 px, con axe en cada pantalla. Safari real y lector de pantalla, sin probar |
 | CI en GitHub | solo título de PR | sin minutos de Actions: el control es local y se pega en cada PR ([CONTRIBUTING](../CONTRIBUTING.md) §4) |
 | Dependencias | ✅ | npm: 0 avisos (T-013); Spring Boot 4.2 y Java 21 (T-020) |
 

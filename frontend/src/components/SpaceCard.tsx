@@ -33,7 +33,7 @@ export default function SpaceCard({ space, heading: Heading, search = "" }: Spac
             {space.name}
           </Link>
         </Heading>
-        <p className="text-forest-500">
+        <p className="text-forest-500 wrap-anywhere">
           {space.city}, {seats(space.capacity)}
         </p>
         <p className="text-sm">

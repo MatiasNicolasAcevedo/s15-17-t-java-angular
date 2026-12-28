@@ -14,7 +14,7 @@ services:
       POSTGRES_USER: woodwork
       POSTGRES_PASSWORD: woodwork
     ports:
-      - "5432:5432"
+      - "${DB_PORT:-5432}:5432"
     volumes:
       - db-data:/var/lib/postgresql
     healthcheck:

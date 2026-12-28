@@ -30,9 +30,10 @@ Necesitás un PostgreSQL propio (14+): creá la base y el usuario y ajustá `DB_
 
 | Servicio | Puerto | Cómo cambiarlo |
 |---|---|---|
-| Postgres | 5432 | `ports` de `db` en `docker-compose.yml` + `DB_URL` |
+| Postgres | 5432 | `DB_PORT=5434 docker compose up -d --wait` y `DB_URL` |
 | Back | 8080 | `SERVER_PORT=8081 ./mvnw spring-boot:run` (y `VITE_API_URL`) |
 | Front (dev y contenedor) | 5173 | `npm run dev -- --port 5174`; en compose, `ports` de `client` |
+| Punta a punta | 5433, 8090 y 4173 | constantes de `scripts/e2e.sh` |
 
 ## IDE
 

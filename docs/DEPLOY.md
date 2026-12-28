@@ -4,7 +4,7 @@ Hay dos imágenes, las mismas que se usan en local: `backend/coworkProject/Docke
 
 Las dos corren sin ser root, traen su chequeo de salud y escuchan en el puerto de `PORT` (8080 si no está).
 
-> Para mostrar el proyecto no hace falta un servidor: la demo online (T-028) corre entera en el navegador. Esta guía es para levantar la app con su back.
+> Para mostrar el proyecto no hace falta un servidor: la [demo online](demo-repo/README.md) corre entera en el navegador. Esta guía es para levantar la app con su back.
 
 ## En un servidor propio
 

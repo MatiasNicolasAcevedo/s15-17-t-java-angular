@@ -19,6 +19,8 @@ flowchart LR
 
 En desarrollo (`scripts/dev.sh`): solo `db` en contenedor; back con `./mvnw spring-boot:run` y front con `vite` (hot reload), que llama al back directo por `VITE_API_URL`. En producción son las mismas imágenes: [DEPLOY](DEPLOY.md).
 
+La demo online (`npm run build:demo`) no tiene back: `src/demo/` reemplaza `fetch` y responde en el navegador, con los mismos espacios y opiniones que carga el perfil `demo`. Los datos quedan en `localStorage` y se renuevan a la semana.
+
 ## Flujo de una request
 
 ```mermaid

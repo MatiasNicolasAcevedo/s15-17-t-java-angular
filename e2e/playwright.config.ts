@@ -20,7 +20,7 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
-    // The one of scripts/e2e.sh
+    // The one of scripts/e2e.sh. The tests ask for «./espacios», so that the site can be in a folder
     baseURL: process.env.E2E_BASE_URL ?? "http://localhost:4173",
     locale: "es-AR",
     timezoneId: "America/Argentina/Cordoba",

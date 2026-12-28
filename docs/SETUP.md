@@ -19,6 +19,7 @@ Back: `backend/coworkProject/src/main/resources/env.properties` (copia de `.exam
 | `SPRING_PROFILES_ACTIVE` | con `demo` carga espacios, reservas y cuentas de demo, con contraseñas públicas | `demo` en `dev.sh` y compose; no va en `env.properties` | no | **no definirla con datos reales**; solo en un sitio que sea una demo |
 | `VITE_API_URL` | base de la API para el front | `http://localhost:8080/v1/api` (en compose: `/v1/api`) | no (default: el valor local) | nada: la imagen usa `/v1/api` |
 | `VITE_DEMO_ACCOUNTS` | con `true`, el ingreso muestra las cuentas de demo y su contraseña | `true` | no (default: no las muestra) | solo en una demo |
+| `DEMO_BASE` | carpeta del sitio en la demo online, con barra a los dos lados | `/demo/` | no (default `/demo/`) | la pone `publish.yml` |
 | `PORT` | puerto del back o del front en su contenedor | `8080` | no (default `8080`) | la pone el hosting |
 | `API_HOST` | adónde manda nginx los pedidos de `/v1/api` | `server:8080` en compose | no (default `server:8080`) | variable de entorno |
 
@@ -37,7 +38,7 @@ Necesitás un PostgreSQL propio (14+): creá la base y el usuario y ajustá `DB_
 | Postgres | 5432 | `DB_PORT=5434 docker compose up -d --wait` y `DB_URL` |
 | Back | 8080 | `SERVER_PORT=8081 ./mvnw spring-boot:run` (y `VITE_API_URL`) |
 | Front (dev y contenedor) | 5173 | `npm run dev -- --port 5174`; en compose, `ports` de `client` |
-| Punta a punta | 5433, 8090 y 4173 | constantes de `scripts/e2e.sh` |
+| Punta a punta | 5433, 8090 y 4173; con `--demo`, 4174 | constantes de `scripts/e2e.sh` |
 
 ## IDE
 

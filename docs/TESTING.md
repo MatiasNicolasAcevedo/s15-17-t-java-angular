@@ -61,7 +61,8 @@ Medir la base, fijar el umbral en ese valor **redondeado hacia abajo** y **no ba
 
 `./scripts/e2e.sh` compila back y front, los levanta con una base nueva y los datos de demo, corre Playwright y borra todo. Usa puertos propios (5433, 8090 y 4173), así que puede convivir con `dev.sh`.
 
-- `journey.spec.ts` hace el [recorrido de la demo](specs/demo-journey.md) y `screens.spec.ts` el resto de las pantallas. Todo pasa por la interfaz, sin llamar a la API: las mismas pruebas tienen que servir para la demo online (T-028).
+- `journey.spec.ts` hace el [recorrido de la demo](specs/demo-journey.md) y `screens.spec.ts` el resto de las pantallas. Todo pasa por la interfaz, sin llamar a la API: las mismas pruebas corren contra la demo online.
+- `./scripts/e2e.sh --demo` corre esos recorridos y los de `e2e/demo/` contra la [demo online](demo-repo/README.md), servida como GitHub Pages: en una carpeta, sin back y sin Docker.
 - Cada pantalla pasa por `checkScreen`: axe sin fallas y nada más ancho que la ventana.
 - Repetir sin recompilar: `./scripts/e2e.sh --keep` y, en otra terminal, `npx playwright test` desde `e2e/`. Las pruebas crean datos: contra la misma base, el recorrido puede encontrar ocupado el horario.
 - Fallas: captura y trace en `e2e/test-results/`; reporte con `npm run report`. No hay reintentos: una prueba inestable se arregla.

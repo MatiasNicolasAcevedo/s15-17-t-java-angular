@@ -1,6 +1,6 @@
 # T-029 · README, licencia y versión 1.0.0
 
-- Estado: En revisión (PR 19) · Depende de: T-028
+- Estado: Hecha (PR 19) · Depende de: T-028
 
 ## Incluye
 - README pensado para quien evalúa el portfolio: qué es, demo, capturas nuevas, decisiones técnicas y cómo levantarlo.

@@ -23,6 +23,7 @@ public final class WorkspaceFilters {
     public static Specification<WorkspaceEntity> of(WorkspaceSearch search) {
         return (workspace, query, cb) -> {
             List<Predicate> all = new ArrayList<>();
+            all.add(cb.isFalse(workspace.get("hidden")));
             all.add(cb.greaterThanOrEqualTo(workspace.get("capacity"), search.people()));
             if (StringUtils.hasText(search.city())) {
                 all.add(cb.equal(plain(cb, workspace.get("city")), plain(cb, cb.literal(search.city().strip()))));

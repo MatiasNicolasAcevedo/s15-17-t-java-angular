@@ -31,12 +31,14 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.http.HttpMethod.POST;
+import static org.springframework.http.HttpMethod.PUT;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -345,6 +347,39 @@ class ReservationTest {
                 answers.add(a.get());
             }
             assertThat(answers).containsOnly(201, 409).containsOnlyOnce(201);
+        } finally {
+            reservations.deleteAll();
+            workspaces.deleteAll();
+            users.deleteAll();
+        }
+    }
+
+    /** Whoever hides a workspace does not lose it to someone who was saving its data. */
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void savingAndHidingAtOnceKeepsBoth() throws Exception {
+        try (var threads = Executors.newFixedThreadPool(2)) {
+            Account admin = api.registerAdmin("admin@example.com", users);
+            String path = "/workspaces/" + workspace.getId();
+            var data = Map.of("name", "Casa Nogal", "city", "Córdoba", "address", "Calle 1", "description", "Mesas", "hourlyPrice", 100,
+                    "capacity", 4, "openDays", Set.of("MONDAY"), "openingTime", "08:00", "closingTime", "18:00", "amenities", Set.of());
+            for (int round = 0; round < 10; round++) {
+                api.send(PUT, "/admin" + path + "/visibility", admin, Map.of("hidden", false));
+                var together = new CyclicBarrier(2);
+                var answers = threads.invokeAll(List.<Callable<Integer>>of(
+                        () -> {
+                            together.await();
+                            return api.send(PUT, path, admin, data).andReturn().getResponse().getStatus();
+                        },
+                        () -> {
+                            together.await();
+                            return api.send(PUT, "/admin" + path + "/visibility", admin, Map.of("hidden", true)).andReturn().getResponse().getStatus();
+                        }));
+                for (Future<Integer> answer : answers) {
+                    assertThat(answer.get()).isEqualTo(200);
+                }
+                api.get(path, null).andExpect(jsonPath("$.hidden").value(true));
+            }
         } finally {
             reservations.deleteAll();
             workspaces.deleteAll();

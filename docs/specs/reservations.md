@@ -25,7 +25,8 @@
 5. Total = horas × personas × precio por hora, con medias horas. Hoy el back ignora las personas y trunca las medias horas.
 6. Comprobar y guardar van en una transacción que primero bloquea la fila del espacio, para que dos pedidos simultáneos no superen la capacidad.
 7. Cancela solo quien reservó, tampoco `ADMIN`, y antes de que empiece. Al cancelar, los lugares se liberan. Repetir la cancelación da 204 siempre, aunque ya haya pasado la hora.
-8. Un cambio de precio posterior no modifica reservas hechas.
+8. Un espacio oculto no aparece en la búsqueda ni recibe reservas (409), y las que ya tenía siguen en pie. Uno que tuvo reservas no se borra: se oculta.
+9. Un cambio de precio posterior no modifica reservas hechas.
 
 ## Errores (`application/problem+json`)
 

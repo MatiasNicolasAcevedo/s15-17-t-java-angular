@@ -29,7 +29,7 @@ export default function Header() {
       <button
         ref={toggle}
         type="button"
-        className="grid size-11 place-items-center rounded-lg text-2xl hover:bg-forest-50 md:hidden"
+        className="grid size-11 place-items-center rounded-lg text-2xl hover:bg-forest-50 lg:hidden"
         aria-expanded={isOpen}
         aria-controls="menu"
         aria-label={isOpen ? "Cerrar menú" : "Abrir menú"}
@@ -40,7 +40,7 @@ export default function Header() {
       <nav
         id="menu"
         aria-label="Principal"
-        className={`${isOpen ? "flex" : "hidden"} w-full flex-col gap-1 py-3 md:flex md:w-auto md:flex-row md:items-center md:gap-2 md:py-0`}
+        className={`${isOpen ? "flex" : "hidden"} w-full flex-col gap-1 py-3 lg:flex lg:w-auto lg:flex-row lg:items-center lg:gap-2 lg:py-0`}
       >
         <NavLink to="/espacios" className={item}>
           Espacios
@@ -50,18 +50,23 @@ export default function Header() {
         </Link>
         {isAuthenticated ? (
           <>
+            {user?.role === "ADMIN" && (
+              <NavLink to="/admin" className={item}>
+                Panel
+              </NavLink>
+            )}
             <NavLink to="/reservas" className={item}>
               Mis reservas
             </NavLink>
             <NavLink to="/perfil" className={item}>
-              {user?.fullName ?? "Perfil"}
+              <span className="lg:max-w-44 lg:truncate">{user?.fullName ?? "Perfil"}</span>
             </NavLink>
-            <button type="button" onClick={logout} className={`${button.secondary} md:ml-2`}>
+            <button type="button" onClick={logout} className={`${button.secondary} lg:ml-2`}>
               Cerrar sesión
             </button>
           </>
         ) : (
-          <Link to="/login" className={`${button.secondary} md:ml-2`}>
+          <Link to="/login" className={`${button.secondary} lg:ml-2`}>
             Ingresar
           </Link>
         )}

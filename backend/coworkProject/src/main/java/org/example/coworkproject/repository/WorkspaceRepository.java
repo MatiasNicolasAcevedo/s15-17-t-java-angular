@@ -17,6 +17,6 @@ public interface WorkspaceRepository extends JpaRepository<WorkspaceEntity, Long
     @Query("select w from WorkspaceEntity w where w.id = :id")
     Optional<WorkspaceEntity> findAndLock(long id);
 
-    @Query("select distinct w.city from WorkspaceEntity w order by w.city")
+    @Query("select distinct w.city from WorkspaceEntity w where not w.hidden order by w.city")
     List<String> findCities();
 }

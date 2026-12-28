@@ -2,6 +2,7 @@ package org.example.coworkproject.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.example.coworkproject.dto.request.ImagesRequestDTO;
 import org.example.coworkproject.dto.request.WorkspaceRequestDTO;
 import org.example.coworkproject.dto.request.WorkspaceSearch;
 import org.example.coworkproject.dto.response.PageResponseDTO;
@@ -60,6 +61,12 @@ public class WorkspaceController {
     @PostMapping("/{id}/images")
     public WorkspaceResponseDTO addImages(@PathVariable long id, @RequestParam List<MultipartFile> images) throws IOException {
         return workspaceService.addImages(id, images);
+    }
+
+    /** Takes out the ones that are missing. */
+    @PutMapping("/{id}/images")
+    public WorkspaceResponseDTO arrangeImages(@PathVariable long id, @Valid @RequestBody ImagesRequestDTO request) {
+        return workspaceService.arrangeImages(id, request.images());
     }
 
     @DeleteMapping("/{id}")

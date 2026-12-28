@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -43,7 +44,8 @@ class OwnershipTest {
     @Test
     void readsOnlyTheirOwnProfile() throws Exception {
         api.get("/user/getUserById/" + vera.id(), vera).andExpect(status().isOk())
-                .andExpect(jsonPath("$.email").value(vera.email()));
+                .andExpect(jsonPath("$.email").value(vera.email()))
+                .andExpect(jsonPath("$.role").value("USER"));
         api.get("/user/getUserById/" + bruno.id(), vera).andExpect(status().isForbidden());
         api.get("/user/listOfUsers", vera).andExpect(status().isForbidden());
     }
@@ -88,6 +90,11 @@ class OwnershipTest {
         api.send(HttpMethod.POST, "/workspaces", vera, workspace).andExpect(status().isForbidden());
         api.send(HttpMethod.PUT, "/workspaces/1", vera, workspace).andExpect(status().isForbidden());
         api.delete("/workspaces/1", vera).andExpect(status().isForbidden());
+        api.send(HttpMethod.PUT, "/workspaces/1/images", vera, Map.of("images", List.of())).andExpect(status().isForbidden());
+        api.send(HttpMethod.PUT, "/admin/workspaces/1/visibility", vera, Map.of("hidden", true)).andExpect(status().isForbidden());
+        api.get("/admin/workspaces?date=2030-01-07", vera).andExpect(status().isForbidden());
+        api.get("/admin/reservations?date=2030-01-07", vera).andExpect(status().isForbidden());
+        api.get("/admin/workspaces?date=2030-01-07", null).andExpect(status().isUnauthorized());
         mvc.perform(multipart("/v1/api/workspaces/1/images").file("images", new byte[]{1})
                 .header("Authorization", "Bearer " + vera.token())).andExpect(status().isForbidden());
         api.send(HttpMethod.POST, "/workspaces", null, workspace).andExpect(status().isUnauthorized());

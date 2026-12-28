@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { expect, it } from "vitest";
 import { open } from "../../test/open";
-import { API, server } from "../../test/server";
+import { API, roble, server } from "../../test/server";
 
 const address = "/espacios/1?date=2026-12-28&people=2";
 const slot = async (time: string) => {
@@ -92,4 +92,11 @@ it("shows the not found page for a space that does not exist", async () => {
   server.use(http.get(`${API}/workspaces/99`, () => HttpResponse.json({ detail: "No existe." }, { status: 404 })));
   open("/espacios/99");
   expect(await screen.findByRole("heading", { name: "Acá no hay ninguna mesa" })).toBeInTheDocument();
+});
+
+it("does not book a hidden space", async () => {
+  server.use(http.get(`${API}/workspaces/1`, () => HttpResponse.json({ ...roble, hidden: true })));
+  open(address);
+  expect(await screen.findByText(/^Este espacio ya no recibe reservas/)).toBeInTheDocument();
+  expect(screen.queryByRole("heading", { name: "Elegí tu horario" })).not.toBeInTheDocument();
 });

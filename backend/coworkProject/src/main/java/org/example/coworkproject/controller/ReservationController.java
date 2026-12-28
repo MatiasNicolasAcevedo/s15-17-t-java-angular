@@ -4,7 +4,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.coworkproject.dto.request.ReservationRequestDTO;
 import org.example.coworkproject.dto.request.ReviewRequestDTO;
-import org.example.coworkproject.dto.response.AdminReservationResponseDTO;
 import org.example.coworkproject.dto.response.ReservationResponseDTO;
 import org.example.coworkproject.dto.response.ReviewResponseDTO;
 import org.example.coworkproject.dto.response.SlotResponseDTO;
@@ -68,10 +67,5 @@ public class ReservationController {
     @GetMapping("/workspaces/{id}/reviews")
     public List<ReviewResponseDTO> reviews(@PathVariable long id) {
         return reservationService.reviews(id);
-    }
-
-    @GetMapping("/admin/reservations")
-    public List<AdminReservationResponseDTO> byDate(@RequestParam @DateTimeFormat(iso = DATE) LocalDate date) {
-        return reservationService.findByDate(date);
     }
 }

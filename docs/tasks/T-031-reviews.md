@@ -1,6 +1,6 @@
 # T-031 · Opiniones reales
 
-- Estado: En revisión · Depende de: T-025
+- Estado: Hecha · Depende de: T-025
 
 ## Incluye
 - Una opinión por reserva terminada, de 1 a 5 con comentario opcional. API, migración y pantallas.

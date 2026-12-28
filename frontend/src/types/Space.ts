@@ -22,6 +22,8 @@ export interface Space {
   /** Average from 1 to 5; null without reviews. */
   rating: number | null;
   reviews: number;
+  /** Not offered any more; whoever had booked it can still see it. */
+  hidden: boolean;
 }
 
 export interface Slot {

@@ -34,10 +34,10 @@ export default function SpacePage() {
       <Link to={`/espacios?${search}`} className="inline-flex min-h-11 items-center gap-2 font-medium underline underline-offset-4">
         <LuArrowLeft aria-hidden="true" /> Espacios en {space.city}
       </Link>
-      <h1 className="mt-2 text-4xl sm:text-5xl">{space.name}</h1>
+      <h1 className="mt-2 text-4xl wrap-anywhere sm:text-5xl">{space.name}</h1>
       <ul className="mt-4 mb-6 flex flex-wrap gap-x-7 gap-y-2">
         {facts.map(({ icon: Icon, text }) => (
-          <li key={text} className="flex items-start gap-2">
+          <li key={text} className="flex items-start gap-2 wrap-anywhere">
             <Icon aria-hidden="true" className="mt-1 shrink-0 text-forest-700" /> {text}
           </li>
         ))}
@@ -49,7 +49,7 @@ export default function SpacePage() {
       <div className="mb-8 grid items-start gap-6 lg:grid-cols-[3fr_2fr] lg:gap-10">
         <Picture path={space.images[0]} alt={`${space.name} por dentro`} className="aspect-4/3 w-full rounded-xl" />
         <div>
-          <p className="text-lg">{space.description}</p>
+          <p className="text-lg wrap-anywhere">{space.description}</p>
           <h2 className="mt-7 mb-3 text-xl">Qué incluye</h2>
           <ul className="grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
             {space.amenities.map((amenity) => {
@@ -67,7 +67,13 @@ export default function SpacePage() {
         </div>
       </div>
 
-      <BookingPanel space={space} />
+      {space.hidden ? (
+        <p className="rounded-xl bg-wood-200 p-5 text-lg sm:p-6">
+          Este espacio ya no recibe reservas. Si ya tenías una, sigue en pie.
+        </p>
+      ) : (
+        <BookingPanel space={space} />
+      )}
       <Reviews space={space} />
     </main>
   );

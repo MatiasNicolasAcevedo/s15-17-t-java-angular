@@ -1,6 +1,6 @@
 # T-025 · Mis reservas y perfil
 
-- Estado: En revisión · Depende de: T-024
+- Estado: Hecha · Depende de: T-024
 
 ## Incluye
 - Próximas, pasadas y canceladas, con el pase y la cancelación confirmada.

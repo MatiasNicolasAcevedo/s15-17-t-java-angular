@@ -1,19 +1,15 @@
 import { useAuth } from "../../auth/useAuth";
+import { useCurrentUser } from "../../auth/useCurrentUser";
 import PageState from "../../components/PageState";
-import { useRequest } from "../../lib/useRequest";
 import { useTitle } from "../../lib/useTitle";
-import { session } from "../../services/session";
-import { fetchUser } from "../../services/users";
 import NameForm from "./NameForm";
 import PasswordForm from "./PasswordForm";
 import Photo from "./Photo";
 
 export default function ProfilePage() {
   useTitle("Perfil");
-  const { user: known, setUser } = useAuth();
-  // The one of the session may not have loaded
-  const { data, error, reload } = useRequest(known ? null : "me", () => fetchUser(session.read()?.userId ?? ""));
-  const user = known ?? data;
+  const { setUser } = useAuth();
+  const { user, error, reload } = useCurrentUser();
 
   if (!user) return <PageState error={error} onRetry={reload} />;
 

@@ -24,15 +24,19 @@ public class Availability {
 
     /** Every half hour of that day; empty if it does not open. The ones that can no longer be booked have no free seats. */
     public List<SeatMap.Slot> slots(WorkspaceEntity workspace, LocalDate date, List<ReservationEntity> takingSeats) {
+        LocalDateTime now = LocalDateTime.now(clock);
+        return openHours(workspace, date, takingSeats).stream()
+                .map(slot -> !workspace.isHidden() && isBookable(slot.start(), now) ? slot : new SeatMap.Slot(slot.start(), slot.end(), 0))
+                .toList();
+    }
+
+    /** The same, but with the free seats of every hour, as if it could still be booked. */
+    public static List<SeatMap.Slot> openHours(WorkspaceEntity workspace, LocalDate date, List<ReservationEntity> takingSeats) {
         if (!workspace.getOpenDays().contains(date.getDayOfWeek())) {
             return List.of();
         }
-        LocalDateTime now = LocalDateTime.now(clock);
         return SeatMap.of(workspace.getCapacity(), takingSeats,
-                        date.atTime(workspace.getOpeningTime()), date.atTime(workspace.getClosingTime()))
-                .stream()
-                .map(slot -> isBookable(slot.start(), now) ? slot : new SeatMap.Slot(slot.start(), slot.end(), 0))
-                .toList();
+                date.atTime(workspace.getOpeningTime()), date.atTime(workspace.getClosingTime()));
     }
 
     /** Whether those people can stay at least the shortest time allowed. */

@@ -25,7 +25,7 @@ Java 21 · Spring Boot 4.2.1 · Spring Security + jjwt 0.13.0 · Spring Data JPA
 |---|---|
 | Control de calidad (build, lint y tests) | `./scripts/verify.sh` · `--server` · `--client`; detalle en `.verify-logs/` |
 | Desarrollo (base, back y front) | `./scripts/dev.sh` (`Ctrl+C` corta; `--down` apaga la base) |
-| Punta a punta (celular y escritorio) | `./scripts/e2e.sh` · `--keep` deja la app levantada; `E2E_BROWSER=firefox` o `webkit`, otro navegador |
+| Punta a punta (celular y escritorio) | `./scripts/e2e.sh` · `--keep` solo levanta la app; `E2E_BROWSER=firefox` o `webkit`, otro navegador |
 | Cuentas de demo (perfil `demo`, activo en local) | `vera@woodwork.local` y `admin@woodwork.local` / `Demo1234!` |
 | Todo en contenedores | `docker compose --profile app up -d --build --wait` |
 | Un test del back | `cd backend/coworkProject && ./mvnw test -Dtest='Clase#metodo'` |

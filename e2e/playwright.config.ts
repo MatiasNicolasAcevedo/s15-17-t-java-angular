@@ -22,6 +22,7 @@ export default defineConfig({
   use: {
     // The one of scripts/e2e.sh
     baseURL: process.env.E2E_BASE_URL ?? "http://localhost:4173",
+    actionTimeout: 10_000,
     locale: "es-AR",
     timezoneId: "America/Argentina/Cordoba",
     screenshot: "only-on-failure",

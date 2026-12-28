@@ -4,7 +4,7 @@
 
 ## En revisión
 
-- [T-026](tasks/T-026-admin-panel.md) · Panel de administración (PR 14)
+- [T-017](tasks/T-017-e2e-smoke-tests.md) · Punta a punta y accesibilidad (PR 15)
 
 ## Iteración 1 · Base segura
 
@@ -22,7 +22,6 @@ Terminada.
 
 | Tarea | Qué resuelve | Depende de |
 |---|---|---|
-| [T-017](tasks/T-017-e2e-smoke-tests.md) | Recorridos de punta a punta y accesibilidad, 375 y 1280 px | T-026, T-031 |
 | [T-027](tasks/T-027-production-containers.md) | Contenedores de producción y guía de deploy | T-026, T-031 |
 | [T-028](tasks/T-028-online-demo.md) | Demo online con la API simulada en el navegador | T-017 |
 | [T-029](tasks/T-029-readme-release.md) | README con capturas nuevas, licencia y notas de versión | T-028 |
@@ -44,6 +43,7 @@ Terminada.
 
 ## Hecho
 
+- [T-026](tasks/T-026-admin-panel.md) · Panel de administración (PR 14)
 - [T-031](tasks/T-031-reviews.md) · Opiniones reales de quien ya fue (PR 13)
 - [T-025](tasks/T-025-my-bookings.md) · Mis reservas y perfil (PR 12)
 - [T-024](tasks/T-024-explore-and-book.md) · Explorar, ver un espacio y reservar (PR 11)

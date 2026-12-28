@@ -31,7 +31,7 @@ export default function SpacePage() {
 
   return (
     <main className="gutter pt-5 pb-16">
-      <Link to={`/espacios?${search}`} className="inline-flex min-h-11 items-center gap-2 font-medium underline underline-offset-4">
+      <Link to={`/espacios?${search}`} className="inline-flex min-h-11 wrap-anywhere items-center gap-2 font-medium underline underline-offset-4">
         <LuArrowLeft aria-hidden="true" /> Espacios en {space.city}
       </Link>
       <h1 className="mt-2 text-4xl wrap-anywhere sm:text-5xl">{space.name}</h1>

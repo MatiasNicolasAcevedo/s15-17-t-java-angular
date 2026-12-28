@@ -54,7 +54,7 @@ function Row({ space, reservations, axis }: { space: AdminSpace; reservations: A
         </h3>
         {hidden && <span className="text-sm font-semibold">Oculto</span>}
         {isOpen && (
-          <span aria-hidden="true" className="ml-auto font-semibold tabular-nums sm:hidden">
+          <span aria-hidden="true" className="ml-auto shrink-0 font-semibold whitespace-nowrap tabular-nums sm:hidden">
             {occupancy(space)} %
           </span>
         )}

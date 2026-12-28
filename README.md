@@ -187,7 +187,7 @@ Verificado el 2026-10-10 en Linux con Java 21.0.12, Node 22.22.0 (local) y 24 (i
 
 ## Tests y calidad
 
-`./scripts/verify.sh` es el gate único (build + lint + tests de ambas partes; `--server` / `--client` para una sola). Los tests del back usan un PostgreSQL descartable y necesitan Docker corriendo; los del front corren con la API simulada. Estrategia: [docs/TESTING.md](docs/TESTING.md).
+`./scripts/verify.sh` es el gate único (build + lint + tests de ambas partes; `--server` / `--client` para una sola). Los tests del back usan un PostgreSQL descartable y necesitan Docker corriendo; los del front corren con la API simulada. `./scripts/e2e.sh` hace el recorrido completo en un navegador, a tamaño de celular y de escritorio. Estrategia: [docs/TESTING.md](docs/TESTING.md).
 
 ## Cómo se trabaja
 

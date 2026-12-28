@@ -74,3 +74,19 @@ test("the administrator adds a space, hides it and deletes it", async ({ page })
   await expect(page.getByRole("link", { name: "Casa Roble" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Galpón Ceibo" })).toHaveCount(0);
 });
+
+test("after Vera logs out, another account does not land on her pass", async ({ page }) => {
+  await page.goto("./login");
+  await enterAs(page, "Vera");
+  await goTo(page, "Mis reservas");
+  await page.getByRole("article").first().waitFor();
+  const code = await page.getByText(/^[0-9A-Z]{6}$/).first().innerText();
+  await page.goto(`./reservas/${code}`);
+  await expect(page.getByRole("article", { name: `Pase ${code}` })).toBeVisible();
+
+  await goTo(page, "Cerrar sesión");
+  await enterAs(page, "administración");
+
+  await expect(page).toHaveURL(/\/espacios$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^\d+ espacios$/);
+});

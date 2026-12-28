@@ -1,6 +1,6 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import { LuMenu, LuX } from "react-icons/lu";
-import { Link, NavLink, useLocation } from "react-router";
+import { Link, NavLink, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../auth/useAuth";
 import { button } from "./buttonStyles";
 import Logo from "./Logo";
@@ -10,6 +10,7 @@ const item = "flex min-h-11 items-center rounded-lg px-3 font-medium hover:bg-fo
 export default function Header() {
   const { isAuthenticated, user, logout } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
   // Open only on the page where it was opened: following a link closes it
   const [openAt, setOpenAt] = useState<string | null>(null);
   const isOpen = openAt === location.key;
@@ -19,6 +20,12 @@ export default function Header() {
     if (event.key !== "Escape" || !isOpen) return;
     setOpenAt(null);
     toggle.current?.focus();
+  };
+
+  // On its own, a private page would send whoever comes next back to it
+  const leave = () => {
+    void navigate("/login");
+    logout();
   };
 
   return (
@@ -61,7 +68,7 @@ export default function Header() {
             <NavLink to="/perfil" className={item}>
               <span className="lg:max-w-44 lg:truncate">{user?.fullName ?? "Perfil"}</span>
             </NavLink>
-            <button type="button" onClick={logout} className={`${button.secondary} lg:ml-2`}>
+            <button type="button" onClick={leave} className={`${button.secondary} lg:ml-2`}>
               Cerrar sesión
             </button>
           </>

@@ -83,6 +83,16 @@ describe("session", () => {
     expect(window.location.pathname).toBe("/login");
     expect(session.read()).toBeNull();
   });
+
+  it("does not take whoever comes next to the page of whoever logged out", async () => {
+    session.save({ token: "good", userId: "7" });
+    open("/perfil");
+    await screen.findByRole("link", { name: "Vera Paz" });
+
+    await userEvent.click(screen.getByRole("button", { name: "Cerrar sesión" }));
+
+    expect(window.history.state).not.toHaveProperty("usr.from");
+  });
 });
 
 describe("frame", () => {
